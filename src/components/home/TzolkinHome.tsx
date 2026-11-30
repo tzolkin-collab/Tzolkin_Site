@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  CREATIVE_REELS,
   ENGAGEMENT_TRACKS,
   FRAMES_MANIFEST,
+  HERO_PHONE_REELS,
   MANIFESTO_LINES,
   type EngagementTrackId,
 } from "@/data/tzolkin-experience";
@@ -12,6 +12,7 @@ import {
   mountTzolkinEngine,
   type TzolkinEngineController,
 } from "@/lib/tzolkin-engine";
+import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
 
 export function TzolkinHome() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -26,7 +27,10 @@ export function TzolkinHome() {
       return;
     }
 
-    const controller = mountTzolkinEngine(root, { manifest: FRAMES_MANIFEST });
+    const controller = mountTzolkinEngine(root, {
+      manifest: FRAMES_MANIFEST,
+      heroPhoneReels: HERO_PHONE_REELS,
+    });
     engineRef.current = controller;
 
     return () => {
@@ -39,13 +43,18 @@ export function TzolkinHome() {
     if (!menuOpen) {
       return;
     }
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMenuOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [menuOpen]);
 
   const closeDrawer = () => setMenuOpen(false);
@@ -77,100 +86,136 @@ export function TzolkinHome() {
             <div className="phone-island">
               <span className="phone-camera-lens" />
             </div>
-            <video
-              className="ig-video"
-              id="portal-ig-video"
-              src={CREATIVE_REELS[0]?.videoSrc ?? "/reels/reel-01.mp4"}
-              muted
-              loop
-              playsInline
-              preload="auto"
-            />
-            <div className="ig-ring-glare" id="portal-ring-glare" />
-            <div className="ig-ui">
-              <div className="ig-top">
-                <span className="ig-reels-label">Reels</span>
-                <svg
-                  className="ig-icon"
-                  viewBox="0 0 24 24"
-                  width={20}
-                  height={20}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.75}
+            <div className="ig-feed">
+              {HERO_PHONE_REELS.map((reel, idx) => (
+                <div
+                  key={reel.src}
+                  data-reel-index={idx}
+                  className={`ig-slide ${idx === 0 ? "is-active" : "is-queued"}`}
                 >
-                  <rect x="3" y="6" width="18" height="14" rx="3" />
-                  <circle cx="12" cy="13" r="3.2" />
-                  <path d="M8.5 6l1.2-2h4.6l1.2 2" />
-                </svg>
-              </div>
-              <div className="ig-rail">
-                <svg
-                  className="ig-icon"
-                  viewBox="0 0 24 24"
-                  width={22}
-                  height={22}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.75}
-                >
-                  <path d="M12 20.5s-7.5-4.7-9.2-9.2C1.6 8 3.6 5 6.8 5c1.9 0 3.4 1 4.2 2.4h2C13.8 6 15.3 5 17.2 5c3.2 0 5.2 3 4 6.3-1.7 4.5-9.2 9.2-9.2 9.2z" />
-                </svg>
-                <svg
-                  className="ig-icon"
-                  viewBox="0 0 24 24"
-                  width={22}
-                  height={22}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.75}
-                >
-                  <path d="M20 11.5a8 8 0 0 1-11.5 7.2L4 20l1.3-4.2A8 8 0 1 1 20 11.5z" />
-                </svg>
-                <svg
-                  className="ig-icon"
-                  viewBox="0 0 24 24"
-                  width={22}
-                  height={22}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.75}
-                >
-                  <path d="M21 4L10 14" />
-                  <path d="M21 4l-6.5 16-3.8-6.7L4 9.5 21 4z" />
-                </svg>
-                <svg
-                  className="ig-icon"
-                  viewBox="0 0 24 24"
-                  width={20}
-                  height={20}
-                  fill="currentColor"
-                >
-                  <circle cx="12" cy="6" r="1.5" />
-                  <circle cx="12" cy="12" r="1.5" />
-                  <circle cx="12" cy="18" r="1.5" />
-                </svg>
-                <span className="ig-audio-disc" />
-              </div>
-              <div className="ig-bottom">
-                <div className="ig-author">
-                  <span className="ig-avatar">TZ</span>
-                  <div className="ig-author-meta">
-                    <span className="ig-handle">tzolkin.studio</span>
-                    <span className="ig-sponsored">Sponsored</span>
+                  {reel.mediaType === "image" ? (
+                    <img
+                      className="ig-video ig-photo"
+                      src={reel.src}
+                      alt={reel.title}
+                      loading="eager"
+                      decoding="async"
+                    />
+                  ) : (
+                    <video
+                      className="ig-video"
+                      src={reel.src}
+                      poster={reel.poster}
+                      muted
+                      loop
+                      playsInline
+                      preload="auto"
+                      disablePictureInPicture
+                    />
+                  )}
+                  <div className="ig-slide-ui">
+                    <div className="ig-rail">
+                      <div className="ig-rail-action">
+                        <svg
+                          className="ig-icon"
+                          viewBox="0 0 24 24"
+                          width={22}
+                          height={22}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={1.75}
+                        >
+                          <path d="M12 20.5s-7.5-4.7-9.2-9.2C1.6 8 3.6 5 6.8 5c1.9 0 3.4 1 4.2 2.4h2C13.8 6 15.3 5 17.2 5c3.2 0 5.2 3 4 6.3-1.7 4.5-9.2 9.2-9.2 9.2z" />
+                        </svg>
+                        <span className="ig-rail-count tz-tabular">
+                          {reel.likes}
+                        </span>
+                      </div>
+                      <div className="ig-rail-action">
+                        <svg
+                          className="ig-icon"
+                          viewBox="0 0 24 24"
+                          width={22}
+                          height={22}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={1.75}
+                        >
+                          <path d="M20 11.5a8 8 0 0 1-11.5 7.2L4 20l1.3-4.2A8 8 0 1 1 20 11.5z" />
+                        </svg>
+                        <span className="ig-rail-count tz-tabular">
+                          {reel.comments}
+                        </span>
+                      </div>
+                      <div className="ig-rail-action">
+                        <svg
+                          className="ig-icon"
+                          viewBox="0 0 24 24"
+                          width={22}
+                          height={22}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={1.75}
+                        >
+                          <path d="M21 4L10 14" />
+                          <path d="M21 4l-6.5 16-3.8-6.7L4 9.5 21 4z" />
+                        </svg>
+                        <span className="ig-rail-count tz-tabular">
+                          {reel.shares}
+                        </span>
+                      </div>
+                      <svg
+                        className="ig-icon"
+                        viewBox="0 0 24 24"
+                        width={20}
+                        height={20}
+                        fill="currentColor"
+                      >
+                        <circle cx="12" cy="6" r="1.5" />
+                        <circle cx="12" cy="12" r="1.5" />
+                        <circle cx="12" cy="18" r="1.5" />
+                      </svg>
+                      <span className="ig-audio-disc" />
+                    </div>
+                    <div className="ig-bottom">
+                      <div className="ig-author">
+                        <span className="ig-avatar">
+                          <TzolkinLogo className="ig-avatar-mark" />
+                        </span>
+                        <div className="ig-author-meta">
+                          <span className="ig-handle">tzolkin.studio</span>
+                          <span className="ig-sponsored">Sponsored</span>
+                        </div>
+                      </div>
+                      <p className="ig-caption">{reel.caption}</p>
+                      <div className="ig-cta-bar">
+                        <span>Learn More</span>
+                        <span aria-hidden="true">›</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <p className="ig-caption">
-                  Macro texture hook · Engineered for sub-$15 CPA.
-                </p>
-                <div className="ig-cta-bar">
-                  <span>Learn More</span>
-                  <span aria-hidden="true">›</span>
-                </div>
-                <div className="ig-progress-track">
-                  <span className="ig-progress-fill" />
-                </div>
-              </div>
+              ))}
+            </div>
+            <div className="ig-ring-glare" id="portal-ring-glare" />
+            <div className="ig-top-bar">
+              <span className="ig-reels-label">Reels</span>
+              <svg
+                className="ig-icon"
+                viewBox="0 0 24 24"
+                width={20}
+                height={20}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.75}
+              >
+                <rect x="3" y="6" width="18" height="14" rx="3" />
+                <circle cx="12" cy="13" r="3.2" />
+                <path d="M8.5 6l1.2-2h4.6l1.2 2" />
+              </svg>
+            </div>
+            <div className="ig-progress-track">
+              <span className="ig-progress-fill" id="portal-ig-progress" />
             </div>
             <div className="phone-home-bar" />
           </div>
@@ -180,15 +225,43 @@ export function TzolkinHome() {
       {/* BEAT 0: Automatic Opening Intro (TZOLKIN rises into top nav) */}
       <div className="hero-intro" id="hero-intro" aria-hidden="true">
         <span className="intro-wordmark" id="intro-wordmark">
-          TZOLKIN
+          <span className="intro-logo-slot">
+            <video
+              id="intro-logo-video"
+              className="tz-logo-video"
+              src="/logotzolkin-animado.webm"
+              muted
+              playsInline
+              preload="auto"
+              disablePictureInPicture
+            />
+            <TzolkinLogo className="tz-logo-fallback" />
+          </span>
+          <span className="intro-wordmark-text">TZOLKIN</span>
         </span>
       </div>
 
       {/* Transparent Floating Navigation Bar */}
-      <header className="nav" id="site-nav">
+      <header
+        className={`nav${menuOpen ? " is-menu-open" : ""}`}
+        id="site-nav"
+      >
         <div className="nav-inner">
-          <a href="#show" className="nav-brand tz-focus">
-            TZOLKIN
+          <a href="#show" className="nav-brand tz-focus" id="nav-brand-link">
+            <span className="nav-brand-media" aria-hidden="true">
+              <video
+                id="nav-logo-video"
+                className="tz-logo-video"
+                src="/logotzolkin-animado.webm"
+                poster="/brand/tzolkin-logo.png"
+                muted
+                playsInline
+                preload="auto"
+                disablePictureInPicture
+              />
+              <TzolkinLogo className="tz-logo-fallback" />
+            </span>
+            <span className="nav-brand-text">TZOLKIN</span>
           </a>
 
           <nav aria-label="Primary navigation" className="nav-menu-desktop">
@@ -217,13 +290,17 @@ export function TzolkinHome() {
             </a>
             <button
               type="button"
-              className="nav-menu-btn tz-focus"
+              className={`nav-menu-btn tz-focus${menuOpen ? " is-open" : ""}`}
               id="nav-menu-btn"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
               aria-controls="nav-drawer"
               onClick={() => setMenuOpen((prev) => !prev)}
             >
-              Menu
+              <span className="nav-menu-lines" aria-hidden="true">
+                <span className="nav-menu-line" />
+                <span className="nav-menu-line" />
+              </span>
             </button>
           </div>
         </div>
@@ -233,46 +310,59 @@ export function TzolkinHome() {
           id="nav-drawer"
           aria-hidden={!menuOpen}
         >
-          <a
-            className="drawer-lnk tz-focus"
-            href="#show"
-            tabIndex={menuOpen ? undefined : -1}
-            onClick={closeDrawer}
-          >
-            Show
-          </a>
-          <a
-            className="drawer-lnk tz-focus"
-            href="#tunnel"
-            tabIndex={menuOpen ? undefined : -1}
-            onClick={closeDrawer}
-          >
-            Work
-          </a>
-          <a
-            className="drawer-lnk tz-focus"
-            href="#thesis"
-            tabIndex={menuOpen ? undefined : -1}
-            onClick={closeDrawer}
-          >
-            Thesis
-          </a>
-          <a
-            className="drawer-lnk tz-focus"
-            href="#offers"
-            tabIndex={menuOpen ? undefined : -1}
-            onClick={closeDrawer}
-          >
-            Engage
-          </a>
-          <a
-            className="btn drawer-cta tz-focus"
-            href="#offers"
-            tabIndex={menuOpen ? undefined : -1}
-            onClick={closeDrawer}
-          >
-            Book Test Batch
-          </a>
+          <nav className="drawer-links" aria-label="Mobile navigation">
+            <a
+              className="drawer-lnk tz-focus"
+              href="#show"
+              tabIndex={menuOpen ? undefined : -1}
+              onClick={closeDrawer}
+            >
+              Show
+            </a>
+            <a
+              className="drawer-lnk tz-focus"
+              href="#tunnel"
+              tabIndex={menuOpen ? undefined : -1}
+              onClick={closeDrawer}
+            >
+              Work
+            </a>
+            <a
+              className="drawer-lnk tz-focus"
+              href="#thesis"
+              tabIndex={menuOpen ? undefined : -1}
+              onClick={closeDrawer}
+            >
+              Thesis
+            </a>
+            <a
+              className="drawer-lnk tz-focus"
+              href="#offers"
+              tabIndex={menuOpen ? undefined : -1}
+              onClick={closeDrawer}
+            >
+              Engage
+            </a>
+          </nav>
+
+          <div className="drawer-footer">
+            <a
+              className="btn drawer-cta tz-focus"
+              href="#offers"
+              tabIndex={menuOpen ? undefined : -1}
+              onClick={closeDrawer}
+            >
+              Book Test Batch
+            </a>
+            <a
+              className="drawer-mail tz-focus"
+              href="mailto:hello@tzolkin.studio"
+              tabIndex={menuOpen ? undefined : -1}
+              onClick={closeDrawer}
+            >
+              hello@tzolkin.studio
+            </a>
+          </div>
         </div>
       </header>
 
@@ -300,7 +390,7 @@ export function TzolkinHome() {
                     Book Test Batch
                   </a>
                   <a href="#tunnel" className="btn2 tz-focus">
-                    Enter 3D Tunnel
+                    Watch Creative Feed
                   </a>
                 </div>
               </article>
@@ -317,90 +407,40 @@ export function TzolkinHome() {
           </div>
         </section>
 
-        {/* STAGE 03: 3D Helical Video Tunnel (Axes X, Y, Z) */}
+        {/* STAGE 03: Theatre Stage (Left iPhone Auto-Scroll + Right Editorial Panel) */}
         <section
-          className="section-tunnel"
+          className="section-tunnel section-theatre"
           id="tunnel"
-          aria-label="3D creative reel tunnel"
+          aria-label="Synthetic creative theatre"
         >
-          <div className="tunnel-sticky">
-            <div className="tunnel-layout">
-              {/* GPU CSS 3D Perspective Stage */}
-              <div className="tunnel-viewport" aria-label="3D creative reel tunnel">
-                <div className="helix-stage" id="helix-stage">
-                  {CREATIVE_REELS.map((reel) => (
+          <div className="tunnel-sticky theatre-sticky">
+            <div className="theatre-layout">
+              <div className="theatre-phone-spacer" aria-hidden="true" />
+              <aside
+                className="theatre-panel"
+                id="theatre-panel"
+                aria-live="polite"
+              >
+                <div className="theatre-copy-stack">
+                  {HERO_PHONE_REELS.map((reel, idx) => (
                     <article
-                      key={reel.index}
-                      className="card3"
-                      data-index={reel.index}
-                      data-creative-type={reel.title}
-                      data-creative-desc={reel.description}
+                      key={reel.src}
+                      className={`theatre-copy-item${idx === 0 ? " is-active" : ""}`}
+                      data-theatre-index={idx}
+                      aria-hidden={idx === 0 ? "false" : "true"}
                     >
-                      <video
-                        className="reel-video"
-                        src={reel.videoSrc}
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        preload="auto"
-                      />
-                      <div className="reel-placeholder">
-                        <div className="reel-frame" aria-hidden="true" />
-                        <div className="reel-meta-top">
-                          <span className="tz-tabular">{reel.slotLabel}</span>
-                          <span>9:16</span>
-                        </div>
-                        <div className="reel-center-group">
-                          <svg
-                            className="reel-play-icon"
-                            viewBox="0 0 48 48"
-                            width={48}
-                            height={48}
-                            fill="none"
-                            aria-hidden="true"
-                          >
-                            <rect
-                              x={1}
-                              y={1}
-                              width={46}
-                              height={46}
-                              stroke="currentColor"
-                              strokeWidth={1.25}
-                            />
-                            <polygon points="20,16 33,24 20,32" fill="currentColor" />
-                          </svg>
-                          <div className="reel-center-mark">
-                            {reel.placeholderLabel}
-                          </div>
-                          <span className="reel-path">{reel.videoSrc}</span>
-                        </div>
-                        <div className="reel-meta-bottom">
-                          <span>REPLACE WITH VIDEO</span>
-                          <span className="tz-tabular">1080×1920</span>
-                        </div>
-                      </div>
+                      <h2 className="theatre-title">{reel.title}</h2>
+                      <p className="t1 theatre-desc">{reel.description}</p>
                     </article>
                   ))}
                 </div>
-              </div>
-
-              <aside
-                className="reel-type-panel"
-                id="reel-type-panel"
-                aria-live="polite"
-              >
-                <div className="reel-type-stack">
-                  {CREATIVE_REELS.map((reel) => (
-                    <div
-                      key={reel.index}
-                      className="reel-type-item"
-                      data-index={reel.index}
-                      aria-hidden={reel.index === 0 ? "false" : "true"}
-                    >
-                      <h2 className="reel-type-title">{reel.title}</h2>
-                      <p className="t2 reel-type-desc">{reel.description}</p>
-                    </div>
+                <div className="theatre-progress-dots" aria-hidden="true">
+                  {HERO_PHONE_REELS.map((reel, idx) => (
+                    <span
+                      key={reel.src}
+                      className={`theatre-dot${idx === 0 ? " is-active" : ""}`}
+                      data-theatre-dot={idx}
+                    />
                   ))}
                 </div>
               </aside>
@@ -551,7 +591,10 @@ export function TzolkinHome() {
 
           <footer className="nav-footer">
             <div className="footer-inner">
-              <span className="nav-brand">TZOLKIN</span>
+              <span className="nav-brand">
+                <TzolkinLogo className="nav-brand-mark" />
+                <span>TZOLKIN</span>
+              </span>
               <div className="footer-links">
                 <button
                   type="button"

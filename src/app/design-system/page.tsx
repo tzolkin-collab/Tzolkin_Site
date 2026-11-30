@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { TelemetryTag } from "@/components/ui/TelemetryTag";
+import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
 
 const paletteTokens = [
   {
@@ -89,9 +90,10 @@ export default function DesignSystemPage() {
           <div className="flex items-center gap-4">
             <Link
               href="/"
-              className="tz-wordmark text-sm text-[var(--ink)] tz-focus-ring"
+              className="tz-wordmark inline-flex items-center gap-2.5 text-sm text-[var(--ink)] tz-focus-ring"
             >
-              TZOLKIN
+              <TzolkinLogo className="h-4 w-auto shrink-0 text-[#FAFAF7]" />
+              <span>TZOLKIN</span>
             </Link>
             <TelemetryTag tone="muted">SPEC // v1.0 LOCKED</TelemetryTag>
           </div>
@@ -175,7 +177,7 @@ export default function DesignSystemPage() {
             <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[var(--border)] pb-6 tz-hairline">
               <h2 className="tz-h2">02 // Typography Pair</h2>
               <span className="font-mono text-[var(--text-mono-xs)] uppercase tracking-[0.16em] text-[var(--ink-subtle)]">
-                OUTFIT (200/300/400) + GEIST MONO (400/500)
+                OUTFIT (200/300/400) + SOURCE SANS 3 (300/400/500)
               </span>
             </div>
 
@@ -185,7 +187,10 @@ export default function DesignSystemPage() {
                   <p className="font-mono text-[var(--text-mono-xs)] uppercase tracking-[0.16em] text-[var(--ink-subtle)]">
                     BRANDMARK · OUTFIT 200 · +0.42EM TRACKING
                   </p>
-                  <p className="tz-wordmark mt-3 text-2xl sm:text-3xl">TZOLKIN</p>
+                  <div className="mt-3 flex items-center gap-3.5">
+                    <TzolkinLogo className="h-7 w-auto shrink-0 text-[#FAFAF7]" />
+                    <p className="tz-wordmark text-2xl sm:text-3xl">TZOLKIN</p>
+                  </div>
                 </div>
 
                 <div className="border-t border-[var(--border)] pt-6 tz-hairline">
@@ -212,7 +217,7 @@ export default function DesignSystemPage() {
               <div className="flex flex-col justify-between border border-[var(--border)] bg-[var(--surface-1)] p-6 lg:col-span-5 lg:p-8 tz-hairline">
                 <div>
                   <p className="font-mono text-[var(--text-mono-xs)] uppercase tracking-[0.16em] text-[var(--ink-subtle)]">
-                    TELEMETRY · GEIST MONO · TABULAR-NUMS
+                    TELEMETRY · SOURCE SANS 3 · TABULAR-NUMS
                   </p>
                   <div className="mt-6 space-y-4 font-mono tz-tabular">
                     <div className="flex items-center justify-between border-b border-[var(--border)] pb-3 tz-hairline">

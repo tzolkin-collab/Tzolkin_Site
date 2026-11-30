@@ -17,6 +17,117 @@ export interface CreativeReelItem {
   readonly description: string;
 }
 
+export interface HeroPhoneReelItem {
+  readonly mediaType?: "video" | "image";
+  readonly src: string;
+  readonly poster: string;
+  readonly slotLabel: string;
+  readonly kicker: string;
+  readonly title: string;
+  readonly description: string;
+  readonly caption: string;
+  readonly likes: string;
+  readonly comments: string;
+  readonly shares: string;
+}
+
+export const HERO_PHONE_REELS: readonly HeroPhoneReelItem[] = [
+  {
+    mediaType: "image",
+    src: "/reels/hero/hero-photo-01.jpg",
+    poster: "/reels/hero/hero-photo-01.jpg",
+    slotLabel: "01 / 07",
+    kicker: "MACRO PRODUCT · 9:16",
+    title: "MACRO PRODUCT DEMO",
+    description:
+      "Hyper-detailed synthetic liquid and texture visuals engineered to stop the scroll in skincare and wellness feeds at sub-$15 CPA.",
+    caption: "Macro serum studio frame · Engineered for sub-$15 CPA.",
+    likes: "48.2K",
+    comments: "1.4K",
+    shares: "12.6K",
+  },
+  {
+    mediaType: "image",
+    src: "/reels/hero/hero-photo-02.jpg",
+    poster: "/reels/hero/hero-photo-02.jpg",
+    slotLabel: "02 / 07",
+    kicker: "PERFORMANCE PAID SOCIAL",
+    title: "KINETIC FOOTWEAR DROP",
+    description:
+      "High-contrast synthetic product photography and dynamic liquid freeze frames built for high-retention cold traffic without studio shoots.",
+    caption: "Kinetic footwear drop · Zero-shoot paid social visual.",
+    likes: "31.7K",
+    comments: "842",
+    shares: "6.4K",
+  },
+  {
+    src: "/reels/hero/hero-03.mp4",
+    poster: "/reels/hero/hero-03.webp",
+    slotLabel: "03 / 07",
+    kicker: "PATTERN INTERRUPT",
+    title: "HIGH-SPEED ACTION HOOK",
+    description:
+      "Zero-shoot kinetic pacing engineered to trigger instant pattern interruption in the first 3 seconds of the feed.",
+    caption: "Kinetic rhythm hook · Built to hold the first 3s.",
+    likes: "64.9K",
+    comments: "2.1K",
+    shares: "15.3K",
+  },
+  {
+    src: "/reels/hero/hero-04.mp4",
+    poster: "/reels/hero/hero-04.webp",
+    slotLabel: "04 / 07",
+    kicker: "HIGH-TICKET LEAD GEN",
+    title: "ARCHITECTURAL BROKER TAKES",
+    description:
+      "Tactile real-estate studio scenes and presenter angles built to qualify high-intent buyers without production bottlenecks.",
+    caption: "Broker creative takes · Zero-shoot conversion velocity.",
+    likes: "22.5K",
+    comments: "618",
+    shares: "4.9K",
+  },
+  {
+    src: "/reels/hero/hero-05.mp4",
+    poster: "/reels/hero/hero-05.webp",
+    slotLabel: "05 / 07",
+    kicker: "SYNTHETIC PRODUCT",
+    title: "INDUSTRIAL DESIGN HERO",
+    description:
+      "Precision optical lighting and impossible camera moves crafted to sustain budget scale without creative fatigue.",
+    caption: "Synthetic hero cut · Precision lighting for paid social.",
+    likes: "39.4K",
+    comments: "934",
+    shares: "7.8K",
+  },
+  {
+    src: "/reels/hero/hero-06.mp4",
+    poster: "/reels/hero/hero-06.webp",
+    slotLabel: "06 / 07",
+    kicker: "IMPOSSIBLE 3D MECHANISM",
+    title: "AI VISUAL SEQUENCE",
+    description:
+      "Synthetic visual storytelling that demonstrates product allure beyond what live-action studio cameras can capture.",
+    caption: "AI visual sequence · Engineered for thumbstop scale.",
+    likes: "53.1K",
+    comments: "1.7K",
+    shares: "11.2K",
+  },
+  {
+    mediaType: "image",
+    src: "/reels/hero/hero-photo-07.jpg",
+    poster: "/reels/hero/hero-photo-07.jpg",
+    slotLabel: "07 / 07",
+    kicker: "SENSORY AD VISUAL",
+    title: "SENSORY POUR VISUAL",
+    description:
+      "Tactile beverage and texture imagery scaled across dozens of winning hooks—ready to test in five business days.",
+    caption: "Sensory pour studio frame · High-retention ad creative.",
+    likes: "71.8K",
+    comments: "2.9K",
+    shares: "19.4K",
+  },
+];
+
 export interface EngagementSpec {
   readonly label: string;
   readonly value: string;

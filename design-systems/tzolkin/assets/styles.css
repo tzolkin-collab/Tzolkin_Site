@@ -39,7 +39,7 @@
   /* Typography */
   --font-sans: "Outfit", system-ui, -apple-system, sans-serif;
   --font-body: "Source Sans 3", system-ui, -apple-system, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-mono: "Source Sans 3", system-ui, -apple-system, sans-serif;
 
   /* Fluid Type Scale (max <= 2.5 * min for WCAG 1.4.4 zoom) */
   --text-display: clamp(2rem, 1.2rem + 3vw, 4.5rem);

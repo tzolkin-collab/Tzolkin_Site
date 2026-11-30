@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
+import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
 
 const navItems = [
   { label: "Lab", href: "#lab" },
@@ -15,9 +16,25 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-6 py-4 lg:px-12">
         <Link
           href="/"
-          className="tz-wordmark text-sm text-[var(--ink)] sm:text-base tz-focus-ring"
+          className="tz-wordmark inline-flex items-center gap-2.5 text-sm text-[var(--ink)] sm:text-base tz-focus-ring"
         >
-          TZOLKIN
+          <span
+            className="relative block h-5 w-[26px] shrink-0 overflow-hidden mix-blend-screen"
+            aria-hidden="true"
+          >
+            <video
+              className="block h-full w-full scale-[1.38] object-cover contrast-[1.12] motion-reduce:hidden"
+              src="/logotzolkin-animado.webm"
+              poster="/brand/tzolkin-logo.png"
+              autoPlay
+              muted
+              playsInline
+              preload="auto"
+              disablePictureInPicture
+            />
+            <TzolkinLogo className="hidden h-4 w-auto shrink-0 text-[#FAFAF7] motion-reduce:block" />
+          </span>
+          <span>TZOLKIN</span>
         </Link>
 
         <nav

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit, Source_Sans_3, Geist_Mono } from "next/font/google";
+import { Outfit, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -13,13 +13,6 @@ const sourceSans3 = Source_Sans_3({
   subsets: ["latin"],
   weight: ["300", "400", "500"],
   variable: "--font-source-sans-3",
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-geist-mono",
   display: "swap",
 });
 
@@ -44,7 +37,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${outfit.variable} ${sourceSans3.variable} ${geistMono.variable}`}
+      className={`${outfit.variable} ${sourceSans3.variable}`}
     >
       <body className="antialiased selection:bg-[var(--ink)] selection:text-[var(--surface-0)]">
         {children}

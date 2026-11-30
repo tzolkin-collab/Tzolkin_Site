@@ -11,15 +11,34 @@ interface BgEngine {
     elapsedSec: number,
     scrollProgress: number,
     rigY?: number,
-    camZoom?: number
+    camZoom?: number,
+    panX?: number
   ) => void;
   destroy: () => void;
+}
+
+export interface HeroPhoneReelSpec {
+  readonly src: string;
+  readonly slotLabel?: string;
+  readonly caption?: string;
+  readonly likes?: string;
+  readonly comments?: string;
+  readonly shares?: string;
+}
+
+export interface TzolkinEngineOptions {
+  manifest: FramesManifest;
+  heroPhoneReels?: readonly HeroPhoneReelSpec[];
 }
 
 export interface TzolkinEngineController {
   replayIntro: () => void;
   destroy: () => void;
 }
+
+const HERO_REEL_INTERVAL_MS = 2000;
+const HERO_REEL_PREROLL_MS = 120;
+const HERO_REEL_SWAP_RESET_MS = 460;
 
 const CONFIG = {
   smoothScrollSpeed: 16.0,
@@ -97,9 +116,9 @@ function padFrameIndex(index: number): string {
 
 export function mountTzolkinEngine(
   root: HTMLElement,
-  options: { manifest: FramesManifest }
+  options: TzolkinEngineOptions
 ): TzolkinEngineController {
-  const { manifest } = options;
+  const { manifest, heroPhoneReels = [] } = options;
 
   const canvas = root.querySelector<HTMLCanvasElement>("#bg-canvas");
   const bgStage = root.querySelector<HTMLElement>("#bg-stage");
@@ -130,7 +149,27 @@ export function mountTzolkinEngine(
   const portalPhoneStage = root.querySelector<HTMLElement>("#portal-phone-stage");
   const portalPhoneFrame = root.querySelector<HTMLElement>("#portal-phone-frame");
   const portalRingGlare = root.querySelector<HTMLElement>("#portal-ring-glare");
-  const portalIgVideo = root.querySelector<HTMLVideoElement>("#portal-ig-video");
+  const portalIgSlides = Array.from(
+    root.querySelectorAll<HTMLElement>(".ig-slide")
+  );
+  const portalIgVideos = portalIgSlides.map((slide) =>
+    slide.querySelector<HTMLVideoElement>("video")
+  );
+  const portalIgProgress =
+    root.querySelector<HTMLElement>("#portal-ig-progress");
+  const theatrePanel = root.querySelector<HTMLElement>("#theatre-panel");
+  const theatreCopyItems = Array.from(
+    root.querySelectorAll<HTMLElement>(".theatre-copy-item")
+  );
+  const theatreDots = Array.from(
+    root.querySelectorAll<HTMLElement>(".theatre-dot")
+  );
+  const introWordmark = root.querySelector<HTMLElement>("#intro-wordmark");
+  const introLogoVideo =
+    root.querySelector<HTMLVideoElement>("#intro-logo-video");
+  const navLogoVideo = root.querySelector<HTMLVideoElement>("#nav-logo-video");
+  const navBrandLink =
+    root.querySelector<HTMLAnchorElement>("#nav-brand-link");
 
   const hasManifestFrames =
     manifest.desktop.count > 0 || manifest.mobile.count > 0;
@@ -160,6 +199,12 @@ export function mountTzolkinEngine(
     rigTiltCurrentX: 2.5,
     rigTiltCurrentY: -5,
     portalVisible: false,
+    heroReelIndex: 0,
+    heroReelElapsedMs: 0,
+    heroReelPrerolled: false,
+    heroReelSwapTimer: 0,
+    theatreTextIndex: 0,
+    phoneScrollSyncMobile: false,
     targetY: window.scrollY || 0,
     smoothY: window.scrollY || 0,
     lastProgrammaticY: window.scrollY || 0,
@@ -205,40 +250,274 @@ export function mountTzolkinEngine(
   let destroyed = false;
   let introTimerA = 0;
   let introTimerB = 0;
+  let introTimerC = 0;
+  let faviconRafId = 0;
+  let faviconCanvas: HTMLCanvasElement | null = null;
+  let faviconCtx: CanvasRenderingContext2D | null = null;
+  let faviconLink: HTMLLinkElement | null = null;
+
+  function playLogoVideo(video: HTMLVideoElement | null, startSec = 0.08): void {
+    if (!video || state.reducedMotion) {
+      return;
+    }
+    if (video.readyState >= 1) {
+      try {
+        video.currentTime = startSec;
+      } catch {
+        /* Ignore seek error */
+      }
+      video.play().catch(() => {});
+      return;
+    }
+    const onLoadedData = () => {
+      video.removeEventListener("loadeddata", onLoadedData);
+      if (destroyed || state.reducedMotion) {
+        return;
+      }
+      try {
+        video.currentTime = startSec;
+      } catch {
+        /* Ignore seek error */
+      }
+      video.play().catch(() => {});
+    };
+    video.addEventListener("loadeddata", onLoadedData);
+    video.play().catch(() => {});
+  }
+
+  function ensureFaviconTarget(): {
+    canvas: HTMLCanvasElement;
+    ctx: CanvasRenderingContext2D;
+    link: HTMLLinkElement;
+  } | null {
+    if (!faviconCanvas) {
+      faviconCanvas = document.createElement("canvas");
+      faviconCanvas.width = 64;
+      faviconCanvas.height = 64;
+      faviconCtx = faviconCanvas.getContext("2d");
+    }
+    if (!faviconCtx) {
+      return null;
+    }
+    if (!faviconLink) {
+      let existing = document.head.querySelector<HTMLLinkElement>(
+        'link[data-tzolkin-favicon="1"]'
+      );
+      if (!existing) {
+        existing = document.createElement("link");
+        existing.rel = "icon";
+        existing.type = "image/png";
+        existing.setAttribute("data-tzolkin-favicon", "1");
+        document.head.appendChild(existing);
+      }
+      faviconLink = existing;
+    }
+    return { canvas: faviconCanvas, ctx: faviconCtx, link: faviconLink };
+  }
+
+  function drawRoundedFaviconFrame(
+    ctx: CanvasRenderingContext2D,
+    video: HTMLVideoElement
+  ): void {
+    const size = 64;
+    const radius = 14.4;
+    ctx.clearRect(0, 0, size, size);
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(0, 0, size, size, radius);
+    ctx.clip();
+    ctx.drawImage(video, 0, 0, size, size);
+    ctx.restore();
+  }
+
+  function stopAnimatedFavicon(): void {
+    if (faviconRafId) {
+      window.cancelAnimationFrame(faviconRafId);
+      faviconRafId = 0;
+    }
+  }
+
+  function playAnimatedFavicon(sourceVideo: HTMLVideoElement | null): void {
+    stopAnimatedFavicon();
+    if (!sourceVideo || state.reducedMotion || destroyed) {
+      return;
+    }
+    const target = ensureFaviconTarget();
+    if (!target) {
+      return;
+    }
+    const startMs = performance.now();
+    let lastDrawMs = 0;
+
+    const step = (now: number) => {
+      if (destroyed || document.hidden || state.reducedMotion) {
+        faviconRafId = 0;
+        return;
+      }
+      const elapsed = now - startMs;
+      const done =
+        sourceVideo.ended ||
+        sourceVideo.currentTime >= 1.25 ||
+        elapsed > 1800;
+
+      if (
+        sourceVideo.readyState >= 2 &&
+        (now - lastDrawMs >= 50 || done)
+      ) {
+        lastDrawMs = now;
+        try {
+          drawRoundedFaviconFrame(target.ctx, sourceVideo);
+          target.link.href = target.canvas.toDataURL("image/png");
+        } catch {
+          faviconRafId = 0;
+          return;
+        }
+      }
+
+      if (done) {
+        faviconRafId = 0;
+        return;
+      }
+      faviconRafId = window.requestAnimationFrame(step);
+    };
+
+    faviconRafId = window.requestAnimationFrame(step);
+  }
+
+  function parkLogoVideoAtEnd(video: HTMLVideoElement | null): void {
+    if (!video) {
+      return;
+    }
+    video.pause();
+    const seekToEnd = () => {
+      try {
+        const dur =
+          Number.isFinite(video.duration) && video.duration > 0
+            ? video.duration
+            : 2.0;
+        video.currentTime = Math.min(2.0, Math.max(0.95, dur - 0.1));
+      } catch {
+        /* Ignore seek error */
+      }
+    };
+    if (video.readyState >= 1) {
+      seekToEnd();
+      return;
+    }
+    const onLoadedMeta = () => {
+      video.removeEventListener("loadedmetadata", onLoadedMeta);
+      if (!destroyed) {
+        seekToEnd();
+      }
+    };
+    video.addEventListener("loadedmetadata", onLoadedMeta);
+  }
+
+  function applyIntroDockTransform(): void {
+    if (!introWordmark || !navBrandLink) {
+      return;
+    }
+    introWordmark.style.removeProperty("--dock-x");
+    introWordmark.style.removeProperty("--dock-y");
+    introWordmark.style.removeProperty("--dock-scale");
+    const introRect = introWordmark.getBoundingClientRect();
+    const targetRect = navBrandLink.getBoundingClientRect();
+    if (introRect.width < 1 || targetRect.width < 1) {
+      return;
+    }
+    const dx =
+      targetRect.left +
+      targetRect.width * 0.5 -
+      (introRect.left + introRect.width * 0.5);
+    const dy =
+      targetRect.top +
+      targetRect.height * 0.5 -
+      (introRect.top + introRect.height * 0.5);
+    const scale = targetRect.width / introRect.width;
+    introWordmark.style.setProperty("--dock-x", `${dx.toFixed(2)}px`);
+    introWordmark.style.setProperty("--dock-y", `${dy.toFixed(2)}px`);
+    introWordmark.style.setProperty("--dock-scale", scale.toFixed(4));
+  }
 
   function runOpeningIntro(): void {
     window.clearTimeout(introTimerA);
     window.clearTimeout(introTimerB);
+    window.clearTimeout(introTimerC);
+    stopAnimatedFavicon();
+
+    if (introWordmark) {
+      introWordmark.style.removeProperty("--dock-x");
+      introWordmark.style.removeProperty("--dock-y");
+      introWordmark.style.removeProperty("--dock-scale");
+    }
 
     if (state.reducedMotion) {
-      root.classList.remove("is-intro-active", "is-intro-rising");
+      root.classList.remove(
+        "is-intro-active",
+        "is-intro-logo",
+        "is-intro-rising"
+      );
       root.classList.add("is-intro-done");
       return;
     }
 
-    root.classList.remove("is-intro-done", "is-intro-rising");
+    root.classList.remove(
+      "is-intro-done",
+      "is-intro-logo",
+      "is-intro-rising"
+    );
     root.classList.add("is-intro-active");
+    if (introLogoVideo) {
+      introLogoVideo.pause();
+      if (introLogoVideo.readyState >= 1) {
+        try {
+          introLogoVideo.currentTime = 0;
+        } catch {
+          /* Ignore seek error */
+        }
+      }
+    }
+    parkLogoVideoAtEnd(navLogoVideo);
 
     introTimerA = window.setTimeout(() => {
       if (destroyed) {
         return;
       }
-      root.classList.remove("is-intro-active");
-      root.classList.add("is-intro-rising");
-    }, 680);
+      root.classList.add("is-intro-logo");
+      playLogoVideo(introLogoVideo, 0.08);
+      playAnimatedFavicon(introLogoVideo);
+    }, 480);
 
     introTimerB = window.setTimeout(() => {
       if (destroyed) {
         return;
       }
+      applyIntroDockTransform();
+      root.classList.remove("is-intro-active", "is-intro-logo");
+      root.classList.add("is-intro-rising");
+    }, 1850);
+
+    introTimerC = window.setTimeout(() => {
+      if (destroyed) {
+        return;
+      }
       root.classList.remove("is-intro-rising");
       root.classList.add("is-intro-done");
-    }, 1580);
+      if (introWordmark) {
+        introWordmark.style.removeProperty("--dock-x");
+        introWordmark.style.removeProperty("--dock-y");
+        introWordmark.style.removeProperty("--dock-scale");
+      }
+    }, 2790);
   }
 
   if ((window.scrollY || 0) > 120 || state.reducedMotion) {
-    root.classList.remove("is-intro-active", "is-intro-rising");
+    root.classList.remove("is-intro-active", "is-intro-logo", "is-intro-rising");
     root.classList.add("is-intro-done");
+    if (!state.reducedMotion) {
+      playLogoVideo(navLogoVideo, 0.08);
+      playAnimatedFavicon(navLogoVideo);
+    }
   } else {
     runOpeningIntro();
   }
@@ -376,20 +655,91 @@ export function mountTzolkinEngine(
     return 1;
   }
 
+  function pauseAllPortalVideos(): void {
+    for (const vid of portalIgVideos) {
+      if (vid && !vid.paused) {
+        vid.pause();
+      }
+    }
+  }
+
+  function resetPortalSlides(activeIdx: number): void {
+    for (let i = 0; i < portalIgSlides.length; i += 1) {
+      const slide = portalIgSlides[i];
+      if (!slide) {
+        continue;
+      }
+      if (i === activeIdx) {
+        slide.classList.remove("is-queued", "is-exiting");
+        slide.classList.add("is-active");
+      } else {
+        slide.classList.remove("is-active", "is-exiting");
+        slide.classList.add("is-queued");
+      }
+    }
+  }
+
+  function syncMobilePortalSlides(activeIdx: number): void {
+    for (let i = 0; i < portalIgSlides.length; i += 1) {
+      const slide = portalIgSlides[i];
+      if (!slide) {
+        continue;
+      }
+      if (i === activeIdx) {
+        slide.classList.remove("is-queued", "is-exiting");
+        slide.classList.add("is-active");
+      } else if (i < activeIdx) {
+        slide.classList.remove("is-active", "is-queued");
+        slide.classList.add("is-exiting");
+      } else {
+        slide.classList.remove("is-active", "is-exiting");
+        slide.classList.add("is-queued");
+      }
+    }
+  }
+
+  function syncTheatreCopy(activeIdx: number): void {
+    for (let i = 0; i < theatreCopyItems.length; i += 1) {
+      const el = theatreCopyItems[i];
+      if (!el) {
+        continue;
+      }
+      if (i === activeIdx) {
+        el.classList.remove("is-exiting");
+        el.classList.add("is-active");
+        el.setAttribute("aria-hidden", "false");
+      } else if (i < activeIdx) {
+        el.classList.remove("is-active");
+        el.classList.add("is-exiting");
+        el.setAttribute("aria-hidden", "true");
+      } else {
+        el.classList.remove("is-active", "is-exiting");
+        el.setAttribute("aria-hidden", "true");
+      }
+    }
+    for (let i = 0; i < theatreDots.length; i += 1) {
+      const dot = theatreDots[i];
+      if (dot) {
+        dot.classList.toggle("is-active", i === activeIdx);
+      }
+    }
+  }
+
   function updatePortalPhone(
     portalProgress: number,
     tunnelP: number,
-    isPortalActive: boolean
-  ): { rigY: number; camZoom: number } {
+    isPhoneStageActive: boolean,
+    dt = 0.016
+  ): { rigY: number; camZoom: number; panX: number } {
     const cssMinDim = Math.max(
       1,
       Math.min(window.innerWidth, window.innerHeight)
     );
     const vh = Math.max(1, window.innerHeight);
-    const nativePhoneH =
-      window.innerWidth <= 820
-        ? Math.min(vh * 0.76, 580)
-        : Math.min(vh * 0.82, 660);
+    const isMobile = window.innerWidth <= 820;
+    const nativePhoneH = isMobile
+      ? Math.min(vh * 0.76, 580)
+      : Math.min(vh * 0.82, 660);
     const isPortrait = window.innerWidth <= window.innerHeight;
     const ringRadiusP = isPortrait ? 0.31 : 0.22;
     const restPhoneH = cssMinDim * ringRadiusP * 1.24;
@@ -402,19 +752,18 @@ export function mountTzolkinEngine(
     const rigRise = smoothstep(0.46, 0.72, portalProgress);
     const rigEase = 1 - Math.pow(1 - rigRise, 3);
     const startY = isPortrait ? -0.56 : -0.42;
-
-    const flyRaw = smoothstep(0.72, 0.95, portalProgress);
-    const zoomEase = state.reducedMotion
-      ? flyRaw
-      : easeBezierSmooth(clamp01(flyRaw / 0.78));
     const restYBase = isPortrait ? 0.12 : 0.09;
-    const restY = restYBase * (1 - zoomEase);
-    const rigY = startY + (restY - startY) * rigEase;
-    const targetZoom = 1 / baseScale;
-    const camZoom = 1 + (targetZoom - 1) * zoomEase;
+    const rigY = startY + (restYBase - startY) * rigEase;
+
+    const panRaw = smoothstep(0.74, 0.96, portalProgress);
+    const theatreEase = state.reducedMotion ? panRaw : easeBezierSmooth(panRaw);
+    const theatreExit = easeBezierSmooth(clamp01((tunnelP - 0.88) / 0.11));
+    const camZoom = 1.0;
+    const halfAspect = (window.innerWidth / cssMinDim) * 0.5;
+    const panX = (halfAspect + ringRadiusP * 0.28) * theatreEase;
 
     if (!portalPhoneStage || !portalPhoneFrame) {
-      return { rigY, camZoom };
+      return { rigY, camZoom, panX };
     }
 
     const stageStyle = portalPhoneStage.style as CSSStyleDeclaration & {
@@ -422,8 +771,7 @@ export function mountTzolkinEngine(
     };
 
     const phoneEnter = smoothstep(0.52, 0.62, portalProgress);
-    const phoneExit = easeBezierSmooth(clamp01((tunnelP - 0.015) / 0.075));
-    const phoneOp = isPortalActive ? phoneEnter * (1 - phoneExit) : 0;
+    const phoneOp = isPhoneStageActive ? phoneEnter * (1 - theatreExit) : 0;
 
     if (phoneOp <= 0.004) {
       if (state.portalVisible) {
@@ -433,10 +781,25 @@ export function mountTzolkinEngine(
       }
       stageStyle.maskImage = "";
       stageStyle.webkitMaskImage = "";
-      if (portalIgVideo && !portalIgVideo.paused) {
-        portalIgVideo.pause();
+      if (theatrePanel) {
+        theatrePanel.style.opacity = "0";
+        theatrePanel.style.visibility = "hidden";
+        theatrePanel.style.transform = "";
       }
-      return { rigY, camZoom };
+      window.clearTimeout(state.heroReelSwapTimer);
+      state.heroReelSwapTimer = 0;
+      state.heroReelElapsedMs = 0;
+      state.heroReelPrerolled = false;
+      if (portalIgProgress) {
+        portalIgProgress.style.transform = "scaleX(0)";
+      }
+      if (isMobile) {
+        syncMobilePortalSlides(state.heroReelIndex);
+      } else {
+        resetPortalSlides(state.heroReelIndex);
+      }
+      pauseAllPortalVideos();
+      return { rigY, camZoom, panX };
     }
 
     if (!state.portalVisible) {
@@ -444,13 +807,129 @@ export function mountTzolkinEngine(
       portalPhoneStage.style.visibility = "visible";
     }
     portalPhoneStage.style.opacity = phoneOp.toFixed(3);
+
+    const textScrollP = clamp01((tunnelP - 0.14) / 0.72);
+
+    if (state.phoneScrollSyncMobile !== isMobile) {
+      state.phoneScrollSyncMobile = isMobile;
+      window.clearTimeout(state.heroReelSwapTimer);
+      state.heroReelSwapTimer = 0;
+      state.heroReelElapsedMs = 0;
+      state.heroReelPrerolled = false;
+      if (isMobile) {
+        syncMobilePortalSlides(state.heroReelIndex);
+      } else {
+        resetPortalSlides(state.heroReelIndex);
+      }
+    }
+
+    if (isMobile) {
+      if (portalIgSlides.length > 0) {
+        const nextPhoneIdx = clamp(
+          Math.round(textScrollP * (portalIgSlides.length - 1)),
+          0,
+          portalIgSlides.length - 1
+        );
+        if (portalIgProgress) {
+          portalIgProgress.style.transform = `scaleX(${textScrollP.toFixed(4)})`;
+        }
+        if (nextPhoneIdx !== state.heroReelIndex) {
+          state.heroReelIndex = nextPhoneIdx;
+          syncMobilePortalSlides(nextPhoneIdx);
+          const incomingVideo = portalIgVideos[nextPhoneIdx];
+          if (
+            incomingVideo &&
+            !state.reducedMotion &&
+            incomingVideo.paused
+          ) {
+            incomingVideo.play().catch(() => {});
+          }
+          window.clearTimeout(state.heroReelSwapTimer);
+          state.heroReelSwapTimer = window.setTimeout(() => {
+            state.heroReelSwapTimer = 0;
+            for (let i = 0; i < portalIgVideos.length; i += 1) {
+              if (i === state.heroReelIndex) {
+                continue;
+              }
+              const vid = portalIgVideos[i];
+              if (vid && !vid.paused) {
+                vid.pause();
+              }
+            }
+          }, HERO_REEL_SWAP_RESET_MS);
+        }
+      }
+    } else if (!state.reducedMotion && portalIgSlides.length > 1) {
+      state.heroReelElapsedMs += dt * 1000;
+      if (portalIgProgress) {
+        portalIgProgress.style.transform = `scaleX(${clamp01(state.heroReelElapsedMs / HERO_REEL_INTERVAL_MS).toFixed(4)})`;
+      }
+      if (
+        !state.heroReelPrerolled &&
+        state.heroReelElapsedMs >= HERO_REEL_INTERVAL_MS - HERO_REEL_PREROLL_MS
+      ) {
+        state.heroReelPrerolled = true;
+        const nextIdx = (state.heroReelIndex + 1) % portalIgSlides.length;
+        const nextVid = portalIgVideos[nextIdx];
+        if (nextVid) {
+          if (nextVid.readyState >= 1 && nextVid.currentTime > 0.05) {
+            try {
+              nextVid.currentTime = 0;
+            } catch {
+              /* Ignore seek error before metadata ready */
+            }
+          }
+          nextVid.play().catch(() => {});
+        }
+      }
+      if (state.heroReelElapsedMs >= HERO_REEL_INTERVAL_MS) {
+        state.heroReelElapsedMs = 0;
+        state.heroReelPrerolled = false;
+        const prevIdx = state.heroReelIndex;
+        const nextIdx = (prevIdx + 1) % portalIgSlides.length;
+        const outgoingSlide = portalIgSlides[prevIdx];
+        const incomingSlide = portalIgSlides[nextIdx];
+        const outgoingVideo = portalIgVideos[prevIdx];
+        const incomingVideo = portalIgVideos[nextIdx];
+
+        if (incomingVideo && incomingVideo.paused) {
+          incomingVideo.play().catch(() => {});
+        }
+
+        outgoingSlide?.classList.remove("is-active", "is-queued");
+        outgoingSlide?.classList.add("is-exiting");
+        incomingSlide?.classList.remove("is-queued", "is-exiting");
+        incomingSlide?.classList.add("is-active");
+
+        state.heroReelIndex = nextIdx;
+
+        window.clearTimeout(state.heroReelSwapTimer);
+        state.heroReelSwapTimer = window.setTimeout(() => {
+          state.heroReelSwapTimer = 0;
+          outgoingSlide?.classList.remove("is-exiting", "is-active");
+          outgoingSlide?.classList.add("is-queued");
+          if (outgoingVideo && state.heroReelIndex !== prevIdx) {
+            outgoingVideo.pause();
+            if (outgoingVideo.readyState >= 1) {
+              try {
+                outgoingVideo.currentTime = 0;
+              } catch {
+                /* Ignore seek error before metadata ready */
+              }
+            }
+          }
+        }, HERO_REEL_SWAP_RESET_MS);
+      }
+    }
+
+    const activeVideo = portalIgVideos[state.heroReelIndex];
     if (
-      portalIgVideo &&
+      activeVideo &&
       !state.reducedMotion &&
-      portalIgVideo.paused &&
-      portalIgVideo.readyState >= 2
+      activeVideo.paused &&
+      activeVideo.readyState >= 2
     ) {
-      portalIgVideo.play().catch(() => {});
+      activeVideo.play().catch(() => {});
     }
 
     const eclipse = smoothstep(0.12, 0.44, portalProgress);
@@ -460,30 +939,67 @@ export function mountTzolkinEngine(
     const baseSphereY = -0.95 + (-0.76 - -0.95) * eclipse;
     const sphereCenterY =
       baseSphereY + ((isPortrait ? -1.06 : -0.99) - baseSphereY) * riseEase;
-    const moonZoom = 1 + (camZoom - 1) * 1.28;
-    const pMoonY = rigY + (sphereCenterY - rigY) * moonZoom;
-    const rMoonPx = moonRadius * moonZoom * cssMinDim;
-    const cyMoonPx = vh * 0.5 - pMoonY * cssMinDim;
+    const cxMoonPx = window.innerWidth * 0.5 - panX * 2.35 * cssMinDim;
+    const cyMoonPx = vh * 0.5 - sphereCenterY * cssMinDim;
+    const rMoonPx = moonRadius * cssMinDim;
     const moonMask =
+      portalProgress < 0.965 &&
+      cxMoonPx + rMoonPx > -40 &&
       cyMoonPx - rMoonPx < vh + 40
-        ? `radial-gradient(circle at 50% ${cyMoonPx.toFixed(1)}px, transparent ${Math.max(0, rMoonPx - 1).toFixed(1)}px, #000 ${(rMoonPx + 2.5).toFixed(1)}px)`
+        ? `radial-gradient(circle at ${cxMoonPx.toFixed(1)}px ${cyMoonPx.toFixed(1)}px, transparent ${Math.max(0, rMoonPx - 1).toFixed(1)}px, #000 ${(rMoonPx + 2.5).toFixed(1)}px)`
         : "none";
     stageStyle.maskImage = moonMask;
     stageStyle.webkitMaskImage = moonMask;
 
-    const curScale = baseScale * camZoom + phoneExit * 0.18;
-    const offsetY = -rigY * cssMinDim;
+    const shellW = Math.min(window.innerWidth - 48, 1360);
+    const theatreScale = isMobile ? 1.06 : 0.86;
+    const renderedMobileW = nativePhoneH * theatreScale * (9 / 19.2);
+    const targetX = isMobile
+      ? -window.innerWidth * 0.5 - renderedMobileW * 0.02
+      : -shellW * 0.24;
+    const offsetX = targetX * theatreEase;
+    const offsetY = isMobile
+      ? -rigY * cssMinDim * (1 - theatreEase) +
+        12 * theatreEase -
+        theatreExit * 28
+      : -rigY * cssMinDim * (1 - theatreEase) - theatreExit * 36;
+    const curScale = baseScale + (theatreScale - baseScale) * theatreEase;
 
-    portalPhoneFrame.style.transform = `translate3d(0, ${offsetY.toFixed(1)}px, 0) scale(${curScale.toFixed(4)})`;
+    portalPhoneFrame.style.transform = `translate3d(${offsetX.toFixed(1)}px, ${offsetY.toFixed(1)}px, 0) scale(${curScale.toFixed(4)})`;
 
     if (portalRingGlare) {
       const glareOp = state.reducedMotion
         ? 0
-        : 0.65 * (1 - smoothstep(0.15, 0.65, flyRaw));
+        : 0.65 * (1 - smoothstep(0.0, 0.45, theatreEase));
       portalRingGlare.style.opacity = glareOp.toFixed(3);
     }
 
-    return { rigY, camZoom };
+    if (theatrePanel) {
+      if (theatreCopyItems.length > 0) {
+        const nextTextIdx = clamp(
+          Math.round(textScrollP * (theatreCopyItems.length - 1)),
+          0,
+          theatreCopyItems.length - 1
+        );
+        if (nextTextIdx !== state.theatreTextIndex) {
+          state.theatreTextIndex = nextTextIdx;
+          syncTheatreCopy(nextTextIdx);
+        }
+      }
+      const panelEnter = state.reducedMotion
+        ? theatreEase > 0.2
+          ? 1
+          : 0
+        : easeBezierOut(clamp01((theatreEase - 0.32) / 0.64));
+      const panelOp = isPhoneStageActive ? panelEnter * (1 - theatreExit) : 0;
+      const panelX = state.reducedMotion ? 0 : (1 - panelEnter) * 48;
+      const panelY = state.reducedMotion ? 0 : -theatreExit * 28;
+      theatrePanel.style.visibility = panelOp <= 0.004 ? "hidden" : "visible";
+      theatrePanel.style.opacity = panelOp.toFixed(3);
+      theatrePanel.style.transform = `translate3d(${panelX.toFixed(1)}px, ${panelY.toFixed(1)}px, 0)`;
+    }
+
+    return { rigY, camZoom, panX };
   }
 
   function updateHelix3D(p: number, dt = 0.016): void {
@@ -1016,10 +1532,13 @@ export function mountTzolkinEngine(
       uniform float u_reduced;
       uniform float u_rig_y;
       uniform float u_cam_zoom;
+      uniform float u_pan_x;
 
       void main() {
         float minDim = min(u_resolution.x, u_resolution.y);
-        vec2 p = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / minDim;
+        vec2 pScreen = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / minDim;
+        vec2 p = pScreen + vec2(u_pan_x, 0.0);
+        vec2 pMoon = pScreen + vec2(u_pan_x * 2.35, 0.0);
 
         float t = u_time * (1.0 - u_reduced);
         float isPortrait = step(u_resolution.x, u_resolution.y);
@@ -1027,11 +1546,11 @@ export function mountTzolkinEngine(
 
         /* Act 1 & 2: Liquid ocean calms & SpaceX Eclipse Rim Horizon rises */
         float calm = smoothstep(0.08, 0.40, u_scroll);
-        float eclipse = smoothstep(0.12, 0.44, u_scroll);
+        float eclipse = smoothstep(0.32, 0.46, u_scroll);
         float seaLightWeight = 1.0 - smoothstep(0.18, 0.44, u_scroll);
         float waveAmp = mix(1.0, 0.44, calm);
 
-        /* Act 3 & 4: Rising & zooming globe -> Ring Light rising from water -> zoom inside iPhone */
+        /* Act 3 & 4: Rising & zooming globe -> Ring Light rising from water -> Theatre left pan */
         float globeRise = smoothstep(0.46, 0.72, u_scroll);
         float riseEase = globeRise * globeRise * (3.0 - 2.0 * globeRise);
 
@@ -1041,7 +1560,7 @@ export function mountTzolkinEngine(
         vec2 zoomPivot = vec2(0.0, u_rig_y);
         vec2 pz = (p - zoomPivot) / camZoom + zoomPivot;
         float moonZoom = 1.0 + (camZoom - 1.0) * 1.28;
-        vec2 pzMoon = (p - zoomPivot) / moonZoom + zoomPivot;
+        vec2 pzMoon = (pMoon - zoomPivot) / moonZoom + zoomPivot;
 
         vec2 uvA = p * vec2(0.24, 0.36) + vec2(t * 0.014, -t * 0.010 + u_scroll * 0.14);
         vec4 sA = texture2D(u_noise, uvA);
@@ -1104,108 +1623,133 @@ export function mountTzolkinEngine(
 
         if (eclipse > 0.001) {
           float waterY = mix(floorY, mix(-0.25, -0.34, isPortrait), riseEase);
-          float aboveFloor = smoothstep(waterY - 0.018, waterY + 0.018, pzMoon.y);
+          float aboveFloor = smoothstep(waterY - 0.018, waterY + 0.018, pz.y);
           float belowFloor = 1.0 - aboveFloor;
 
-          float radius = mix(0.72, mix(0.88, 0.90, isPortrait), riseEase);
-          vec2 sphereCenter = vec2(
-            0.0,
-            mix(mix(-0.95, -0.76, eclipse), mix(-0.99, -1.06, isPortrait), riseEase)
-          );
-          float dist = length(pzMoon - sphereCenter);
-
-          float outsideSphere = smoothstep(radius - 0.006, radius + 0.010, dist);
-          float insideSphere = 1.0 - smoothstep(radius - 0.012, radius + 0.004, dist);
-          float zenithBoost = mix(
-            smoothstep(-0.26, 0.22, pzMoon.y),
-            smoothstep(-0.62, 0.36, pzMoon.y),
-            riseEase
-          );
-
-          float rimArc = exp(-abs(dist - radius) * mix(95.0, 110.0, riseEase)) * zenithBoost;
-          float corona = exp(-max(0.0, dist - radius) * 6.5) * outsideSphere * zenithBoost * 0.26;
-          float wideAtmosphere = exp(-max(0.0, dist - radius) * 2.6) * outsideSphere * zenithBoost * 0.075;
-
-          float skyEclipse = aboveFloor * (rimArc * 0.92 + corona + wideAtmosphere);
-
-          float floorDist = max(0.002, waterY - pzMoon.y);
-          vec2 waterUv1 = vec2(pzMoon.x * 0.55, floorDist * 2.1 - t * 0.065) + vec2(t * 0.018, 0.0);
-          vec2 waterUv2 = vec2(pzMoon.x * 1.15, floorDist * 3.8 + t * 0.045) - vec2(t * 0.012, 0.0);
+          float floorDist = max(0.002, waterY - pz.y);
+          vec2 waterUv1 = vec2(pz.x * 0.55, floorDist * 2.1 - t * 0.065) + vec2(t * 0.018, 0.0);
+          vec2 waterUv2 = vec2(pz.x * 1.15, floorDist * 3.8 + t * 0.045) - vec2(t * 0.012, 0.0);
           vec2 wGrad = ((texture2D(u_noise, waterUv1).gb - 0.5) * 1.9 + (texture2D(u_noise, waterUv2).gb - 0.5) * 1.35) * waveAmp;
           vec2 activeGrad = mix(grad, wGrad, smoothstep(0.30, 0.55, u_scroll));
-
-          vec2 reflP = vec2(pzMoon.x, waterY + floorDist) + vec2(activeGrad.x * (0.045 + floorDist * 0.14), activeGrad.y * 0.025);
-          float reflDist = length(reflP - sphereCenter);
-          float reflArc = exp(-abs(reflDist - radius) * (34.0 / (1.0 + floorDist * 4.5)));
-          float reflCorona = exp(-max(0.0, reflDist - radius) * 4.5) * 0.24;
-          float floorDecay = exp(-floorDist * 3.2);
-
           vec3 floorNormal = normalize(vec3(-activeGrad.x, -activeGrad.y, 1.0));
-          vec3 eclipseLightDir = normalize(vec3(-pzMoon.x * 0.9, max(0.12, floorDist + 0.1), 0.38));
-          vec3 floorHalf = normalize(eclipseLightDir + vec3(0.0, 0.22, 1.0));
-          float waterGlint =
-            pow(max(dot(floorNormal, floorHalf), 0.0), 32.0) *
-            exp(-abs(pzMoon.x) * 1.9) *
-            floorDecay *
-            0.38;
+          float horizonSheen = exp(-abs(pz.y - waterY) * 42.0) * exp(-abs(pz.x) * 1.8) * 0.14;
 
-          float waterReflection = belowFloor * (
-            (reflArc * 0.62 + reflCorona) * floorDecay +
-            waterGlint
-          );
+          /* Theatre mode: corner ornament envelope (~25% left-edge Ring Light + Water); Moon glides off left and stops rendering */
+          float theatreMode = smoothstep(0.75, 0.95, u_scroll);
+          float screenXNorm = gl_FragCoord.x / max(1.0, u_resolution.x);
+          float cornerMask = 1.0 - smoothstep(0.08, 0.34, screenXNorm);
+          float theatreEnvelope = mix(1.0, cornerMask * 0.72, theatreMode);
 
-          float horizonSheen = exp(-abs(pzMoon.y - waterY) * 42.0) * exp(-abs(pzMoon.x) * 1.8) * 0.14;
-
-          /* Intense sunrise glow flaring from behind the Moon's curved crest before & as the Ring Light rises */
-          float dawnActive = smoothstep(0.45, 0.55, u_scroll) * (1.0 - smoothstep(0.86, 0.98, u_scroll));
-          float moonTopY = sphereCenter.y + radius;
           vec2 ringPos = vec2(0.0, u_rig_y);
-          float sunProximity = exp(-max(0.0, moonTopY - (ringPos.y + ringRadius)) * 5.2);
-          float crestFocus =
-            exp(-pzMoon.x * pzMoon.x * 7.5) *
-            smoothstep(moonTopY - 0.18, moonTopY + 0.02, pzMoon.y);
-          float sunriseRim =
-            exp(-abs(dist - radius) * 58.0) *
-            crestFocus *
-            sunProximity *
-            dawnActive *
-            aboveFloor *
-            0.88;
-          float sunriseEdgeBloom =
-            exp(-abs(dist - radius) * 14.0) *
-            crestFocus *
-            sunProximity *
-            dawnActive *
-            outsideSphere *
-            aboveFloor *
-            0.48;
-          vec2 sunOrigin = vec2(0.0, max(ringPos.y + ringRadius * 0.45, moonTopY - 0.06));
-          float sunDist = length(pz - sunOrigin);
-          float radialRayNoise =
-            0.85 +
-            0.15 * texture2D(
-              u_noise,
-              vec2(atan(pz.y - sunOrigin.y, pz.x + 1e-4) * 1.4 + 0.5, sunDist * 0.6 - t * 0.02)
-            ).r;
-          float sunriseSky =
-            (exp(-sunDist * 3.2) * 0.44 + exp(-sunDist * 1.35) * 0.16) *
-            radialRayNoise *
-            outsideSphere *
-            aboveFloor *
-            sunProximity *
-            dawnActive;
-          float sunriseWater =
-            belowFloor *
-            exp(-abs(pzMoon.x + activeGrad.x * 0.16) * 3.8) *
-            exp(-floorDist * 2.8) *
-            sunProximity *
-            dawnActive *
-            0.42;
+          bool moonOnScreen = u_scroll < 0.965;
+          float outsideSphere = 1.0;
+          float moonRimProx = 0.0;
+          float haloMoonWrap = 1.0;
+          float eclipseAlign = exp(-u_pan_x * u_pan_x * 5.0);
 
-          /* Solid obsidian globe core occludes sea mist above the waterline only */
-          lum *= 1.0 - insideSphere * riseEase * aboveFloor;
-          lum += eclipse * (skyEclipse + waterReflection + horizonSheen) +
-            (sunriseRim + sunriseEdgeBloom + sunriseSky + sunriseWater);
+          if (moonOnScreen) {
+            float radius = mix(0.72, mix(0.88, 0.90, isPortrait), riseEase);
+            vec2 sphereCenter = vec2(
+              0.0,
+              mix(mix(-0.95, -0.76, eclipse), mix(-0.99, -1.06, isPortrait), riseEase)
+            );
+            float dist = length(pzMoon - sphereCenter);
+
+            outsideSphere = smoothstep(radius - 0.006, radius + 0.010, dist);
+            float insideSphere = 1.0 - smoothstep(radius - 0.012, radius + 0.004, dist);
+            float zenithBoost = mix(
+              smoothstep(-0.26, 0.22, pzMoon.y),
+              smoothstep(-0.62, 0.36, pzMoon.y),
+              riseEase
+            );
+
+            float offscreenFeather = 1.0 - smoothstep(0.94, 0.965, u_scroll);
+            float rimArc = exp(-abs(dist - radius) * mix(95.0, 110.0, riseEase)) * zenithBoost;
+            float corona = exp(-max(0.0, dist - radius) * 8.5) * outsideSphere * zenithBoost * 0.18;
+            float skyEclipse = aboveFloor * (rimArc * 0.92 + corona) * offscreenFeather;
+
+            vec2 reflP = vec2(pzMoon.x, waterY + floorDist) + vec2(activeGrad.x * (0.045 + floorDist * 0.14), activeGrad.y * 0.025);
+            float reflDist = length(reflP - sphereCenter);
+            float reflArc = exp(-abs(reflDist - radius) * (34.0 / (1.0 + floorDist * 4.5)));
+            float reflCorona = exp(-max(0.0, reflDist - radius) * 4.5) * 0.24;
+            float floorDecay = exp(-floorDist * 3.2);
+
+            vec3 eclipseLightDir = normalize(vec3(-pzMoon.x * 0.9, max(0.12, floorDist + 0.1), 0.38));
+            vec3 floorHalf = normalize(eclipseLightDir + vec3(0.0, 0.22, 1.0));
+            float waterGlint =
+              pow(max(dot(floorNormal, floorHalf), 0.0), 32.0) *
+              exp(-abs(pzMoon.x) * 1.9) *
+              floorDecay *
+              0.38;
+
+            float waterReflection = belowFloor * (
+              (reflArc * 0.62 + reflCorona) * floorDecay * offscreenFeather +
+              waterGlint
+            );
+
+            /* Intense sunrise glow flaring from behind the Moon's curved crest before & as the Ring Light rises */
+            float dawnActive = smoothstep(0.45, 0.55, u_scroll) * eclipseAlign;
+            float moonTopY = sphereCenter.y + radius;
+            float sunProximity = exp(-max(0.0, moonTopY - (ringPos.y + ringRadius)) * 5.2);
+            float crestFocus =
+              exp(-pzMoon.x * pzMoon.x * 7.5) *
+              smoothstep(moonTopY - 0.18, moonTopY + 0.02, pzMoon.y);
+            float sunriseRim =
+              exp(-abs(dist - radius) * 58.0) *
+              crestFocus *
+              sunProximity *
+              dawnActive *
+              aboveFloor *
+              0.88;
+            float sunriseEdgeBloom =
+              exp(-abs(dist - radius) * 14.0) *
+              crestFocus *
+              sunProximity *
+              dawnActive *
+              outsideSphere *
+              aboveFloor *
+              0.48;
+            vec2 sunOrigin = vec2(0.0, max(ringPos.y + ringRadius * 0.45, moonTopY - 0.06));
+            float sunDist = length(pz - sunOrigin);
+            float radialRayNoise =
+              0.85 +
+              0.15 * texture2D(
+                u_noise,
+                vec2(atan(pz.y - sunOrigin.y, pz.x + 1e-4) * 1.4 + 0.5, sunDist * 0.6 - t * 0.02)
+              ).r;
+            float sunriseSky =
+              (exp(-sunDist * 3.2) * 0.44 + exp(-sunDist * 1.35) * 0.16) *
+              radialRayNoise *
+              outsideSphere *
+              aboveFloor *
+              sunProximity *
+              dawnActive;
+            float sunriseWater =
+              belowFloor *
+              exp(-abs(pzMoon.x + activeGrad.x * 0.16) * 3.8) *
+              exp(-floorDist * 2.8) *
+              sunProximity *
+              dawnActive *
+              0.42;
+
+            moonRimProx = exp(-max(0.0, dist - radius) * 18.0);
+            haloMoonWrap = mix(
+              outsideSphere,
+              1.0,
+              0.14 * exp(-max(0.0, radius - dist) * 28.0)
+            );
+
+            /* Solid obsidian Moon stays 100% opaque while sliding off the left edge */
+            lum *= 1.0 - insideSphere * riseEase * aboveFloor;
+            lum += eclipse * (
+              skyEclipse +
+              waterReflection * theatreEnvelope +
+              horizonSheen * theatreEnvelope
+            ) + (sunriseRim + sunriseEdgeBloom + sunriseSky + sunriseWater * theatreEnvelope);
+          } else {
+            /* Moon is completely off-screen & culled: keep soft ambient horizon sheen on corner water */
+            lum += eclipse * horizonSheen * theatreEnvelope;
+          }
 
           /* Glowing Studio Ring Light rising from BEHIND the dark foreground Moon (perspective depth) */
           float rigVis = smoothstep(0.45, 0.52, u_scroll);
@@ -1237,33 +1781,27 @@ export function mountTzolkinEngine(
 
             float standMetalMask = clamp(max(clampNeck, standPole), 0.0, 1.0);
 
-            /* Occlude Ring Light & mast behind the foreground obsidian Moon, leaving subtle halo spill */
+            /* Occlude Ring Light & mast behind the foreground obsidian Moon while on screen */
             float ringSkyMask = aboveFloor * outsideSphere;
-            float haloMoonWrap = mix(
-              outsideSphere,
-              1.0,
-              0.14 * exp(-max(0.0, radius - dist) * 28.0)
-            );
 
             /* Backlit metallic stem ambiented into the lunar sunrise glow & Ring Light halo */
-            float moonRimProx = exp(-max(0.0, dist - radius) * 18.0);
             float bgBright = clamp(max(lum, ringHalo * aboveFloor), 0.0, 1.0);
             float edgeNorm = clamp(abs(rp.x) / max(stemHalfW, 1e-4), 0.0, 1.0);
             float cylRim = edgeNorm * edgeNorm;
             float stemCore = mix(0.16 + bgBright * 0.44, bgBright, moonRimProx * 0.86);
             float stemLum = clamp(stemCore + cylRim * (0.24 + bgBright * 0.34), 0.0, 1.0);
-            float stemMask = standMetalMask * ringSkyMask * rigVis;
+            float stemMask = standMetalMask * ringSkyMask * rigVis * (1.0 - theatreMode);
 
             /* Live shimmering liquid water reflection of the rising glowing ring light below waterY */
             vec2 ringReflP =
-              vec2(pzMoon.x, waterY + floorDist) +
+              vec2(pz.x, waterY + floorDist) +
               vec2(activeGrad.x * (0.045 + floorDist * 0.24), activeGrad.y * 0.03) -
               ringPos;
             float ringReflDist = abs(length(ringReflP) - curRingR);
             float ringWaterArc = exp(-ringReflDist * (26.0 / (1.0 + floorDist * 5.0))) * exp(-floorDist * 2.4) * 0.68;
             float ringWaterHalo = exp(-max(0.0, ringReflDist) * 4.2) * exp(-floorDist * 3.0) * 0.26;
             float ringRippleGlint =
-              pow(max(dot(floorNormal, normalize(vec3(-pzMoon.x * 1.2, max(0.08, floorDist + 0.08), 0.34))), 0.0), 28.0) *
+              pow(max(dot(floorNormal, normalize(vec3(-pz.x * 1.2, max(0.08, floorDist + 0.08), 0.34))), 0.0), 28.0) *
               exp(-floorDist * 2.6) *
               0.46;
             float ringWaterReflection =
@@ -1271,15 +1809,13 @@ export function mountTzolkinEngine(
               smoothstep(0.48, 0.62, u_scroll) *
               (ringWaterArc + ringWaterHalo + ringRippleGlint);
 
-            float portalExitFade = 1.0 - smoothstep(0.88, 0.99, u_scroll);
             float rigAbove =
-              (ringCore + ringBezelRim) * ringSkyMask +
+              (ringCore * mix(1.0, 0.78, theatreMode) + ringBezelRim * (1.0 - theatreMode)) * ringSkyMask +
               ringHalo * aboveFloor * haloMoonWrap;
-            float rigLum = (rigAbove + ringWaterReflection) * rigVis * portalExitFade;
+            float rigLum = (rigAbove + ringWaterReflection) * rigVis * theatreEnvelope;
 
             lum = mix(lum, stemLum, stemMask * (1.0 - moonRimProx * 0.55));
             lum = mix(lum, max(lum, rigLum), rigVis);
-            lum *= portalExitFade;
           }
         }
 
@@ -1287,7 +1823,7 @@ export function mountTzolkinEngine(
           u_noise,
           gl_FragCoord.xy / 256.0 + vec2(fract(u_time * 7.3), fract(u_time * 11.1))
         ).a - 0.5;
-        lum = clamp(lum + grain * 0.028, 0.0, 1.0);
+        lum = clamp(lum + grain * 0.028 * smoothstep(0.008, 0.06, lum), 0.0, 1.0);
 
         gl_FragColor = vec4(vec3(lum), 1.0);
       }
@@ -1351,6 +1887,7 @@ export function mountTzolkinEngine(
     const uReduced = gl.getUniformLocation(program, "u_reduced");
     const uRigY = gl.getUniformLocation(program, "u_rig_y");
     const uCamZoom = gl.getUniformLocation(program, "u_cam_zoom");
+    const uPanX = gl.getUniformLocation(program, "u_pan_x");
 
     state.usingWebGL = true;
 
@@ -1376,7 +1913,8 @@ export function mountTzolkinEngine(
       elapsedSec: number,
       scrollProgress: number,
       rigY = 0.04,
-      camZoom = 1.0
+      camZoom = 1.0,
+      panX = 0.0
     ): void {
       if (!gl) {
         return;
@@ -1398,6 +1936,7 @@ export function mountTzolkinEngine(
       gl.uniform1f(uReduced, state.reducedMotion ? 1.0 : 0.0);
       gl.uniform1f(uRigY, rigY);
       gl.uniform1f(uCamZoom, camZoom);
+      gl.uniform1f(uPanX, panX);
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
@@ -1462,8 +2001,7 @@ export function mountTzolkinEngine(
       let rawDest = targetEl.getBoundingClientRect().top + (window.scrollY || 0);
       if (targetEl.id === "tunnel") {
         const travel = Math.max(0, targetEl.offsetHeight - window.innerHeight);
-        const totalCards = Math.max(1, state.reelCards.length - 1);
-        rawDest += Math.round(travel * (0.85 / (totalCards + 0.85)));
+        rawDest += Math.round(travel * 0.15);
       }
       const destY = clamp(rawDest, 0, getMaxScroll());
       if (state.reducedMotion) {
@@ -1651,7 +2189,7 @@ export function mountTzolkinEngine(
     const portalProgress =
       state.heroCurrent * 0.88 + clamp01(state.tunnelCurrent / 0.14) * 0.12;
     const heroPortalBgOp =
-      1 - easeBezierSmooth(clamp01((state.tunnelCurrent - 0.01) / 0.12));
+      1 - easeBezierSmooth(clamp01((state.tunnelCurrent - 0.88) / 0.11));
     const engageBgOp = state.engageGlowCurrent * 0.44;
     const combinedBgOp = clamp01(Math.max(heroPortalBgOp, engageBgOp));
     if (bgStage && !root.classList.contains("is-intro-active")) {
@@ -1659,10 +2197,15 @@ export function mountTzolkinEngine(
         combinedBgOp >= 0.999 ? "" : combinedBgOp.toFixed(3);
     }
     const isPortalActive = heroPortalBgOp >= engageBgOp;
-    const { rigY, camZoom } = updatePortalPhone(
+    const isPhoneStageActive =
+      state.heroCurrent > 0.45 &&
+      state.tunnelCurrent < 0.98 &&
+      state.manifestoCurrent < 0.12;
+    const { rigY, camZoom, panX } = updatePortalPhone(
       portalProgress,
       state.tunnelCurrent,
-      isPortalActive
+      isPhoneStageActive,
+      dt
     );
     if (bgEngine && combinedBgOp > 0.005) {
       if (isPortalActive) {
@@ -1670,14 +2213,16 @@ export function mountTzolkinEngine(
           (now - state.startTime) * 0.001,
           portalProgress,
           rigY,
-          camZoom
+          camZoom,
+          panX
         );
       } else {
         bgEngine.onRender(
           (now - state.startTime) * 0.001,
           0.36 + state.engageGlowCurrent * 0.08,
           0.04,
-          1.0
+          1.0,
+          0.0
         );
       }
     }
@@ -1690,6 +2235,10 @@ export function mountTzolkinEngine(
 
   const onVisibilityChange = () => {
     if (document.hidden) {
+      window.clearTimeout(state.heroReelSwapTimer);
+      state.heroReelSwapTimer = 0;
+      state.heroReelPrerolled = false;
+      pauseAllPortalVideos();
       if (state.rafId) {
         window.cancelAnimationFrame(state.rafId);
         state.rafId = 0;
@@ -1723,6 +2272,9 @@ export function mountTzolkinEngine(
       destroyed = true;
       window.clearTimeout(introTimerA);
       window.clearTimeout(introTimerB);
+      window.clearTimeout(introTimerC);
+      stopAnimatedFavicon();
+      window.clearTimeout(state.heroReelSwapTimer);
       if (state.rafId) {
         window.cancelAnimationFrame(state.rafId);
         state.rafId = 0;
@@ -1745,9 +2297,7 @@ export function mountTzolkinEngine(
           vid.pause();
         }
       }
-      if (portalIgVideo) {
-        portalIgVideo.pause();
-      }
+      pauseAllPortalVideos();
       bgEngine?.destroy();
     },
   };
