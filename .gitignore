@@ -26,3 +26,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local tools (OpenCut fork, UVR) and loose media
+/ferramentas/
+/_midia/
