@@ -233,6 +233,11 @@ export function mountTzolkinEngine(
           manifestoSection.querySelectorAll<HTMLElement>(".manifesto-line")
         )
       : ([] as HTMLElement[]),
+    manifestoExamples: manifestoSection
+      ? Array.from(
+          manifestoSection.querySelectorAll<HTMLElement>(".proof-example")
+        )
+      : ([] as HTMLElement[]),
     caches: {
       desktop: { frames: [], started: false } as FrameVariantCache,
       mobile: { frames: [], started: false } as FrameVariantCache,
@@ -597,6 +602,13 @@ export function mountTzolkinEngine(
           : -24 * smoothstep(0.05, 1.25, -d);
       line.style.opacity = lineOp.toFixed(3);
       line.style.transform = `translate3d(0, ${liftY.toFixed(1)}px, ${zPx.toFixed(1)}px)`;
+      /* The example of a sentence is on screen only while that sentence is lit. */
+      const example = state.manifestoExamples[i];
+      if (example) {
+        const show = 1 - smoothstep(0.3, 0.7, Math.abs(d));
+        example.style.opacity = show.toFixed(3);
+        example.style.transform = `translate3d(0, ${((1 - show) * (d > 0 ? 14 : -14)).toFixed(1)}px, 0)`;
+      }
     }
     if (manifestoRailFill) {
       const railScale = clamp(0.12 + clamp01(p) * 0.88, 0.12, 1);
