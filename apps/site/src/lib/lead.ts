@@ -1,50 +1,121 @@
-/** Shared by the form and the endpoint, so both agree on what a lead is. */
+/**
+ * What a request is, shared by the form and the endpoint.
+ * The first answer is the kind of business; each kind has its own two questions.
+ * Everything here is ids: the words shown to people live in src/i18n/start.ts.
+ */
 export const TRACKS = { "test-batch": "Test Batch", "scale-engine": "Scale Engine" } as const;
 export type TrackId = keyof typeof TRACKS;
 
-export const SPEND = ["Under $10k", "$10k–$50k", "$50k–$200k", "Over $200k"] as const;
-/** Brazil answers in reais. The value itself carries the currency, so a lead is never read in the wrong one. */
-export const SPEND_BRL = ["Até R$ 10 mil", "R$ 10–50 mil", "R$ 50–200 mil", "Acima de R$ 200 mil"] as const;
-export const SPEND_BY_LOCALE = { en: SPEND, pt: SPEND_BRL } as const;
-const ALL_SPEND: readonly string[] = [...SPEND, ...SPEND_BRL];
-export const PLATFORMS = ["Meta", "TikTok", "Google / YouTube", "Other"] as const;
+export const SEGMENTS = ["online", "realestate", "youtube", "local"] as const;
+export type Segment = (typeof SEGMENTS)[number];
+
+export interface Question {
+  id: string;
+  /** "one" advances on choice; "many" waits for Continue. */
+  pick: "one" | "many";
+  options: readonly string[];
+}
+
+/** The two questions each kind of business answers, in order. */
+export const FLOW = {
+  online: [
+    { id: "spend", pick: "one", options: ["s1", "s2", "s3", "s4"] },
+    { id: "platforms", pick: "many", options: ["meta", "tiktok", "google", "other"] },
+  ],
+  realestate: [
+    { id: "sells", pick: "many", options: ["launches", "ready", "rentals"] },
+    { id: "listings", pick: "one", options: ["l1", "l2", "l3"] },
+  ],
+  youtube: [
+    { id: "needs", pick: "many", options: ["thumbnails", "intros", "broll", "shorts"] },
+    { id: "cadence", pick: "one", options: ["c1", "c2", "c3"] },
+  ],
+  local: [
+    { id: "kind", pick: "one", options: ["store", "factory", "food", "service"] },
+    { id: "promote", pick: "many", options: ["products", "place", "offers", "brand"] },
+  ],
+} as const satisfies Record<Segment, readonly Question[]>;
+
+export type Answers = Record<string, string[]>;
 
 export interface Lead {
-  track: TrackId;
-  email: string;
+  segment: Segment;
+  /** Which version of the site the request came from. It also says the currency of the spend range. */
+  region: "US" | "BR";
+  /** Set when the visitor came from an offer button. */
+  track: TrackId | null;
+  answers: Answers;
   brand: string;
   website: string;
-  spend: (typeof SPEND)[number] | (typeof SPEND_BRL)[number];
-  /** Which version of the site the request came from. */
-  region: "US" | "BR";
-  platforms: (typeof PLATFORMS)[number][];
+  email: string;
   note: string;
 }
 
-export const CONTACT = "hello@tzolkin.studio";
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export type LeadField = "segment" | "brand" | "email" | (string & {});
 
-/** Returns the cleaned lead, or the name of the first field that is wrong. */
-export function parseLead(input: unknown): { lead: Lead } | { field: keyof Lead } {
+export const CONTACT = "hello@tzolkin.studio";
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Returns the cleaned lead, or the name of the first thing that is wrong (a field or a question id). */
+export function parseLead(input: unknown): { lead: Lead } | { field: LeadField } {
   const d = (input ?? {}) as Record<string, unknown>;
   const s = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-  const track = s(d.track, 20) as TrackId;
-  const email = s(d.email, 200).toLowerCase();
+  const segment = s(d.segment, 20) as Segment;
+  if (!SEGMENTS.includes(segment)) return { field: "segment" };
+
+  const given = (d.answers ?? {}) as Record<string, unknown>;
+  const answers: Answers = {};
+  for (const q of FLOW[segment] as readonly Question[]) {
+    const raw = Array.isArray(given[q.id]) ? (given[q.id] as unknown[]) : [];
+    const picked = [...new Set(raw.filter((v): v is string => typeof v === "string" && q.options.includes(v)))];
+    if (picked.length === 0 || (q.pick === "one" && picked.length !== 1)) return { field: q.id };
+    answers[q.id] = picked;
+  }
+
   const brand = s(d.brand, 120);
-  const website = s(d.website, 200);
-  const spend = s(d.spend, 30) as Lead["spend"];
-  const region = d.region === "BR" ? "BR" : "US";
-  const platforms = (Array.isArray(d.platforms) ? d.platforms : []).filter((p): p is Lead["platforms"][number] => PLATFORMS.includes(p as never));
-  if (!(track in TRACKS)) return { field: "track" };
-  if (!EMAIL.test(email)) return { field: "email" };
+  const email = s(d.email, 200).toLowerCase();
   if (brand.length < 2) return { field: "brand" };
-  if (!ALL_SPEND.includes(spend)) return { field: "spend" };
-  if (platforms.length === 0) return { field: "platforms" };
-  return { lead: { track, email, brand, website, spend, region, platforms: [...new Set(platforms)], note: s(d.note, 1500) } };
+  if (!EMAIL.test(email)) return { field: "email" };
+  const track = s(d.track, 20);
+  return {
+    lead: { segment, region: d.region === "BR" ? "BR" : "US", track: track in TRACKS ? (track as TrackId) : null, answers, brand, website: s(d.website, 200), email, note: s(d.note, 1500) },
+  };
+}
+
+/* Plain-English labels for whoever reads the lead (the webhook message and the fallback e-mail). */
+const SEGMENT_LABEL: Record<Segment, string> = { online: "Sells online", realestate: "Sells real estate", youtube: "Makes YouTube videos", local: "Physical business" };
+const QUESTION_LABEL: Record<string, string> = {
+  spend: "Monthly ad spend", platforms: "Ads run on", sells: "Sells", listings: "Listings advertised per month",
+  needs: "Needs", cadence: "Videos published per month", kind: "Type of business", promote: "Wants to promote",
+};
+const SPEND_LABEL = {
+  US: { s1: "Under $10k", s2: "$10k–$50k", s3: "$50k–$200k", s4: "Over $200k" },
+  BR: { s1: "Até R$ 10 mil", s2: "R$ 10–50 mil", s3: "R$ 50–200 mil", s4: "Acima de R$ 200 mil" },
+} as const;
+const OPTION_LABEL: Record<string, string> = {
+  meta: "Meta", tiktok: "TikTok", google: "Google / YouTube", other: "Other",
+  launches: "New developments", ready: "Ready homes", rentals: "Rentals", l1: "1–5", l2: "6–20", l3: "More than 20",
+  thumbnails: "Thumbnails", intros: "Intros and stings", broll: "Scenes and B-roll", shorts: "Shorts", c1: "1–4", c2: "5–12", c3: "13 or more",
+  store: "Store", factory: "Factory", food: "Restaurant or food", service: "Local service",
+  products: "Products", place: "The place", offers: "Offers and sales", brand: "The brand",
+};
+
+/** The lead as lines of text, one answer per line. */
+export function describeLead(l: Lead): string[] {
+  const label = (id: string) => (SPEND_LABEL[l.region] as Record<string, string>)[id] ?? OPTION_LABEL[id] ?? id;
+  return [
+    `Business: ${SEGMENT_LABEL[l.segment]}`,
+    `Region: ${l.region}`,
+    ...(l.track ? [`Offer: ${TRACKS[l.track]}`] : []),
+    ...Object.entries(l.answers).map(([q, a]) => `${QUESTION_LABEL[q] ?? q}: ${a.map(label).join(", ")}`),
+    `Brand: ${l.brand}`,
+    `Link: ${l.website || "-"}`,
+    `Reply to: ${l.email}`,
+  ];
 }
 
 /** The same answers as an e-mail, for when the endpoint cannot store the lead. */
 export function leadMailto(l: Lead) {
-  const body = [`Region: ${l.region}`, `Brand: ${l.brand}`, `Website: ${l.website || "-"}`, `Monthly ad spend: ${l.spend}`, `Platforms: ${l.platforms.join(", ")}`, `Reply to: ${l.email}`, "", l.note].join("\n");
-  return `mailto:${CONTACT}?subject=${encodeURIComponent(`TZOLKIN ${TRACKS[l.track]} — ${l.brand}`)}&body=${encodeURIComponent(body)}`;
+  const body = [...describeLead(l), "", l.note].join("\n");
+  return `mailto:${CONTACT}?subject=${encodeURIComponent(`TZOLKIN request — ${l.brand}`)}&body=${encodeURIComponent(body)}`;
 }

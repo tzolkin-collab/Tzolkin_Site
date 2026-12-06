@@ -1,5 +1,7 @@
 "use client";
 
+import { SegmentMarks } from "@/components/lead/SegmentMarks";
+import { SEGMENTS } from "@/lib/lead";
 import { useEffect, useRef, useState } from "react";
 import {
   ENGAGEMENT_TRACKS,
@@ -476,6 +478,35 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                 ))}
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* FOLD 3.5: Who it is for. Each row opens the request on its own path. */}
+        <section className="section-segments" id="segments" aria-labelledby="segments-title">
+          <div className="segments-shell">
+            <div className="segments-head">
+              <h2 className="h2" id="segments-title">
+                {t.segments.title}
+              </h2>
+              <p className="t1">{t.segments.lead}</p>
+            </div>
+            <ul className="segments-list">
+              {SEGMENTS.map((id) => (
+                <li key={id}>
+                  <a href={`${base[locale]}/start?for=${id}`} className="segment-row tz-focus" data-cta={`segment-${id}`}>
+                    <SegmentMarks segment={id} />
+                    <span className="segment-name">{t.segments.rows[id].name}</span>
+                    <span className="t2 segment-line">{t.segments.rows[id].line}</span>
+                    <span className="segment-go">
+                      {t.segments.go}
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                        <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.2" />
+                      </svg>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

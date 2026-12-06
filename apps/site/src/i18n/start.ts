@@ -1,9 +1,14 @@
-import { PLATFORMS, type Lead, type TrackId } from "@/lib/lead";
+import type { Segment } from "@/lib/lead";
 import type { Locale } from "./home";
 
-type Platform = (typeof PLATFORMS)[number];
+interface QuestionCopy {
+  title: string;
+  hint: string;
+  /** Label per option id (ids live in lib/lead.ts). */
+  option: Record<string, string>;
+}
 
-/** Copy for /start. Platform values sent to /api/lead stay canonical; only their labels change. */
+/** Copy for /start. Ids sent to /api/lead stay canonical; only the words change. */
 export interface StartCopy {
   meta: { title: string; description: string };
   back: string;
@@ -14,23 +19,20 @@ export interface StartCopy {
   sending: string;
   optional: string;
   privacy: string;
-  steps: {
-    offer: { title: string; hint: string; option: Record<TrackId, string> };
-    spend: { title: string; hint: string };
-    platforms: { title: string; hint: string; label: Record<Platform, string> };
-    brand: { title: string; hint: string; brand: string; website: string; websitePlaceholder: string };
-    contact: { title: string; hint: string; email: string; note: string; notePlaceholder: string };
-  };
-  wrong: Partial<Record<keyof Lead, string>>;
-  sent: { title: string; body: (offer: string) => string; nextTitle: string; next: [string, string][]; booking: string; home: string };
+  segment: { title: string; hint: string; option: Record<Segment, { title: string; sub: string }> };
+  /** Keyed by question id. */
+  questions: Record<string, QuestionCopy>;
+  brand: Record<Segment, { title: string; hint: string; brand: string; website: string; websitePlaceholder: string }>;
+  contact: { title: string; hint: string; email: string; note: string; notePlaceholder: Record<Segment, string> };
+  /** Keyed by field or question id. */
+  wrong: Record<string, string>;
+  sent: { title: string; body: string; nextTitle: string; next: [string, string][]; booking: string; home: string };
   mail: { title: string; body: (address: string) => string; again: string; back: string };
 }
 
-const same = <T extends string>(list: readonly T[]) => Object.fromEntries(list.map((v) => [v, v])) as unknown as Record<T, string>;
-
 const en: StartCopy = {
-  meta: { title: "Request a Test Batch — TZOLKIN", description: "Five short questions. We reply with the scope and the price." },
-  back: "Back to offers",
+  meta: { title: "Request creatives — TZOLKIN", description: "Five short questions about your business. We reply with the scope and the price." },
+  back: "Back to the site",
   progress: (step, total) => `${step} of ${total}`,
   previous: "Back",
   next: "Continue",
@@ -38,30 +40,84 @@ const en: StartCopy = {
   sending: "Sending",
   optional: "optional",
   privacy: "No payment now. We use these answers only to reply to you about this request.",
-  steps: {
-    offer: {
-      title: "What do you want to start with?",
-      hint: "You can change this later, when we send the scope.",
-      option: { "test-batch": "30 ads in five business days. One fixed sprint, no retainer.", "scale-engine": "40 to 60 new ads a month, in weekly sprints." },
+  segment: {
+    title: "What do you do?",
+    hint: "The next questions change with your answer.",
+    option: {
+      online: { title: "I sell online", sub: "Ads and creatives for a store or an offer" },
+      realestate: { title: "I sell real estate", sub: "Developments, homes and rentals" },
+      youtube: { title: "I make YouTube videos", sub: "A channel that needs to publish more" },
+      local: { title: "I run a physical business", sub: "A store, a factory, a restaurant" },
     },
-    spend: { title: "How much do you spend on ads per month?", hint: "A range is enough. It tells us how many variations make sense for your account." },
-    platforms: { title: "Where do the ads run?", hint: "Pick all that apply.", label: same(PLATFORMS) },
-    brand: { title: "Which brand is this for?", hint: "The link helps us see the product before we reply.", brand: "Brand or company", website: "Website or product link", websitePlaceholder: "yourbrand.com" },
-    contact: { title: "Where do we send the scope and the price?", hint: "We reply by e-mail. No call needed to get the number.", email: "Work e-mail", note: "Anything we should know", notePlaceholder: "The product, the control ad you want to beat, a deadline." },
+  },
+  questions: {
+    spend: {
+      title: "How much do you spend on ads per month?",
+      hint: "A range is enough. It tells us how many variations make sense for your account.",
+      option: { s1: "Under $10k", s2: "$10k–$50k", s3: "$50k–$200k", s4: "Over $200k" },
+    },
+    platforms: { title: "Where do the ads run?", hint: "Pick all that apply.", option: { meta: "Meta", tiktok: "TikTok", google: "Google / YouTube", other: "Other" } },
+    sells: { title: "What do you sell?", hint: "Pick all that apply.", option: { launches: "New developments", ready: "Ready homes", rentals: "Rentals" } },
+    listings: {
+      title: "How many properties do you advertise per month?",
+      hint: "A range is enough. It sets how many videos and images we plan.",
+      option: { l1: "1 to 5", l2: "6 to 20", l3: "More than 20" },
+    },
+    needs: {
+      title: "What does the channel need?",
+      hint: "Pick all that apply.",
+      option: { thumbnails: "Thumbnails", intros: "Intros and stings", broll: "Scenes and B-roll", shorts: "Shorts" },
+    },
+    cadence: { title: "How many videos do you publish per month?", hint: "Count long videos only. A range is enough.", option: { c1: "1 to 4", c2: "5 to 12", c3: "13 or more" } },
+    kind: {
+      title: "What kind of business is it?",
+      hint: "Pick the closest one.",
+      option: { store: "Store", factory: "Factory", food: "Restaurant or food", service: "Local service" },
+    },
+    promote: {
+      title: "What do you want to show?",
+      hint: "Pick all that apply.",
+      option: { products: "The products", place: "The place", offers: "Offers and sales", brand: "The brand" },
+    },
+  },
+  brand: {
+    online: { title: "Which brand is this for?", hint: "The link helps us see the product before we reply.", brand: "Brand or company", website: "Store or product link", websitePlaceholder: "yourbrand.com" },
+    realestate: { title: "Which company is this for?", hint: "The link helps us see the properties before we reply.", brand: "Agency, developer or your name", website: "Site or listings link", websitePlaceholder: "youragency.com" },
+    youtube: { title: "Which channel is this for?", hint: "The link lets us watch a few videos before we reply.", brand: "Channel name", website: "Channel link", websitePlaceholder: "youtube.com/@yourchannel" },
+    local: { title: "Which business is this for?", hint: "A site or a social profile helps us see the place before we reply.", brand: "Business name", website: "Site or Instagram", websitePlaceholder: "instagram.com/yourbusiness" },
+  },
+  contact: {
+    title: "Where do we send the scope and the price?",
+    hint: "We reply by e-mail. No call needed to get the number.",
+    email: "E-mail",
+    note: "Anything we should know",
+    notePlaceholder: {
+      online: "The product, the control ad you want to beat, a deadline.",
+      realestate: "The development, the city, a launch date.",
+      youtube: "The subject of the channel, a reference you like, a deadline.",
+      local: "What you sell, the city, a date you are working towards.",
+    },
   },
   wrong: {
-    email: "Enter a work e-mail we can reply to.",
-    brand: "Tell us the brand or company.",
+    segment: "Pick the option closest to what you do.",
+    email: "Enter an e-mail we can reply to.",
+    brand: "Tell us the name.",
     spend: "Pick the range closest to your monthly ad spend.",
     platforms: "Pick at least one platform.",
+    sells: "Pick at least one option.",
+    listings: "Pick the closest range.",
+    needs: "Pick at least one option.",
+    cadence: "Pick the closest range.",
+    kind: "Pick the closest option.",
+    promote: "Pick at least one option.",
   },
   sent: {
     title: "Request received.",
-    body: (offer) => `We reply by e-mail with the scope and the price for your ${offer}.`,
+    body: "We reply by e-mail with the scope and the price.",
     nextTitle: "What happens next",
     next: [
-      ["We reply with scope and price", "For your brand and your platforms. You approve before anything is charged."],
-      ["Production starts when you approve", "A Test Batch is delivered in five business days. Scale Engine runs in weekly sprints."],
+      ["We reply with scope and price", "Written for your business and what you told us. You approve before anything is charged."],
+      ["Production starts when you approve", "The delivery date is agreed before we start."],
     ],
     booking: "Pick a time to talk",
     home: "Back to the site",
@@ -75,8 +131,8 @@ const en: StartCopy = {
 };
 
 const pt: StartCopy = {
-  meta: { title: "Pedir um Test Batch — TZOLKIN", description: "Cinco perguntas curtas. Respondemos com o escopo e o preço." },
-  back: "Voltar às ofertas",
+  meta: { title: "Pedir criativos — TZOLKIN", description: "Cinco perguntas curtas sobre o seu negócio. Respondemos com o escopo e o preço." },
+  back: "Voltar ao site",
   progress: (step, total) => `${step} de ${total}`,
   previous: "Voltar",
   next: "Continuar",
@@ -84,30 +140,84 @@ const pt: StartCopy = {
   sending: "Enviando",
   optional: "opcional",
   privacy: "Sem pagamento agora. Usamos estas respostas só para responder a este pedido.",
-  steps: {
-    offer: {
-      title: "Por onde você quer começar?",
-      hint: "Dá para mudar depois, quando enviarmos o escopo.",
-      option: { "test-batch": "30 anúncios em cinco dias úteis. Um sprint fechado, sem mensalidade.", "scale-engine": "De 40 a 60 anúncios novos por mês, em sprints semanais." },
+  segment: {
+    title: "Você faz o quê?",
+    hint: "As próximas perguntas mudam conforme a sua resposta.",
+    option: {
+      online: { title: "Vendo na internet", sub: "Anúncios e criativos para loja ou oferta" },
+      realestate: { title: "Vendo imóveis", sub: "Lançamentos, imóveis prontos e locação" },
+      youtube: { title: "Faço vídeo para o YouTube", sub: "Um canal que precisa publicar mais" },
+      local: { title: "Tenho um negócio físico", sub: "Loja, fábrica, restaurante" },
     },
-    spend: { title: "Quanto você investe em anúncios por mês?", hint: "Uma faixa basta. Ela indica quantas variações fazem sentido para a sua conta." },
-    platforms: { title: "Onde os anúncios rodam?", hint: "Marque todas que usar.", label: { Meta: "Meta", TikTok: "TikTok", "Google / YouTube": "Google / YouTube", Other: "Outra" } },
-    brand: { title: "Para qual marca é o pedido?", hint: "O link ajuda a ver o produto antes de responder.", brand: "Marca ou empresa", website: "Site ou link do produto", websitePlaceholder: "suamarca.com" },
-    contact: { title: "Para onde enviamos o escopo e o preço?", hint: "Respondemos por e-mail. Não precisa de reunião para saber o valor.", email: "E-mail de trabalho", note: "Algo que devemos saber", notePlaceholder: "O produto, o anúncio de controle que você quer bater, um prazo." },
+  },
+  questions: {
+    spend: {
+      title: "Quanto você investe em anúncios por mês?",
+      hint: "Uma faixa basta. Ela indica quantas variações fazem sentido para a sua conta.",
+      option: { s1: "Até R$ 10 mil", s2: "R$ 10–50 mil", s3: "R$ 50–200 mil", s4: "Acima de R$ 200 mil" },
+    },
+    platforms: { title: "Onde os anúncios rodam?", hint: "Marque todas que usar.", option: { meta: "Meta", tiktok: "TikTok", google: "Google / YouTube", other: "Outra" } },
+    sells: { title: "O que você vende?", hint: "Marque todos que valerem.", option: { launches: "Lançamentos", ready: "Imóveis prontos", rentals: "Locação" } },
+    listings: {
+      title: "Quantos imóveis você anuncia por mês?",
+      hint: "Uma faixa basta. Ela define quantos vídeos e imagens planejamos.",
+      option: { l1: "De 1 a 5", l2: "De 6 a 20", l3: "Mais de 20" },
+    },
+    needs: {
+      title: "Do que o canal precisa?",
+      hint: "Marque todos que valerem.",
+      option: { thumbnails: "Thumbnails", intros: "Aberturas e vinhetas", broll: "Cenas e B-roll", shorts: "Shorts" },
+    },
+    cadence: { title: "Quantos vídeos você publica por mês?", hint: "Conte só os vídeos longos. Uma faixa basta.", option: { c1: "De 1 a 4", c2: "De 5 a 12", c3: "13 ou mais" } },
+    kind: {
+      title: "Que tipo de negócio é?",
+      hint: "Escolha o mais próximo.",
+      option: { store: "Loja", factory: "Fábrica", food: "Restaurante ou alimentação", service: "Serviço local" },
+    },
+    promote: {
+      title: "O que você quer mostrar?",
+      hint: "Marque todos que valerem.",
+      option: { products: "Os produtos", place: "O espaço", offers: "Ofertas e promoções", brand: "A marca" },
+    },
+  },
+  brand: {
+    online: { title: "Para qual marca é o pedido?", hint: "O link ajuda a ver o produto antes de responder.", brand: "Marca ou empresa", website: "Link da loja ou do produto", websitePlaceholder: "suamarca.com.br" },
+    realestate: { title: "Para qual empresa é o pedido?", hint: "O link ajuda a ver os imóveis antes de responder.", brand: "Imobiliária, incorporadora ou seu nome", website: "Site ou link dos imóveis", websitePlaceholder: "suaimobiliaria.com.br" },
+    youtube: { title: "Para qual canal é o pedido?", hint: "Com o link, assistimos a alguns vídeos antes de responder.", brand: "Nome do canal", website: "Link do canal", websitePlaceholder: "youtube.com/@seucanal" },
+    local: { title: "Para qual negócio é o pedido?", hint: "Um site ou perfil ajuda a ver o lugar antes de responder.", brand: "Nome do negócio", website: "Site ou Instagram", websitePlaceholder: "instagram.com/seunegocio" },
+  },
+  contact: {
+    title: "Para onde enviamos o escopo e o preço?",
+    hint: "Respondemos por e-mail. Não precisa de reunião para saber o valor.",
+    email: "E-mail",
+    note: "Algo que devemos saber",
+    notePlaceholder: {
+      online: "O produto, o anúncio de controle que você quer bater, um prazo.",
+      realestate: "O empreendimento, a cidade, a data do lançamento.",
+      youtube: "O assunto do canal, uma referência de que você gosta, um prazo.",
+      local: "O que você vende, a cidade, uma data importante.",
+    },
   },
   wrong: {
-    email: "Informe um e-mail de trabalho para a resposta.",
-    brand: "Informe a marca ou a empresa.",
+    segment: "Escolha a opção mais próxima do que você faz.",
+    email: "Informe um e-mail para a resposta.",
+    brand: "Informe o nome.",
     spend: "Escolha a faixa mais próxima do seu investimento mensal.",
     platforms: "Escolha pelo menos uma plataforma.",
+    sells: "Escolha pelo menos uma opção.",
+    listings: "Escolha a faixa mais próxima.",
+    needs: "Escolha pelo menos uma opção.",
+    cadence: "Escolha a faixa mais próxima.",
+    kind: "Escolha a opção mais próxima.",
+    promote: "Escolha pelo menos uma opção.",
   },
   sent: {
     title: "Pedido recebido.",
-    body: (offer) => `Respondemos por e-mail com o escopo e o preço do seu ${offer}.`,
+    body: "Respondemos por e-mail com o escopo e o preço.",
     nextTitle: "O que acontece agora",
     next: [
-      ["Respondemos com escopo e preço", "Para a sua marca e as suas plataformas. Você aprova antes de qualquer cobrança."],
-      ["A produção começa quando você aprova", "O Test Batch é entregue em cinco dias úteis. O Scale Engine roda em sprints semanais."],
+      ["Respondemos com escopo e preço", "Escritos para o seu negócio e para o que você contou. Você aprova antes de qualquer cobrança."],
+      ["A produção começa quando você aprova", "A data de entrega é combinada antes de começar."],
     ],
     booking: "Escolher um horário para conversar",
     home: "Voltar ao site",

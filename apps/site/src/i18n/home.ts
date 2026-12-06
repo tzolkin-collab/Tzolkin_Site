@@ -1,3 +1,4 @@
+import type { Segment } from "@/lib/lead";
 import type { EngagementTrackId } from "@/data/tzolkin-experience";
 
 export type Locale = "en" | "pt";
@@ -25,6 +26,8 @@ export interface HomeCopy {
   /** One entry per reel in HERO_PHONE_REELS, same order. */
   reels: { title: string; description: string; caption: string }[];
   manifesto: string[];
+  /** Who the studio works for. Each row opens the request form already on that path. */
+  segments: { title: string; lead: string; go: string; rows: Record<Segment, { name: string; line: string }> };
   offersTitle: string;
   tracks: Record<EngagementTrackId, TrackCopy>;
   footer: { replay: string; start: string };
@@ -62,6 +65,17 @@ const en: HomeCopy = {
     "No shoots. No studio bottlenecks. Thirty variations ready to test in five days.",
     "Only the frame in focus earns the click.",
   ],
+  segments: {
+    title: "FOUR KINDS OF BUSINESS. ONE STUDIO.",
+    lead: "Pick yours. The request starts with the questions that fit it.",
+    go: "Start",
+    rows: {
+      online: { name: "You sell online", line: "Ad creatives for Meta, TikTok and your store, in enough volume to test." },
+      realestate: { name: "You sell real estate", line: "Videos and images for new developments and ready homes, without a film crew." },
+      youtube: { name: "You make YouTube videos", line: "Intros, scenes and thumbnails so the channel publishes more often." },
+      local: { name: "You run a physical business", line: "Videos of the store, the factory and the products to advertise in your area." },
+    },
+  },
   offersTitle: "FIXED SCOPE. FIVE-DAY TURNAROUND.",
   tracks: {
     "test-batch": {
@@ -128,6 +142,17 @@ const pt: HomeCopy = {
     "Sem gravação. Sem gargalo de estúdio. Trinta variações prontas para testar em cinco dias.",
     "Só o frame em foco ganha o clique.",
   ],
+  segments: {
+    title: "QUATRO TIPOS DE NEGÓCIO. UM ESTÚDIO.",
+    lead: "Escolha o seu. O pedido começa pelas perguntas que servem para ele.",
+    go: "Começar",
+    rows: {
+      online: { name: "Você vende na internet", line: "Criativos de anúncio para Meta, TikTok e loja online, em volume para testar." },
+      realestate: { name: "Você vende imóveis", line: "Vídeos e imagens de lançamento e de imóvel pronto, sem equipe de filmagem." },
+      youtube: { name: "Você faz vídeo para o YouTube", line: "Aberturas, cenas e thumbnails para o canal publicar mais." },
+      local: { name: "Você tem um negócio físico", line: "Vídeos da loja, da fábrica e dos produtos para anunciar na sua região." },
+    },
+  },
   offersTitle: "ESCOPO FECHADO. ENTREGA EM CINCO DIAS.",
   tracks: {
     "test-batch": {

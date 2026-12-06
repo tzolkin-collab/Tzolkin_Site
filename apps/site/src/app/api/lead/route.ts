@@ -1,4 +1,4 @@
-import { parseLead, TRACKS } from "@/lib/lead";
+import { describeLead, parseLead } from "@/lib/lead";
 
 /**
  * Receives a lead from /start and forwards it as JSON to LEAD_WEBHOOK_URL
@@ -25,11 +25,10 @@ export async function POST(request: Request) {
   const l = parsed.lead;
   const payload = {
     ...l,
-    trackLabel: TRACKS[l.track],
     receivedAt: new Date().toISOString(),
     referer: request.headers.get("referer") ?? "",
-    // Slack-compatible hooks show this line; others can ignore it.
-    text: `New ${TRACKS[l.track]} request [${l.region}]: ${l.brand} (${l.spend}/mo on ${l.platforms.join(", ")}) — ${l.email}`,
+    // Slack-compatible hooks show this text; others can ignore it.
+    text: ["New request", ...describeLead(l), ...(l.note ? [`Note: ${l.note}`] : [])].join("\n"),
   };
   try {
     const res = await fetch(hook, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) });
