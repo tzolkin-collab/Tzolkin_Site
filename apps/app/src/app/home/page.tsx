@@ -6,7 +6,7 @@ import { TrendChart } from "@/components/charts/TrendChart";
 import { AppShell } from "@/components/shell/AppShell";
 import { Button } from "@/components/ui/Button";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { PlatformKey, type Platform } from "@/components/ui/PlatformKey";
+import { PlatformAvatar, PlatformKey, platformName, type Platform } from "@/components/ui/PlatformKey";
 import { PrivacyToggle } from "@/components/ui/PrivacyToggle";
 import { StatusPill } from "@/components/ui/StatusPill";
 
@@ -199,12 +199,11 @@ export default function HomePage() {
           <Section title="Accounts" href="#">
             <ul className="-my-2">
               {accounts.map((a) => (
-                <li key={a.name} className="flex items-center justify-between gap-4 py-3">
-                  <div className="min-w-0">
+                <li key={a.name} className="flex items-center gap-3 py-3">
+                  <PlatformAvatar platform={a.platform} />
+                  <div className="min-w-0 flex-1">
                     <p className="truncate font-sans text-[length:var(--text-ui)] font-medium text-[var(--ink)]">{a.name}</p>
-                    <p className="mt-0.5 text-[length:var(--text-meta)] text-[var(--ink-muted)]">
-                      <PlatformKey platform={a.platform} />
-                    </p>
+                    <p className="mt-0.5 text-[length:var(--text-meta)] text-[var(--ink-muted)]">{platformName[a.platform]}</p>
                   </div>
                   <div className="text-right">
                     <p className="tz-num tz-money ml-auto w-fit text-[length:var(--text-ui)] font-medium text-[var(--ink)]">{a.value}</p>
