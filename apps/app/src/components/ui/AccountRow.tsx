@@ -10,6 +10,8 @@ export interface AccountRowProps {
   handle: string;
   status: AccountStatus;
   lastSync?: string;
+  /** Off when the row already sits under a platform heading. */
+  showPlatform?: boolean;
 }
 
 const statusView: Record<AccountStatus, { tone: "positive" | "neutral" | "caution" | "negative"; label: string }> = {
@@ -20,14 +22,19 @@ const statusView: Record<AccountStatus, { tone: "positive" | "neutral" | "cautio
 };
 
 /** One connected account. Lives inside a ruled list (`tz-ruled`), never inside its own card. */
-export function AccountRow({ platform, name, handle, status, lastSync }: AccountRowProps) {
+export function AccountRow({ platform, name, handle, status, lastSync, showPlatform = true }: AccountRowProps) {
   const view = statusView[status];
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-4 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]">
       <div className="min-w-0">
         <p className="truncate text-[length:var(--text-ui)] text-[var(--ink)]">{name}</p>
         <p className="truncate text-[length:var(--text-dense)] text-[var(--ink-subtle)]">
-          <PlatformKey platform={platform} /> · {handle}
+          {showPlatform && (
+            <>
+              <PlatformKey platform={platform} /> ·{" "}
+            </>
+          )}
+          {handle}
         </p>
       </div>
       <div className="col-start-1 row-start-2 flex items-center gap-3 sm:col-start-auto sm:row-start-auto">

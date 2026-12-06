@@ -18,20 +18,20 @@ export interface NavItem {
 
 export const clientNav: NavItem[] = [
   { key: "overview", label: "Home", href: "/home", icon: "home" },
-  { key: "library", label: "Library", href: "#", icon: "library" },
-  { key: "orders", label: "Orders", href: "#", icon: "orders" },
-  { key: "messages", label: "Chat", href: "#", icon: "chat" },
-  { key: "settings", label: "Account", href: "#", icon: "user" },
+  { key: "library", label: "Library", href: "/library", icon: "library" },
+  { key: "orders", label: "Orders", href: "/orders", icon: "orders" },
+  { key: "messages", label: "Chat", href: "/chat", icon: "chat" },
+  { key: "settings", label: "Account", href: "/account", icon: "user" },
 ];
 
 /** Tzolkin team console. Grouping follows the Kalidash admin sidebar. */
 export const teamNav: NavItem[] = [
-  { key: "inbox", label: "Inbox", href: "#", icon: "inbox" },
+  { key: "inbox", label: "Inbox", href: "/team/inbox", icon: "inbox" },
   { key: "clients", label: "Clients", href: "/team/clients", icon: "users" },
-  { key: "orders", label: "Orders", href: "#", icon: "orders", group: "Production" },
+  { key: "orders", label: "Orders", href: "/team/orders", icon: "orders", group: "Production" },
   { key: "deliveries", label: "Deliveries", href: "#", icon: "publish", group: "Production", desktopOnly: true },
   { key: "tests", label: "A/B tests", href: "#", icon: "split", group: "Production", desktopOnly: true },
-  { key: "invoices", label: "Invoices", href: "#", icon: "invoice", group: "Billing" },
+  { key: "invoices", label: "Invoices", href: "/team/invoices", icon: "invoice", group: "Billing" },
   { key: "team", label: "Team", href: "#", icon: "gear", group: "Settings" },
 ];
 
