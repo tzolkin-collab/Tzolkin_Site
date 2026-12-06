@@ -27,7 +27,7 @@ export function TrendChart({ current, previous, xLabels, format, label }: TrendC
   return (
     <figure className="flex flex-col gap-2">
       <figcaption className="sr-only">{label}</figcaption>
-      <div className="relative">
+      <div className="relative ml-9">
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block h-[200px] w-full overflow-visible sm:h-[220px]" role="img" aria-label={label}>
           <defs>
             <linearGradient id="tz-trend-fill" x1="0" x2="0" y1="0" y2="1">
@@ -46,12 +46,12 @@ export function TrendChart({ current, previous, xLabels, format, label }: TrendC
         {/* last point marker + value, positioned in HTML */}
         <span aria-hidden="true" className="absolute right-0 size-2 translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--ink)] ring-4 ring-[var(--surface-0)]" style={{ top: `${(y(last) / H) * 100}%` }} />
         {ticks.map((t) => (
-          <span key={t} aria-hidden="true" className="tz-num absolute left-0 -translate-y-full pb-1 text-[length:var(--text-meta)] text-[var(--ink-subtle)]" style={{ top: `${(1 - t) * 100}%` }}>
+          <span key={t} aria-hidden="true" className="tz-num absolute -left-9 w-7 -translate-y-1/2 text-right text-[length:var(--text-meta)] text-[var(--ink-subtle)]" style={{ top: `${(1 - t) * 100}%` }}>
             {format(max * t)}
           </span>
         ))}
       </div>
-      <div aria-hidden="true" className="tz-num flex justify-between text-[length:var(--text-meta)] text-[var(--ink-subtle)]">
+      <div aria-hidden="true" className="tz-num ml-9 flex justify-between text-[length:var(--text-meta)] text-[var(--ink-subtle)]">
         {xLabels.map((l) => (
           <span key={l}>{l}</span>
         ))}

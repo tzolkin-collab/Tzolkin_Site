@@ -31,12 +31,12 @@ const colorRoles = [
 ] as const;
 
 const typeScale = [
-  { name: "Figure", spec: "Outfit 200 · 36–52px · tabular", sample: "48,920", className: "tz-figure" },
-  { name: "Page title", spec: "Outfit 300 · 24–28px", sample: "Overview", className: "tz-page-title" },
-  { name: "Section title", spec: "Outfit 400 · 20px", sample: "Connected accounts", className: "tz-section-title" },
+  { name: "Figure", spec: "Outfit 500 · 40–52px · tabular", sample: "48,920", className: "tz-figure" },
+  { name: "Page title", spec: "Outfit 500 · 24–28px", sample: "Overview", className: "tz-page-title" },
+  { name: "Section title", spec: "Outfit 500 · 20px", sample: "Connected accounts", className: "tz-section-title" },
   { name: "Body", spec: "Source Sans 3 · 16px", sample: "Your next three hooks are drafted from last week’s winners.", className: "text-base" },
-  { name: "UI", spec: "Source Sans 3 · 14px", sample: "Reconnect Instagram to keep results current.", className: "text-[length:var(--text-ui)]" },
-  { name: "Meta", spec: "Source Sans 3 · 12px · subtle", sample: "Meta Ads API · Dec 5, 14:32", className: "text-[length:var(--text-meta)] text-[var(--ink-subtle)]" },
+  { name: "UI", spec: "Source Sans 3 · 15px", sample: "Reconnect Instagram to keep results current.", className: "text-[length:var(--text-ui)]" },
+  { name: "Meta", spec: "Source Sans 3 · 13px · subtle", sample: "Meta Ads API · Dec 5, 14:32", className: "text-[length:var(--text-meta)] text-[var(--ink-subtle)]" },
 ] as const;
 
 const orders = [
@@ -49,19 +49,19 @@ const orders = [
 export default function DesignSystemPage() {
   return (
     <AppShell
-      active="overview"
       brand={brand}
       unread={{ messages: 2 }}
       footer={<p className="text-[length:var(--text-meta)] text-[var(--ink-subtle)]">Design system · phase 0</p>}
     >
+      <div className="mx-auto max-w-[var(--app-content)] px-5 pt-4 lg:px-10 lg:pt-10">
       <header className="flex flex-col gap-3 border-b border-[var(--border)] pb-8">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="tz-page-title">Design system</h1>
           <StatusPill tone="caution">Example data</StatusPill>
         </div>
         <p className="max-w-[60ch] text-base text-[var(--ink-muted)]">
-          Every component on this page is the one Tzolkin Studio ships. Black canvas, white as the only accent, and the client’s
-          creative as the only large color. Numbers always say where they came from.
+          Every component on this page is the one Tzolkin Studio ships. See Home for how they compose. Black canvas, white as the
+          only accent, and the client’s creative as the only large color.
         </p>
       </header>
 
@@ -134,7 +134,7 @@ export default function DesignSystemPage() {
       </Spec>
 
       {/* 04 — Type */}
-      <Spec index="04" title="Type" note="Outfit, light, for figures and titles. Source Sans 3 for everything you read or tap. No mono, no uppercase labels: tracking belongs to the wordmark.">
+      <Spec index="04" title="Type" note="Outfit, medium, for figures, titles and buttons. Source Sans 3 for everything you read. No mono, no uppercase labels.">
         <div className="tz-ruled border-y border-[var(--border)]">
           {typeScale.map((t) => (
             <div key={t.name} className="grid grid-cols-[minmax(0,1fr)] gap-2 py-5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-baseline sm:gap-8">
@@ -149,7 +149,7 @@ export default function DesignSystemPage() {
       </Spec>
 
       {/* 05 — Controls */}
-      <Spec index="05" title="Controls" note="One primary action per view. 40px tall with a mouse, 44px on touch. Sharp 2px corners, the brand’s.">
+      <Spec index="05" title="Controls" note="One primary action per view, always the white pill. 44px tall.">
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="primary">Approve brief</Button>
           <Button variant="secondary">Request changes</Button>
@@ -249,8 +249,8 @@ export default function DesignSystemPage() {
         <dl className="tz-ruled border-y border-[var(--border)] text-[length:var(--text-ui)]">
           {[
             ["Spacing", "4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96"],
-            ["Radius", "2px controls and pills · 4px media, panels, chat"],
-            ["Elevation", "None. Surface tone and 1px hairlines. The bottom sheet is the only shadow."],
+            ["Radius", "Pill buttons and chips · 12px inputs · 14px creatives · 20px cards"],
+            ["Elevation", "None. Cards are a lighter tone of black; sections are split by hairlines."],
             ["Motion", "120ms color/border, 180ms panels, ease-out (0.2, 0.8, 0.2, 1). No entrance animations, no loops."],
             ["Touch", "44px targets, 16px inputs, safe areas, hover only on hover-capable pointers."],
           ].map(([k, v]) => (
@@ -261,6 +261,7 @@ export default function DesignSystemPage() {
           ))}
         </dl>
       </Spec>
+      </div>
     </AppShell>
   );
 }

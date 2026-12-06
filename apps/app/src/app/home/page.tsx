@@ -38,6 +38,12 @@ const creatives = [
   { src: "/samples/hero-04.webp", title: "Tower B, showroom pitch", cpp: 16.25 },
 ];
 
+const winnerRuns: { platform: Platform; account: string; cpp: number }[] = [
+  { platform: "meta_ads", account: "Casa Aurora — US", cpp: 10.62 },
+  { platform: "meta_ads", account: "Casa Aurora Outlet", cpp: 11.84 },
+  { platform: "google_ads", account: "Casa Aurora Search", cpp: 12.57 },
+];
+
 const accounts: { platform: Platform; name: string; value: string; sub: string }[] = [
   { platform: "meta_ads", name: "Casa Aurora — US", value: usd(9412.6), sub: "1,118 purchases" },
   { platform: "meta_ads", name: "Casa Aurora Outlet", value: usd(4180.25), sub: "408 purchases" },
@@ -60,15 +66,23 @@ export default function HomePage() {
               </div>
             </div>
 
-            <a href="#" className="tz-focusable mt-6 flex items-center justify-between rounded-[12px]">
-              <span className="text-[length:var(--text-ui)] text-[var(--ink-muted)]">Purchases from your creatives · 28 days</span>
-              <Icon name="chevron" size={20} className="text-[var(--ink-muted)]" />
-            </a>
-            <p className="tz-figure tz-money mt-2 w-fit">{totalPurchases.toLocaleString("en-US")}</p>
-            <p className="mt-3 text-[length:var(--text-ui)] text-[var(--ink-muted)]">
-              <span className="tz-num tz-money text-[var(--ink)]">{usd(totalSpend / totalPurchases)}</span> each ·{" "}
-              <span className="tz-num font-medium text-[var(--positive)]">31.4% more</span> than the 28 days before
-            </p>
+            <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+              <div>
+                <a href="#" className="tz-focusable flex items-center justify-between rounded-[12px] lg:justify-start lg:gap-1">
+                  <span className="text-[length:var(--text-ui)] text-[var(--ink-muted)]">Purchases from your creatives</span>
+                  <Icon name="chevron" size={20} className="text-[var(--ink-muted)]" />
+                </a>
+                <p className="tz-figure tz-money mt-2 w-fit">{totalPurchases.toLocaleString("en-US")}</p>
+                <p className="mt-3 text-[length:var(--text-ui)] text-[var(--ink-muted)]">
+                  <span className="tz-num font-medium text-[var(--positive)]">31.4% more</span> than the previous 28 days
+                </p>
+              </div>
+              <dl className="grid grid-cols-3 divide-x divide-[var(--panel-border)] rounded-[var(--radius-surface)] bg-[var(--panel)] lg:min-w-[23rem]">
+                <HeroStat label="Per purchase" value={usd(totalSpend / totalPurchases)} trend="8.1% lower" />
+                <HeroStat label="Ad spend" value={usd(totalSpend).replace(/\.\d+$/, "")} trend="19.2% more" neutral />
+                <HeroStat label="Hook rate" value="31.3%" trend="3.4 pts up" />
+              </dl>
+            </div>
           </div>
 
           {/* Shortcuts */}
@@ -91,14 +105,48 @@ export default function HomePage() {
 
           {/* Creatives */}
           <Section title="Your creatives" href="#">
+            <div className="mb-6 grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-6">
+              <div className="relative aspect-[9/16] overflow-hidden rounded-[var(--radius-media)] bg-[var(--panel-raised)]">
+                {/* The product is video: the winner plays, muted. Everything else on screen stays still. */}
+                <video className="absolute inset-0 size-full object-cover motion-reduce:hidden" src="/samples/hero-03.mp4" poster="/samples/hero-03.webp" muted loop playsInline autoPlay preload="metadata" aria-label="Lot 14 — sunrise reveal, playing muted" />
+                <Image src="/samples/hero-03.webp" alt="Lot 14 — sunrise reveal" fill sizes="152px" className="hidden object-cover motion-reduce:block" />
+              </div>
+              <div className="flex min-w-0 flex-col items-start py-1">
+                <StatusPill tone="inverse">Winner this period</StatusPill>
+                <p className="mt-3 font-sans text-[length:var(--text-title)] font-medium leading-tight tracking-[-0.015em] text-[var(--ink)]">Lot 14 — sunrise reveal</p>
+                <p className="mt-2 text-[length:var(--text-ui)] leading-6 text-[var(--ink-muted)]">
+                  <span className="tz-num tz-money font-medium text-[var(--ink)]">{usd(11.08)}</span> per purchase on 3 accounts. Your other creatives average{" "}
+                  <span className="tz-num tz-money">{usd(14.77)}</span>.
+                </p>
+                <table className="mt-4 w-full max-w-[26rem] border-collapse text-left text-[length:var(--text-dense)] max-sm:hidden">
+                  <tbody>
+                    {winnerRuns.map((r) => (
+                      <tr key={r.account} className="border-t border-[var(--panel-border)]">
+                        <td className="py-2 pr-4 text-[var(--ink-muted)]">
+                          <span className="flex items-center gap-2">
+                            <PlatformKey platform={r.platform} showName={false} />
+                            {r.account}
+                          </span>
+                        </td>
+                        <td className="tz-num tz-money py-2 text-right font-medium text-[var(--ink)]">{usd(r.cpp)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <div className="mt-auto flex flex-wrap gap-2 pt-4">
+                  <Button variant="primary" size="sm">Order variations</Button>
+                  <Button size="sm" className="max-sm:hidden">Publish to more accounts</Button>
+                </div>
+              </div>
+            </div>
             <div className="tz-scroll-x -mx-5 scroll-px-5 gap-3 px-5 lg:mx-0 lg:scroll-px-0 lg:px-0">
-              {creatives.map((c, i) => (
+              {creatives.slice(1).map((c, i) => (
                 <a key={c.title} href="#" className="tz-focusable w-[9.75rem] flex-none snap-start rounded-[var(--radius-media)] lg:w-[11rem]">
                   <div className="relative aspect-[9/16] overflow-hidden rounded-[var(--radius-media)] bg-[var(--panel-raised)]">
                     <Image src={c.src} alt="" fill sizes="176px" className="object-cover" priority={i < 2} />
                     {c.tag && (
                       <div className="absolute left-2 top-2">
-                        <StatusPill tone={c.tag === "Winner" ? "inverse" : "neutral"}>{c.tag}</StatusPill>
+                        <StatusPill tone="neutral">{c.tag}</StatusPill>
                       </div>
                     )}
                   </div>
@@ -200,6 +248,16 @@ function Section({ title, href, aside, first = false, children }: { title: strin
       </div>
       {children}
     </section>
+  );
+}
+
+function HeroStat({ label, value, trend, neutral = false }: { label: string; value: string; trend: string; neutral?: boolean }) {
+  return (
+    <div className="min-w-0 px-4 py-4 first:pl-5 last:pr-5">
+      <dt className="truncate text-[length:var(--text-meta)] text-[var(--ink-muted)]">{label}</dt>
+      <dd className="tz-num tz-money mt-1 w-fit font-sans text-[1.125rem] font-medium tracking-[-0.01em] text-[var(--ink)]">{value}</dd>
+      <dd className={`tz-num mt-1 truncate text-[length:var(--text-meta)] ${neutral ? "text-[var(--ink-subtle)]" : "text-[var(--positive)]"}`}>{trend}</dd>
+    </div>
   );
 }
 
