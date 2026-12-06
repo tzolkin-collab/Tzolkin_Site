@@ -12,7 +12,11 @@
 
 :root {
   /* Extra surface for hover / selected rows (one step above --surface-2) */
-  --surface-3: #18181c;
+  --surface-3: #1c1c21;
+  /* Panels: the raised layer product screens are built from */
+  --panel: #0f0f11;
+  --panel-raised: #1a1a1e;
+  --panel-border: rgb(255 255 255 / 0.08);
   --ink-faint: #63636c; /* disabled only; not for reading text */
 
   /* Semantic — desaturated for a black canvas; wash = 12% tint for pills */
@@ -31,22 +35,25 @@
   --platform-tiktok: #25f4ee;
 
   /* Radius by class */
-  --radius-control: 2px; /* buttons, inputs, pills — brand-sharp */
-  --radius-surface: 4px; /* panels, sheets, media */
+  --radius-control: 999px; /* buttons and chips are pills */
+  --radius-field: 12px; /* inputs */
+  --radius-media: 14px; /* creatives */
+  --radius-surface: 20px; /* cards, sheets */
+  --radius-frame: 12px; /* desktop content frame */
 
   /* App type scale (px): 12 meta · 13 dense · 14 ui · 16 body · 20 title · 28 page · figures */
-  --text-meta: 0.75rem;
-  --text-dense: 0.8125rem;
-  --text-ui: 0.875rem;
+  --text-meta: 0.8125rem;
+  --text-dense: 0.875rem;
+  --text-ui: 0.9375rem;
   --text-title: 1.25rem;
   --text-page: clamp(1.5rem, 1.3rem + 0.8vw, 1.75rem);
-  --text-figure: clamp(2.25rem, 1.8rem + 1.8vw, 3.25rem);
-  --text-figure-sm: 1.5rem;
+  --text-figure: clamp(2.5rem, 2.1rem + 1.6vw, 3.25rem);
+  --text-figure-sm: 1.625rem;
 
   /* Layout */
   --app-sidebar: 232px;
-  --app-tabbar: 56px;
-  --app-content: 1120px;
+  --app-tabbar: 64px;
+  --app-content: 1240px;
 
   /* Motion — only state changes */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -108,26 +115,26 @@
 
   .tz-page-title {
     font-family: var(--font-sans);
-    font-weight: 300;
+    font-weight: 500;
     font-size: var(--text-page);
     line-height: 1.15;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
 
   .tz-section-title {
     font-family: var(--font-sans);
-    font-weight: 400;
+    font-weight: 500;
     font-size: var(--text-title);
     line-height: 1.25;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.015em;
   }
 
   .tz-figure {
     font-family: var(--font-sans);
-    font-weight: 200;
+    font-weight: 500;
     font-size: var(--text-figure);
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.035em;
     font-variant-numeric: tabular-nums;
   }
 
@@ -143,11 +150,11 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-block-size: 2.5rem;
-    padding-inline: 1rem;
+    min-block-size: 2.75rem;
+    padding-inline: 1.25rem;
     border: 1px solid transparent;
     border-radius: var(--radius-control);
-    font-family: var(--font-body);
+    font-family: var(--font-sans);
     font-size: var(--text-ui);
     font-weight: 500;
     line-height: 1;
@@ -177,8 +184,8 @@
   }
 
   .tz-button[data-variant="secondary"] {
-    background-color: transparent;
-    border-color: var(--border-strong);
+    background-color: var(--panel-raised);
+    border-color: var(--panel-border);
     color: var(--ink);
   }
 
@@ -203,8 +210,8 @@
   }
 
   .tz-button[data-size="sm"] {
-    min-block-size: 2rem;
-    padding-inline: 0.75rem;
+    min-block-size: 2.25rem;
+    padding-inline: 1rem;
     font-size: var(--text-dense);
   }
 
@@ -222,7 +229,7 @@
       border-color: var(--negative);
     }
     .tz-row-hover:hover {
-      background-color: var(--surface-1);
+      background-color: var(--panel-raised);
     }
   }
 
@@ -236,8 +243,8 @@
     min-block-size: 2.5rem;
     padding-inline: 0.75rem;
     background-color: var(--surface-1);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-control);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius-field);
     color: var(--ink);
     font-family: var(--font-body);
     font-size: var(--text-ui);
@@ -255,6 +262,79 @@
 
   .tz-input[aria-invalid="true"] {
     border-color: var(--negative);
+  }
+
+  /* Panel: tonal surface + hairline. Panels never nest. */
+  .tz-panel {
+    background-color: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius-surface);
+  }
+
+  .tz-panel-title {
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  /* Round shortcut, bank-app style: icon in a circle, label under it */
+  .tz-shortcut {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.625rem;
+    inline-size: 4.75rem;
+    flex: none;
+    font-family: var(--font-sans);
+    font-size: var(--text-meta);
+    font-weight: 500;
+    color: var(--ink);
+    text-align: center;
+  }
+
+  .tz-shortcut > span:first-child {
+    display: grid;
+    place-items: center;
+    inline-size: 4rem;
+    block-size: 4rem;
+    border-radius: 999px;
+    background-color: var(--panel-raised);
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .tz-shortcut[data-primary] > span:first-child {
+    background-color: var(--ink);
+    color: var(--surface-0);
+  }
+
+  .tz-shortcut:active > span:first-child {
+    transform: scale(0.96);
+  }
+
+  /* Values the eye toggle hides */
+  [data-private] .tz-money {
+    color: transparent !important;
+    background-color: var(--panel-raised);
+    border-radius: 8px;
+    user-select: none;
+  }
+
+  [data-private] .tz-money * {
+    color: transparent !important;
+  }
+
+  .tz-scroll-x {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .tz-scroll-x::-webkit-scrollbar {
+    display: none;
   }
 
   /* Hairline-ruled list (no containers) */
