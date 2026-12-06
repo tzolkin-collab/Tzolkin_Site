@@ -10,7 +10,7 @@
 
 | # | Decisão | Recomendação | Por quê |
 |---|---|---|---|
-| D1 | Estrutura do repositório | **Monorepo pnpm** com `apps/site`, `apps/app`, `packages/ui` | Ver §1 |
+| D1 | Estrutura do repositório | ✅ **Decidido (2026-12-05): monorepo pnpm** com `apps/site`, `apps/app`, `packages/ui` | Ver §1. No merge na `main`, trocar o Root Directory do projeto atual da Vercel para `apps/site` e criar o projeto do app com `apps/app` |
 | D2 | Domínio do app | `app.<domínio da Tzolkin>` (separado do site) | Cookie de sessão e service worker isolados do site de marketing |
 | D3 | Moeda e mercado das faturas | Definir: BRL, USD ou ambos por cliente | A UI é em inglês; se houver clientes de fora, a fatura precisa de moeda por organização |
 | D4 | Projeto Supabase | **Projeto novo** dedicado (`tzolkin-platform`) | Dados de clientes e tokens OAuth não devem dividir banco com outros produtos |
