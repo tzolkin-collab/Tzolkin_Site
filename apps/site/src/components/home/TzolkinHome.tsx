@@ -5,7 +5,6 @@ import {
   ENGAGEMENT_TRACKS,
   FRAMES_MANIFEST,
   HERO_PHONE_REELS,
-  MANIFESTO_LINES,
   type EngagementTrackId,
 } from "@/data/tzolkin-experience";
 import {
@@ -13,8 +12,13 @@ import {
   type TzolkinEngineController,
 } from "@/lib/tzolkin-engine";
 import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
+import { base, homeCopy, type Locale } from "@/i18n/home";
+import "@/app/tzolkin-home.css";
 
-export function TzolkinHome() {
+export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
+  const t = homeCopy[locale];
+  const other: Locale = locale === "en" ? "pt" : "en";
+  const reels = HERO_PHONE_REELS.map((reel, i) => ({ ...reel, ...t.reels[i] }));
   const rootRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<TzolkinEngineController | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -62,7 +66,8 @@ export function TzolkinHome() {
     0,
     ENGAGEMENT_TRACKS.findIndex((track) => track.id === activeTrackId)
   );
-  const activeTrack = ENGAGEMENT_TRACKS[activeTrackIndex] ?? ENGAGEMENT_TRACKS[0];
+  const baseTrack = ENGAGEMENT_TRACKS[activeTrackIndex] ?? ENGAGEMENT_TRACKS[0];
+  const activeTrack = { ...baseTrack, ...t.tracks[baseTrack.id], ctaHref: `${base[locale]}${baseTrack.ctaHref}` };
 
   return (
     <div ref={rootRef} className="tz-home is-intro-active">
@@ -87,7 +92,7 @@ export function TzolkinHome() {
               <span className="phone-camera-lens" />
             </div>
             <div className="ig-feed">
-              {HERO_PHONE_REELS.map((reel, idx) => (
+              {reels.map((reel, idx) => (
                 <div
                   key={reel.src}
                   data-reel-index={idx}
@@ -184,12 +189,12 @@ export function TzolkinHome() {
                         </span>
                         <div className="ig-author-meta">
                           <span className="ig-handle">tzolkin.studio</span>
-                          <span className="ig-sponsored">Sponsored</span>
+                          <span className="ig-sponsored">{t.phone.sponsored}</span>
                         </div>
                       </div>
                       <p className="ig-caption">{reel.caption}</p>
                       <div className="ig-cta-bar">
-                        <span>Learn More</span>
+                        <span>{t.phone.learnMore}</span>
                         <span aria-hidden="true">›</span>
                       </div>
                     </div>
@@ -264,21 +269,26 @@ export function TzolkinHome() {
             <span className="nav-brand-text">TZOLKIN</span>
           </a>
 
-          <nav aria-label="Primary navigation" className="nav-menu-desktop">
+          <nav aria-label={t.nav.primary} className="nav-menu-desktop">
             <ul className="nav-links">
               <li>
                 <a className="lnk tz-focus" href="#tunnel">
-                  Work
+                  {t.nav.work}
                 </a>
               </li>
               <li>
                 <a className="lnk tz-focus" href="#thesis">
-                  Thesis
+                  {t.nav.thesis}
                 </a>
               </li>
               <li>
                 <a className="lnk tz-focus" href="#offers">
-                  Engage
+                  {t.nav.engage}
+                </a>
+              </li>
+              <li>
+                <a className="lnk tz-focus" href={base[other] || "/"} hrefLang={other} aria-label={t.nav.otherLabel}>
+                  {t.nav.other}
                 </a>
               </li>
             </ul>
@@ -286,13 +296,13 @@ export function TzolkinHome() {
 
           <div className="nav-actions">
             <a href="#offers" className="btn-nav tz-focus" data-cta="nav">
-              Book Test Batch
+              {t.nav.cta}
             </a>
             <button
               type="button"
               className={`nav-menu-btn tz-focus${menuOpen ? " is-open" : ""}`}
               id="nav-menu-btn"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
               aria-expanded={menuOpen}
               aria-controls="nav-drawer"
               onClick={() => setMenuOpen((prev) => !prev)}
@@ -310,14 +320,14 @@ export function TzolkinHome() {
           id="nav-drawer"
           aria-hidden={!menuOpen}
         >
-          <nav className="drawer-links" aria-label="Mobile navigation">
+          <nav className="drawer-links" aria-label={t.nav.mobile}>
             <a
               className="drawer-lnk tz-focus"
               href="#show"
               tabIndex={menuOpen ? undefined : -1}
               onClick={closeDrawer}
             >
-              Show
+              {t.nav.show}
             </a>
             <a
               className="drawer-lnk tz-focus"
@@ -325,7 +335,7 @@ export function TzolkinHome() {
               tabIndex={menuOpen ? undefined : -1}
               onClick={closeDrawer}
             >
-              Work
+              {t.nav.work}
             </a>
             <a
               className="drawer-lnk tz-focus"
@@ -333,7 +343,7 @@ export function TzolkinHome() {
               tabIndex={menuOpen ? undefined : -1}
               onClick={closeDrawer}
             >
-              Thesis
+              {t.nav.thesis}
             </a>
             <a
               className="drawer-lnk tz-focus"
@@ -341,7 +351,15 @@ export function TzolkinHome() {
               tabIndex={menuOpen ? undefined : -1}
               onClick={closeDrawer}
             >
-              Engage
+              {t.nav.engage}
+            </a>
+            <a
+              className="drawer-lnk tz-focus"
+              href={base[other] || "/"}
+              hrefLang={other}
+              tabIndex={menuOpen ? undefined : -1}
+            >
+              {t.nav.otherLabel}
             </a>
           </nav>
 
@@ -353,7 +371,7 @@ export function TzolkinHome() {
               tabIndex={menuOpen ? undefined : -1}
               onClick={closeDrawer}
             >
-              Book Test Batch
+              {t.nav.cta}
             </a>
             <a
               className="drawer-mail tz-focus"
@@ -378,30 +396,28 @@ export function TzolkinHome() {
             <div className="hero-content-shell">
               {/* Hero State A */}
               <article className="card" id="hero-state-a">
-                <p className="t3">SYNTHETIC CREATIVE ENGINEERING</p>
+                <p className="t3">{t.hero.kicker}</p>
                 <h1 className="h1" id="hero-headline-a">
-                  ENGINEERED FOR SUB-$15 CPAS
+                  {t.hero.title}
                 </h1>
                 <p className="t1">
-                  Direct-response synthetic ad assets for US media buyers
-                  saturated with generic AI slop.
+                  {t.hero.lead}
                 </p>
                 <div className="hero-actions">
                   <a href="#offers" className="btn tz-focus" data-cta="hero">
-                    Book Test Batch
+                    {t.hero.cta}
                   </a>
                   <a href="#tunnel" className="btn2 tz-focus" data-cta="hero-feed">
-                    Watch Creative Feed
+                    {t.hero.feed}
                   </a>
                 </div>
               </article>
 
               {/* Hero State B */}
               <article className="card2" id="hero-state-b" aria-hidden="true">
-                <h2 className="h2">MEDIA BUYERS DO NOT BUY PRETTY AI VIDEOS.</h2>
+                <h2 className="h2">{t.hero.title2}</h2>
                 <p className="t1">
-                  They buy lower CPA, higher 3-second hook rates, and infinite
-                  creative testing without fatigue.
+                  {t.hero.lead2}
                 </p>
               </article>
             </div>
@@ -412,7 +428,7 @@ export function TzolkinHome() {
         <section
           className="section-tunnel section-theatre"
           id="tunnel"
-          aria-label="Synthetic creative theatre"
+          aria-label={t.aria.theatre}
         >
           <div className="tunnel-sticky theatre-sticky">
             <div className="theatre-layout">
@@ -423,7 +439,7 @@ export function TzolkinHome() {
                 aria-live="polite"
               >
                 <div className="theatre-copy-stack">
-                  {HERO_PHONE_REELS.map((reel, idx) => (
+                  {reels.map((reel, idx) => (
                     <article
                       key={reel.src}
                       className={`theatre-copy-item${idx === 0 ? " is-active" : ""}`}
@@ -436,7 +452,7 @@ export function TzolkinHome() {
                   ))}
                 </div>
                 <div className="theatre-progress-dots" aria-hidden="true">
-                  {HERO_PHONE_REELS.map((reel, idx) => (
+                  {reels.map((reel, idx) => (
                     <span
                       key={reel.src}
                       className={`theatre-dot${idx === 0 ? " is-active" : ""}`}
@@ -453,7 +469,7 @@ export function TzolkinHome() {
         <section
           className="section-manifesto"
           id="thesis"
-          aria-label="TZOLKIN thesis"
+          aria-label={t.aria.thesis}
         >
           <div className="manifesto-sticky">
             <div className="manifesto-shell">
@@ -461,7 +477,7 @@ export function TzolkinHome() {
                 <div className="manifesto-rail-fill" id="manifesto-rail-fill" />
               </div>
               <div className="manifesto-lines">
-                {MANIFESTO_LINES.map((line, index) => (
+                {t.manifesto.map((line, index) => (
                   <p
                     key={line}
                     className="manifesto-line"
@@ -479,16 +495,16 @@ export function TzolkinHome() {
         <section
           className="section-engage"
           id="offers"
-          aria-label="Engagement formats"
+          aria-label={t.aria.offers}
         >
           <div className="engage-shell">
             <div className="engage-copy">
-              <h2 className="h2">FIXED SCOPE. FIVE-DAY TURNAROUND.</h2>
+              <h2 className="h2">{t.offersTitle}</h2>
 
               <div
                 className="engage-tabs"
                 role="tablist"
-                aria-label="Engagement tracks"
+                aria-label={t.aria.tracks}
                 data-active-index={activeTrackIndex}
               >
                 <span className="engage-tab-indicator" aria-hidden="true" />
@@ -604,14 +620,14 @@ export function TzolkinHome() {
                   id="replay-intro"
                   onClick={() => engineRef.current?.replayIntro()}
                 >
-                  Replay Intro
+                  {t.footer.replay}
                 </button>
                 <a
                   className="lnk tz-focus"
-                  href="/start"
+                  href={`${base[locale]}/start`}
                   data-cta="footer"
                 >
-                  Start a request
+                  {t.footer.start}
                 </a>
               </div>
             </div>

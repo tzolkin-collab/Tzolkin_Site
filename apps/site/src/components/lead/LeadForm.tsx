@@ -4,19 +4,16 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { CONTACT, leadMailto, parseLead, PLATFORMS, SPEND, TRACKS, type Lead, type TrackId } from "@/lib/lead";
 import { track } from "@/lib/track";
+import { base, type Locale } from "@/i18n/home";
+import { startCopy } from "@/i18n/start";
 
 const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL;
-const wrong: Partial<Record<keyof Lead, string>> = {
-  email: "Enter a work e-mail we can reply to.",
-  brand: "Tell us the brand or company.",
-  spend: "Pick the range closest to your monthly ad spend.",
-  platforms: "Pick at least one platform.",
-};
-
 type State = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "mail"; href: string } | { kind: "failed" };
 
 /** The request form: five answers, one button. Falls back to e-mail when the lead cannot be stored. */
-export function LeadForm({ initialTrack }: { initialTrack: TrackId }) {
+export function LeadForm({ initialTrack, locale = "en" }: { initialTrack: TrackId; locale?: Locale }) {
+  const t = startCopy[locale];
+  const f = t.form;
   const [trackId, setTrackId] = useState<TrackId>(initialTrack);
   const [spend, setSpend] = useState<string>("");
   const [platforms, setPlatforms] = useState<string[]>([]);
@@ -34,8 +31,8 @@ export function LeadForm({ initialTrack }: { initialTrack: TrackId }) {
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const raw = { track: trackId, email: f.get("email"), brand: f.get("brand"), website: f.get("website"), spend, platforms, note: f.get("note"), company_fax: f.get("company_fax") };
+    const fd = new FormData(e.currentTarget);
+    const raw = { track: trackId, email: fd.get("email"), brand: fd.get("brand"), website: fd.get("website"), spend, platforms, note: fd.get("note"), company_fax: fd.get("company_fax") };
     const parsed = parseLead(raw);
     if ("field" in parsed) {
       setError(parsed.field);
@@ -44,7 +41,7 @@ export function LeadForm({ initialTrack }: { initialTrack: TrackId }) {
     }
     setError(null);
     setState({ kind: "sending" });
-    const props = { track: trackId, spend: parsed.lead.spend, platforms: parsed.lead.platforms.join("|") };
+    const props = { track: trackId, locale, spend: parsed.lead.spend, platforms: parsed.lead.platforms.join("|") };
     try {
       const res = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(raw) });
       if (res.ok) {
@@ -71,18 +68,18 @@ export function LeadForm({ initialTrack }: { initialTrack: TrackId }) {
   if (state.kind === "sent") {
     return (
       <div role="status">
-        <h2 className="tz-h2 uppercase">Request received.</h2>
+        <h2 className="tz-h2 uppercase">{t.sent.title}</h2>
         <p className="mt-4 max-w-[46ch] text-[length:var(--text-body-lg)] text-[var(--ink-muted)]">
-          We reply by e-mail with the scope and the price for your {TRACKS[trackId]}. Nothing is charged until you approve it.
+          {t.sent.body(TRACKS[trackId])}
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           {BOOKING_URL && (
             <ButtonLink href={BOOKING_URL} target="_blank" rel="noreferrer" onClick={() => track("booking_click", { track: trackId })}>
-              Pick a time to talk
+              {t.sent.booking}
             </ButtonLink>
           )}
-          <ButtonLink href="/" variant="ghost">
-            Back to the site
+          <ButtonLink href={base[locale] || "/"} variant="ghost">
+            {t.sent.home}
           </ButtonLink>
         </div>
       </div>
@@ -92,14 +89,14 @@ export function LeadForm({ initialTrack }: { initialTrack: TrackId }) {
   if (state.kind === "mail") {
     return (
       <div role="status">
-        <h2 className="tz-h2 uppercase">One more step: send the e-mail.</h2>
+        <h2 className="tz-h2 uppercase">{t.mail.title}</h2>
         <p className="mt-4 max-w-[46ch] text-[length:var(--text-body-lg)] text-[var(--ink-muted)]">
-          We could not save your request here, so your answers were placed in a new e-mail to {CONTACT}. Press send in your e-mail app to finish.
+          {t.mail.body(CONTACT)}
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <ButtonLink href={state.href}>Open the e-mail again</ButtonLink>
+          <ButtonLink href={state.href}>{t.mail.again}</ButtonLink>
           <Button variant="ghost" onClick={() => setState({ kind: "idle" })}>
-            Back to the form
+            {t.mail.back}
           </Button>
         </div>
       </div>
@@ -107,12 +104,12 @@ export function LeadForm({ initialTrack }: { initialTrack: TrackId }) {
   }
 
   const sending = state.kind === "sending";
-  const msg = error ? wrong[error] : null;
+  const msg = error ? f.wrong[error] : null;
 
   return (
     <form onSubmit={onSubmit} onFocusCapture={onStart} noValidate className="flex flex-col gap-8">
       <fieldset>
-        <legend className="tz-label">What you want</legend>
+        <legend className="tz-label">{f.want}</legend>
         <div className="mt-3 grid grid-cols-2 gap-2" id="lead-track">
           {(Object.keys(TRACKS) as TrackId[]).map((id) => (
             <label key={id} className="tz-option">
@@ -125,36 +122,36 @@ export function LeadForm({ initialTrack }: { initialTrack: TrackId }) {
 
       <div className="grid gap-6 sm:grid-cols-2">
         <label className="block">
-          <span className="tz-label">Work e-mail</span>
+          <span className="tz-label">{f.email}</span>
           <input id="lead-email" name="email" type="email" autoComplete="email" inputMode="email" required className="tz-field mt-3" aria-invalid={error === "email" || undefined} />
         </label>
         <label className="block">
-          <span className="tz-label">Brand or company</span>
+          <span className="tz-label">{f.brand}</span>
           <input id="lead-brand" name="brand" type="text" autoComplete="organization" required className="tz-field mt-3" aria-invalid={error === "brand" || undefined} />
         </label>
       </div>
 
       <label className="block">
         <span className="tz-label">
-          Website or product link <span className="normal-case tracking-normal text-[var(--ink-subtle)]">· optional</span>
+          {f.website} <span className="normal-case tracking-normal text-[var(--ink-subtle)]">· {f.optional}</span>
         </span>
-        <input id="lead-website" name="website" type="text" inputMode="url" autoComplete="url" placeholder="yourbrand.com" className="tz-field mt-3" />
+        <input id="lead-website" name="website" type="text" inputMode="url" autoComplete="url" placeholder={f.websitePlaceholder} className="tz-field mt-3" />
       </label>
 
       <fieldset>
-        <legend className="tz-label">Monthly ad spend</legend>
+        <legend className="tz-label">{f.spend}</legend>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" id="lead-spend" tabIndex={-1}>
           {SPEND.map((s) => (
             <label key={s} className="tz-option">
               <input type="radio" name="spend" value={s} checked={spend === s} onChange={() => setSpend(s)} className="sr-only" />
-              <span className="tz-tabular">{s}</span>
+              <span className="tz-tabular">{f.spendLabel[s]}</span>
             </label>
           ))}
         </div>
       </fieldset>
 
       <fieldset>
-        <legend className="tz-label">Where the ads run</legend>
+        <legend className="tz-label">{f.platforms}</legend>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" id="lead-platforms" tabIndex={-1}>
           {PLATFORMS.map((p) => (
             <label key={p} className="tz-option">
@@ -166,7 +163,7 @@ export function LeadForm({ initialTrack }: { initialTrack: TrackId }) {
                 onChange={(e) => setPlatforms((list) => (e.target.checked ? [...list, p] : list.filter((x) => x !== p)))}
                 className="sr-only"
               />
-              <span>{p}</span>
+              <span>{f.platformLabel[p]}</span>
             </label>
           ))}
         </div>
@@ -174,9 +171,9 @@ export function LeadForm({ initialTrack }: { initialTrack: TrackId }) {
 
       <label className="block">
         <span className="tz-label">
-          Anything we should know <span className="normal-case tracking-normal text-[var(--ink-subtle)]">· optional</span>
+          {f.note} <span className="normal-case tracking-normal text-[var(--ink-subtle)]">· {f.optional}</span>
         </span>
-        <textarea id="lead-note" name="note" rows={3} placeholder="The product, the control ad you want to beat, a deadline." className="tz-field mt-3 h-auto resize-y py-3" />
+        <textarea id="lead-note" name="note" rows={3} placeholder={f.notePlaceholder} className="tz-field mt-3 h-auto resize-y py-3" />
       </label>
 
       {/* Honeypot: hidden from people, filled by bots. */}
@@ -194,10 +191,10 @@ export function LeadForm({ initialTrack }: { initialTrack: TrackId }) {
           </p>
         )}
         <Button type="submit" disabled={sending} className="w-full sm:w-auto">
-          {sending ? "Sending" : `Request ${TRACKS[trackId]}`}
+          {sending ? f.sending : f.request(TRACKS[trackId])}
         </Button>
         <p className="mt-4 max-w-[52ch] text-[length:var(--text-mono-sm)] text-[var(--ink-subtle)]">
-          No payment now. We use these answers only to reply to you about this request.
+          {f.privacy}
         </p>
       </div>
     </form>
