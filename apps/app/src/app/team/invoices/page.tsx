@@ -20,9 +20,9 @@ export default function TeamInvoicesPage() {
       <div className="mx-auto max-w-[1120px] px-5 pb-10 pt-2 lg:px-8 lg:pt-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="tz-page-title">Invoices</h1>
-          <Button variant="primary">
+          <Link href="/team/invoices/new" data-variant="primary" className="tz-button">
             <Icon name="plus" size={18} /> Create invoice
-          </Button>
+          </Link>
         </div>
 
         <dl className="mt-6 grid grid-cols-3 divide-x divide-[var(--panel-border)] rounded-[var(--radius-surface)] bg-[var(--panel)]">

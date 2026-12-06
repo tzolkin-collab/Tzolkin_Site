@@ -46,7 +46,9 @@ export default async function TeamClientPage({ params }: { params: Promise<{ slu
             <div className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               <Button variant="primary">New order</Button>
               <Button>Upload delivery</Button>
-              <Button>Create invoice</Button>
+              <Link href={`/team/invoices/new?client=${c.slug}`} data-variant="secondary" className="tz-button">
+                Create invoice
+              </Link>
               <Link href="/home" data-variant="secondary" className="tz-button">
                 View as client <Icon name="external" size={16} />
               </Link>

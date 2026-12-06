@@ -26,9 +26,9 @@ export default function OrdersPage() {
       <div className="mx-auto flex max-w-[1120px] flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_23rem] lg:grid-rows-[auto_1fr]">
         <div className="flex items-center justify-between gap-4 px-5 pb-5 pt-2 lg:col-start-1 lg:row-start-1 lg:border-r lg:border-[var(--panel-border)] lg:px-8 lg:pb-2 lg:pt-8">
           <h1 className="tz-page-title">Orders</h1>
-          <Button variant="primary">
+          <Link href="/orders/new" data-variant="primary" className="tz-button">
             <Icon name="plus" size={18} /> New request
-          </Button>
+          </Link>
         </div>
 
         {/* To pay: the one number that needs an action */}

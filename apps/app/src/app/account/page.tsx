@@ -4,29 +4,16 @@ import { AppShell } from "@/components/shell/AppShell";
 import { AccountRow, PlatformGroupHeader, type AccountRowProps } from "@/components/ui/AccountRow";
 import { Button } from "@/components/ui/Button";
 import type { Platform } from "@/components/ui/PlatformKey";
+import { accounts } from "@/lib/example-client";
 
 export const metadata: Metadata = { title: "Account" };
 
-/* EXAMPLE DATA. Handles and ids are made up. */
-const groups: { platform: Platform; accounts: Omit<AccountRowProps, "platform">[]; comingSoon?: boolean }[] = [
-  {
-    platform: "instagram",
-    accounts: [
-      { name: "Casa Aurora", handle: "@casaaurora", status: "expired", lastSync: "Last synced Dec 3" },
-      { name: "Casa Aurora Outlet", handle: "@casaaurora.outlet", status: "connected", lastSync: "Synced 09:12" },
-    ],
-  },
-  { platform: "threads", accounts: [{ name: "Casa Aurora", handle: "@casaaurora", status: "connected", lastSync: "Synced 09:12" }] },
-  {
-    platform: "meta_ads",
-    accounts: [
-      { name: "Casa Aurora — US", handle: "act_2048114821", status: "connected", lastSync: "Synced 09:10" },
-      { name: "Casa Aurora Outlet", handle: "act_2048117730", status: "connected", lastSync: "Synced 09:10" },
-    ],
-  },
-  { platform: "google_ads", accounts: [{ name: "Casa Aurora Search", handle: "482-155-0937", status: "connected", lastSync: "Synced 08:55" }] },
-  { platform: "tiktok", accounts: [], comingSoon: true },
-];
+const order: Platform[] = ["instagram", "threads", "meta_ads", "google_ads", "tiktok"];
+const groups: { platform: Platform; accounts: Omit<AccountRowProps, "platform">[]; comingSoon?: boolean }[] = order.map((platform) => ({
+  platform,
+  accounts: accounts.filter((a) => a.platform === platform).map(({ name, handle, status, lastSync }) => ({ name, handle, status, lastSync })),
+  comingSoon: platform === "tiktok",
+}));
 const total = groups.reduce((a, g) => a + g.accounts.length, 0);
 
 export default function AccountPage() {

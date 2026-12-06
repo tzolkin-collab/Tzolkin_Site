@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { CompareBars } from "@/components/charts/CompareBars";
 import { TrendChart } from "@/components/charts/TrendChart";
@@ -22,12 +23,12 @@ const purchasesPrev = [35, 33, 37, 36, 40, 38, 41, 43, 40, 45, 44, 47, 46, 49, 4
 const totalPurchases = purchasesNow.reduce((a, b) => a + b, 0);
 const totalSpend = 16311.75;
 
-const shortcuts: { icon: IconName; label: string; primary?: boolean }[] = [
-  { icon: "plus", label: "Request", primary: true },
-  { icon: "publish", label: "Publish" },
-  { icon: "split", label: "A/B test" },
-  { icon: "invoice", label: "Invoices" },
-  { icon: "link", label: "Accounts" },
+const shortcuts: { icon: IconName; label: string; href: string; primary?: boolean }[] = [
+  { icon: "plus", label: "Request", href: "/orders/new", primary: true },
+  { icon: "publish", label: "Publish", href: "/library/publish" },
+  { icon: "split", label: "A/B test", href: "/library/test" },
+  { icon: "invoice", label: "Invoices", href: "/orders" },
+  { icon: "link", label: "Accounts", href: "/account" },
 ];
 
 const creatives = [
@@ -84,12 +85,12 @@ export default function HomePage() {
           {/* Shortcuts */}
           <div className="tz-scroll-x scroll-px-3 gap-1 px-3 pb-7 lg:px-6">
             {shortcuts.map((s) => (
-              <button key={s.label} type="button" data-primary={s.primary ? "" : undefined} className="tz-shortcut tz-focusable snap-start rounded-[12px]">
+              <Link key={s.label} href={s.href} data-primary={s.primary ? "" : undefined} className="tz-shortcut tz-focusable snap-start rounded-[12px]">
                 <span>
                   <Icon name={s.icon} />
                 </span>
                 {s.label}
-              </button>
+              </Link>
             ))}
           </div>
 
