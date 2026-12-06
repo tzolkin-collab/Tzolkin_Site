@@ -24,6 +24,19 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<TzolkinEngineController | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const perksTrack = useRef<HTMLOListElement>(null);
+  const [perkEdge, setPerkEdge] = useState<"start" | "middle" | "end">("start");
+  const syncPerks = () => {
+    const el = perksTrack.current;
+    if (!el) return;
+    setPerkEdge(el.scrollLeft < 8 ? "start" : el.scrollLeft + el.clientWidth > el.scrollWidth - 8 ? "end" : "middle");
+  };
+  const movePerks = (dir: 1 | -1) => {
+    const el = perksTrack.current;
+    const slide = el?.querySelector<HTMLElement>(".perk");
+    if (!el || !slide) return;
+    el.scrollBy({ left: dir * (slide.offsetWidth + parseFloat(getComputedStyle(el).columnGap || "0")), behavior: "smooth" });
+  };
   const [activeTrackId, setActiveTrackId] =
     useState<EngagementTrackId>("test-batch");
 
@@ -386,23 +399,13 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
             <div className="hero-content-shell">
               {/* Hero State A */}
               <article className="card" id="hero-state-a">
-                <p className="t3">{t.hero.kicker}</p>
+                <p className="hero-kicker">{t.hero.kicker}</p>
                 <h1 className="h1 hero-title" id="hero-headline-a">
                   {t.hero.title}
                 </h1>
                 <p className="t1">
                   {t.hero.lead}
                 </p>
-                <ul className="hero-audiences" aria-label={t.hero.audiencesLabel}>
-                  {SEGMENTS.map((id) => (
-                    <li key={id}>
-                      <a href={`${base[locale]}/start?for=${id}`} className="hero-audience tz-focus" data-cta={`hero-${id}`}>
-                        <SegmentMarks segment={id} />
-                        <span>{t.hero.audiences[id]}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
                 <div className="hero-actions">
                   <a href={`${base[locale]}/start`} className="btn tz-focus" data-cta="hero">
                     {t.hero.cta}
@@ -489,6 +492,35 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* What you get, one promise per slide. Native horizontal scroll; the arrows move one slide. */}
+        <section className="section-perks" id="how" aria-label={t.perks.label}>
+          <div className="perks-shell">
+            <div className="perks-nav">
+              <button type="button" className="perks-arrow tz-focus" aria-label={t.perks.previous} disabled={perkEdge === "start"} onClick={() => movePerks(-1)}>
+                <svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M12 7H2M6 3 2 7l4 4" stroke="currentColor" strokeWidth="1.2" />
+                </svg>
+              </button>
+              <button type="button" className="perks-arrow tz-focus" aria-label={t.perks.next} disabled={perkEdge === "end"} onClick={() => movePerks(1)}>
+                <svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.2" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <ol className="perks-track" ref={perksTrack} onScroll={syncPerks} tabIndex={0} aria-label={t.perks.label}>
+            {t.perks.slides.map((slide, index) => (
+              <li key={slide.title} className="perk">
+                <span className="perk-number tz-tabular" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h3 className="perk-title">{slide.title}</h3>
+                <p className="t2">{slide.body}</p>
+              </li>
+            ))}
+          </ol>
         </section>
 
         {/* FOLD 3.5: Who it is for. Each row opens the request on its own path. */}

@@ -21,12 +21,13 @@ export interface HomeCopy {
   meta: { title: string; description: string };
   nav: { show: string; work: string; thesis: string; engage: string; cta: string; openMenu: string; closeMenu: string; primary: string; mobile: string };
   phone: { sponsored: string; learnMore: string };
-  /** `audiences` are the four links under the lead; each opens the request on that path. */
-  hero: { kicker: string; title: string; lead: string; audiencesLabel: string; audiences: Record<Segment, string>; cta: string; feed: string; title2: string; lead2: string };
+  hero: { kicker: string; title: string; lead: string; cta: string; feed: string; title2: string; lead2: string };
   aria: { theatre: string; thesis: string; offers: string; tracks: string };
   /** One entry per reel in HERO_PHONE_REELS, same order. */
   reels: { title: string; description: string; caption: string }[];
   manifesto: string[];
+  /** The carousel after the thesis: one promise per slide. */
+  perks: { label: string; previous: string; next: string; slides: { title: string; body: string }[] };
   /** Who the studio works for. Each row opens the request form already on that path. */
   segments: { title: string; lead: string; go: string; rows: Record<Segment, { name: string; line: string }> };
   offersTitle: string;
@@ -36,21 +37,19 @@ export interface HomeCopy {
 
 const en: HomeCopy = {
   meta: {
-    title: "TZOLKIN — Synthetic Creative Studio",
-    description: "Synthetic video and images made to order for online sellers, real estate, YouTube channels and physical businesses. Nothing to shoot.",
+    title: "TZOLKIN — The best way to create in 2027",
+    description: "An AI agency for digital marketing and content: a video of your property, a creative for your store, a video for your YouTube channel.",
   },
   nav: { show: "Show", work: "Work", thesis: "Thesis", engage: "Engage", cta: "Start a request", openMenu: "Open menu", closeMenu: "Close menu", primary: "Primary navigation", mobile: "Mobile navigation" },
   phone: { sponsored: "Sponsored", learnMore: "Learn More" },
   hero: {
-    kicker: "SYNTHETIC CREATIVE STUDIO",
-    title: "VIDEO AND IMAGES THAT SELL.\nNOTHING TO SHOOT.",
-    lead: "Synthetic creatives made to order, without a camera or a crew. Pick what you do:",
-    audiencesLabel: "Who it is for",
-    audiences: { online: "I sell online", realestate: "I sell real estate", youtube: "I make YouTube videos", local: "I run a physical business" },
+    kicker: "The best way to create in 2027",
+    title: "Sell, win an audience,\nbuild your movement!",
+    lead: "An artificial intelligence agency specialised in digital marketing and content creation.",
     cta: "Start a request",
-    feed: "Watch Creative Feed",
-    title2: "NOBODY BUYS PRETTY AI VIDEO.",
-    lead2: "They buy an ad that sells, a listing that gets visits, a channel that publishes every week, a store with people in it.",
+    feed: "See the work",
+    title2: "Your property, your store, your YouTube channel.",
+    lead2: "We make the content. You look after the business.",
   },
   aria: { theatre: "Synthetic creative theatre", thesis: "TZOLKIN thesis", offers: "Engagement formats", tracks: "Engagement tracks" },
   reels: [
@@ -63,14 +62,28 @@ const en: HomeCopy = {
     { title: "SENSORY POUR VISUAL", description: "Tactile beverage and texture imagery scaled across dozens of winning hooks—ready to test in five business days.", caption: "Sensory pour studio frame · High-retention ad creative." },
   ],
   manifesto: [
-    "Most ad accounts die from creative fatigue, not media buying.",
-    "We engineer synthetic video built to hold the first three seconds—for skincare, consumer apps, performance agencies, and high-ticket VSLs.",
-    "No shoots. No studio bottlenecks. Thirty variations ready to test in five days.",
-    "Only the frame in focus earns the click.",
+    "We make a video of your property, a creative for your store, or a video for your YouTube channel.",
+    "A specialised team of editors takes care of your content.",
+    "AI speeds up the process, so you can scale without worrying.",
   ],
+  perks: {
+    label: "How it works",
+    previous: "Previous",
+    next: "Next",
+    slides: [
+      { title: "Try it without paying anything", body: "Fill in the form, talk to our team and place your first request. If you don't like it, you don't pay." },
+      { title: "As many changes as you want", body: "On any plan, if we get something wrong, you tell us what to do, at no extra cost." },
+      { title: "See the result inside your app", body: "You also get a personalised app to connect your accounts and have a 360 dashboard." },
+      { title: "Only when you need it", body: "You can choose an on-demand service, with the price going down only by volume. Great if you need a lot, but only now and then." },
+      { title: "Plans that fit your budget", body: "We have special solutions, like social media and paid traffic inside the suite, for those who want something more complete paying only once." },
+      { title: "Make it fit your case", body: "You can also swap benefits of your plan for benefits of bigger plans, based on what you need." },
+      { title: "If you need more", body: "We have fully personalised suites at enterprise scale." },
+    ],
+  },
+
   segments: {
-    title: "FOUR KINDS OF BUSINESS. ONE STUDIO.",
-    lead: "Pick yours. The request starts with the questions that fit it.",
+    title: "What do you do?",
+    lead: "Pick yours and the request already starts with the right questions.",
     go: "Start",
     rows: {
       online: { name: "You sell online", line: "Ad creatives for Meta, TikTok and your store, in enough volume to test." },
@@ -115,21 +128,19 @@ const en: HomeCopy = {
 
 const pt: HomeCopy = {
   meta: {
-    title: "TZOLKIN — Estúdio de criativos sintéticos",
-    description: "Vídeo e imagem sintéticos sob pedido para quem vende na internet, vende imóveis, publica no YouTube ou tem negócio físico. Sem gravação.",
+    title: "TZOLKIN — A melhor forma de criar em 2027",
+    description: "Agência de inteligência artificial para marketing digital e conteúdo: vídeo do seu imóvel, criativo para a sua loja, vídeo para o seu canal no YouTube.",
   },
   nav: { show: "Início", work: "Trabalhos", thesis: "Tese", engage: "Ofertas", cta: "Fazer um pedido", openMenu: "Abrir menu", closeMenu: "Fechar menu", primary: "Navegação principal", mobile: "Navegação no celular" },
   phone: { sponsored: "Patrocinado", learnMore: "Saiba mais" },
   hero: {
-    kicker: "ESTÚDIO DE CRIATIVOS SINTÉTICOS",
-    title: "VÍDEO E IMAGEM PARA VENDER.\nSEM GRAVAR NADA.",
-    lead: "Criativos sintéticos sob pedido, sem câmera e sem equipe. Escolha o que você faz:",
-    audiencesLabel: "Para quem é",
-    audiences: { online: "Vendo na internet", realestate: "Vendo imóveis", youtube: "Faço vídeo para o YouTube", local: "Tenho um negócio físico" },
+    kicker: "A melhor forma de criar em 2027",
+    title: "Venda, conquiste público,\nmonte o seu movimento!",
+    lead: "Agência de inteligência artificial especializada em marketing digital e criação de conteúdo.",
     cta: "Fazer um pedido",
-    feed: "Ver os criativos",
-    title2: "NINGUÉM COMPRA VÍDEO BONITO DE IA.",
-    lead2: "Compra anúncio que vende, imóvel que recebe visita, canal que publica toda semana, loja com movimento.",
+    feed: "Ver os trabalhos",
+    title2: "O seu imóvel, a sua loja, o seu canal no YouTube.",
+    lead2: "A gente cria o conteúdo. Você cuida do negócio.",
   },
   aria: { theatre: "Vitrine de criativos sintéticos", thesis: "Tese da TZOLKIN", offers: "Formatos de contratação", tracks: "Ofertas" },
   reels: [
@@ -142,14 +153,28 @@ const pt: HomeCopy = {
     { title: "VISUAL SENSORIAL DE BEBIDA", description: "Imagens táteis de bebida e textura, escaladas em dezenas de ganchos vencedores e prontas para testar em cinco dias úteis.", caption: "Frame de bebida em estúdio · Criativo de alta retenção." },
   ],
   manifesto: [
-    "A maioria das contas de anúncio morre de fadiga de criativo, não de compra de mídia.",
-    "Fazemos vídeo sintético para segurar os três primeiros segundos: skincare, apps de consumo, agências de performance e VSLs de ticket alto.",
-    "Sem gravação. Sem gargalo de estúdio. Trinta variações prontas para testar em cinco dias.",
-    "Só o frame em foco ganha o clique.",
+    "Fazemos um vídeo do seu imóvel, um criativo para a sua loja ou um vídeo para o seu canal no YouTube.",
+    "Temos uma equipe especializada de editores que fica por conta dos seus conteúdos.",
+    "A IA acelera o processo e permite que você escale sem preocupações.",
   ],
+  perks: {
+    label: "Como funciona",
+    previous: "Anterior",
+    next: "Próximo",
+    slides: [
+      { title: "Teste sem pagar nada", body: "Preencha o formulário, converse com a nossa equipe e faça o seu primeiro pedido. Se não gostar, não precisa pagar." },
+      { title: "Você tem quantas alterações quiser", body: "Em qualquer plano, se errarmos algo, você diz o que fazer, sem custo adicional." },
+      { title: "Visualize o resultado dentro do seu app", body: "Você também recebe um aplicativo personalizado para conectar as suas contas e ter uma dashboard 360." },
+      { title: "Só quando precisar", body: "Você pode optar por um serviço sob demanda, com redução de valor apenas por volume. Ótimo para quem precisa de muito, mas só de vez em quando." },
+      { title: "Planos que cabem no bolso", body: "Temos soluções especiais, como redes sociais e tráfego pago internos na suíte, para quem quer algo mais completo pagando uma vez só." },
+      { title: "Personalize para o seu cenário", body: "Você também pode trocar benefícios do seu plano por benefícios de planos maiores, com base nas suas necessidades." },
+      { title: "Se precisar de mais", body: "Temos suítes 100% personalizadas, de escala empresarial." },
+    ],
+  },
+
   segments: {
-    title: "QUATRO TIPOS DE NEGÓCIO. UM ESTÚDIO.",
-    lead: "Escolha o seu. O pedido começa pelas perguntas que servem para ele.",
+    title: "Você faz o quê?",
+    lead: "Escolha o seu caso e o pedido já começa pelas perguntas certas.",
     go: "Começar",
     rows: {
       online: { name: "Você vende na internet", line: "Criativos de anúncio para Meta, TikTok e loja online, em volume para testar." },

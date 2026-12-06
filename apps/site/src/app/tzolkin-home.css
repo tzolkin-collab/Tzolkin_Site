@@ -999,47 +999,25 @@
     max-inline-size: 62rem;
   }
 
-  /* The four audiences, as quiet links under the lead: icon, name, hairline. */
-  .tz-home .hero-audiences {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem var(--space-3);
-    margin-block-start: 0.25rem;
+  /* The hero speaks in sentences, not in capitals. */
+  .tz-home .hero-title,
+  .tz-home #hero-state-b .h2,
+  .tz-home .segments-head .h2 {
+    font-weight: 300;
+    letter-spacing: -0.015em;
+    text-transform: none;
   }
 
-  .tz-home .hero-audience {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-block-size: 2.75rem;
+  @media (max-width: 639px) {
+    .tz-home .hero-title {
+      white-space: normal;
+    }
+  }
+
+  .tz-home .hero-kicker {
     font-family: var(--font-body);
-    font-size: var(--text-body);
-    color: var(--ink);
-    text-shadow: none;
-  }
-
-  .tz-home .hero-audience > span:last-child {
-    padding-block-end: 0.2rem;
-    border-block-end: 1px solid var(--border-strong);
-    transition: border-color 160ms var(--ease-out);
-  }
-
-  .tz-home .hero-audience .tz-marks {
-    gap: 0.5rem;
-  }
-
-  @media (hover: hover) {
-    .tz-home .hero-audience:hover > span:last-child {
-      border-color: var(--ink);
-    }
-
-    .tz-home .hero-audience:hover .tz-marks > img {
-      opacity: 0.95;
-    }
-
-    .tz-home .hero-audience:hover .tz-marks {
-      color: var(--ink);
-    }
+    font-size: var(--text-body-lg);
+    color: var(--ink-muted);
   }
 
   .tz-home .hero-actions {
@@ -1458,6 +1436,98 @@
     text-wrap: balance;
     transform-style: preserve-3d;
     will-change: opacity, transform;
+  }
+
+  /* ---- What you get: a rail of promises you swipe or step through ---- */
+  .tz-home .section-perks {
+    position: relative;
+    background-color: var(--surface-0);
+    padding-block: var(--space-12) var(--space-8);
+  }
+
+  .tz-home .perks-shell {
+    max-inline-size: 85rem;
+    margin-inline: auto;
+    padding-inline: var(--space-3);
+  }
+
+  .tz-home .perks-nav {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .tz-home .perks-arrow {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      border-color 160ms var(--ease-out),
+      opacity 160ms var(--ease-out);
+  }
+
+  .tz-home .perks-arrow:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .tz-home .perks-track {
+    --perks-inset: max(var(--space-3), (100vw - 85rem) / 2 + var(--space-3));
+    display: flex;
+    column-gap: var(--space-4);
+    margin-block-start: var(--space-4);
+    padding-inline: var(--perks-inset);
+    scroll-padding-inline: var(--perks-inset);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .tz-home .perks-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tz-home .perk {
+    flex: 0 0 min(23rem, 78vw);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-block: 0.25rem var(--space-3);
+    padding-inline-start: var(--space-3);
+    border-inline-start: 1px solid var(--border);
+    scroll-snap-align: start;
+  }
+
+  .tz-home .perk-number {
+    font-family: var(--font-sans);
+    font-weight: 200;
+    font-size: var(--text-h2);
+    line-height: 1;
+    color: var(--ink-subtle);
+    margin-block-end: var(--space-4);
+  }
+
+  .tz-home .perk-title {
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: var(--text-h3);
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  @media (hover: hover) {
+    .tz-home .perks-arrow:hover:not(:disabled) {
+      border-color: var(--ink);
+    }
   }
 
   /* ---- Who it is for: four rows on hairlines, each a link into the request ---- */
