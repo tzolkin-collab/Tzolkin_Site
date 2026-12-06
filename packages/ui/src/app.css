@@ -1,0 +1,282 @@
+/*
+ * Tzolkin Studio — app layer on top of tokens.css.
+ * Import order in an app: tailwindcss → @tzolkin/ui/tokens.css → @tzolkin/ui/app.css.
+ *
+ * Rules this file encodes (see docs/design-system-app.md):
+ *  - Black canvas, white is the only accent (primary action = inverted fill).
+ *  - The creative is the only large area of color on screen.
+ *  - Semantic color only for state (up/down, attention), always as a word or figure, never a dot.
+ *  - Platform color only as a 8px key square next to the platform name.
+ *  - Depth from surface tone and 1px hairlines. No shadows except the sheet.
+ */
+
+:root {
+  /* Extra surface for hover / selected rows (one step above --surface-2) */
+  --surface-3: #18181c;
+  --ink-faint: #63636c; /* disabled only; not for reading text */
+
+  /* Semantic — desaturated for a black canvas; wash = 12% tint for pills */
+  --positive: #63cf8f;
+  --positive-wash: rgb(99 207 143 / 0.12);
+  --negative: #f07a74;
+  --negative-wash: rgb(240 122 116 / 0.12);
+  --caution: #e6b45a;
+  --caution-wash: rgb(230 180 90 / 0.12);
+
+  /* Platform keys (8px squares only) */
+  --platform-instagram: #e4405f;
+  --platform-threads: #ffffff;
+  --platform-meta: #0866ff;
+  --platform-google: #34a853;
+  --platform-tiktok: #25f4ee;
+
+  /* Radius by class */
+  --radius-control: 2px; /* buttons, inputs, pills — brand-sharp */
+  --radius-surface: 4px; /* panels, sheets, media */
+
+  /* App type scale (px): 12 meta · 13 dense · 14 ui · 16 body · 20 title · 28 page · figures */
+  --text-meta: 0.75rem;
+  --text-dense: 0.8125rem;
+  --text-ui: 0.875rem;
+  --text-title: 1.25rem;
+  --text-page: clamp(1.5rem, 1.3rem + 0.8vw, 1.75rem);
+  --text-figure: clamp(2.25rem, 1.8rem + 1.8vw, 3.25rem);
+  --text-figure-sm: 1.5rem;
+
+  /* Layout */
+  --app-sidebar: 232px;
+  --app-tabbar: 56px;
+  --app-content: 1120px;
+
+  /* Motion — only state changes */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur: 180ms;
+}
+
+@theme inline {
+  --color-surface-3: var(--surface-3);
+  --color-ink-faint: var(--ink-faint);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-caution: var(--caution);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-body);
+    font-size: var(--text-ui);
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+
+  button,
+  a,
+  [role="tab"] {
+    touch-action: manipulation;
+  }
+
+  button {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Inputs at 16px on touch screens so iOS never zooms the page */
+  @media (pointer: coarse) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+@layer components {
+  .tz-wordmark {
+    font-family: var(--font-sans);
+    font-weight: 300;
+    text-transform: uppercase;
+    letter-spacing: 0.42em;
+    line-height: 1;
+  }
+
+  .tz-page-title {
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: var(--text-page);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .tz-section-title {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: var(--text-title);
+    line-height: 1.25;
+    letter-spacing: -0.005em;
+  }
+
+  .tz-figure {
+    font-family: var(--font-sans);
+    font-weight: 200;
+    font-size: var(--text-figure);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tz-num {
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+  }
+
+  /* Buttons — sentence case in the app; uppercase tracking stays with the wordmark */
+  .tz-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 2.5rem;
+    padding-inline: 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    font-family: var(--font-body);
+    font-size: var(--text-ui);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (pointer: coarse) {
+    .tz-button {
+      min-block-size: 2.75rem;
+    }
+  }
+
+  .tz-button:focus-visible,
+  .tz-focusable:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .tz-button[data-variant="primary"] {
+    background-color: var(--ink);
+    color: var(--surface-0);
+  }
+
+  .tz-button[data-variant="secondary"] {
+    background-color: transparent;
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+
+  .tz-button[data-variant="quiet"] {
+    background-color: transparent;
+    color: var(--ink-muted);
+    padding-inline: 0.5rem;
+  }
+
+  .tz-button[data-variant="danger"] {
+    background-color: transparent;
+    border-color: rgb(240 122 116 / 0.4);
+    color: var(--negative);
+  }
+
+  /* After the variants so it wins at equal specificity */
+  .tz-button[data-variant]:disabled {
+    cursor: not-allowed;
+    background-color: var(--surface-2);
+    border-color: var(--border);
+    color: var(--ink-faint);
+  }
+
+  .tz-button[data-size="sm"] {
+    min-block-size: 2rem;
+    padding-inline: 0.75rem;
+    font-size: var(--text-dense);
+  }
+
+  @media (hover: hover) {
+    .tz-button[data-variant="primary"]:hover:not(:disabled) {
+      background-color: #e4e4e7;
+    }
+    .tz-button[data-variant="secondary"]:hover:not(:disabled) {
+      border-color: var(--ink);
+    }
+    .tz-button[data-variant="quiet"]:hover:not(:disabled) {
+      color: var(--ink);
+    }
+    .tz-button[data-variant="danger"]:hover:not(:disabled) {
+      border-color: var(--negative);
+    }
+    .tz-row-hover:hover {
+      background-color: var(--surface-1);
+    }
+  }
+
+  .tz-button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  /* Inputs */
+  .tz-input {
+    inline-size: 100%;
+    min-block-size: 2.5rem;
+    padding-inline: 0.75rem;
+    background-color: var(--surface-1);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: var(--text-ui);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .tz-input::placeholder {
+    color: var(--ink-subtle);
+  }
+
+  .tz-input:focus-visible {
+    outline: none;
+    border-color: var(--ink);
+  }
+
+  .tz-input[aria-invalid="true"] {
+    border-color: var(--negative);
+  }
+
+  /* Hairline-ruled list (no containers) */
+  .tz-ruled > * + * {
+    border-block-start: 1px solid var(--border);
+  }
+
+  /* Safe areas for the installed PWA */
+  .tz-safe-top {
+    padding-block-start: env(safe-area-inset-top);
+  }
+
+  .tz-safe-bottom {
+    padding-block-end: env(safe-area-inset-bottom);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

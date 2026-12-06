@@ -1,6 +1,6 @@
 # Plano — Plataforma de criativos Tzolkin (fase 0)
 
-> Status: **rascunho para aprovação do Gustavo** · 2026-12-05 · branch `TzolkinClaudeAgent/plataforma-criativos-8b2465`
+> Status: **D1 decidido (monorepo); D2–D5 aguardando o Gustavo** · design system do app em código ([design-system-app.md](design-system-app.md)) · 2026-12-05 · branch `TzolkinClaudeAgent/plataforma-criativos-8b2465`
 > Brief: [brief-plataforma.md](brief-plataforma.md). Interface do produto em inglês; este documento em pt-BR.
 > Claims não validados levam `🟡 HIPÓTESE`. Nada aqui foi construído ainda.
 
