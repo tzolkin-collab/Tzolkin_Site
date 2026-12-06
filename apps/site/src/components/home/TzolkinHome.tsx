@@ -285,7 +285,7 @@ export function TzolkinHome() {
           </nav>
 
           <div className="nav-actions">
-            <a href="#offers" className="btn-nav tz-focus">
+            <a href="#offers" className="btn-nav tz-focus" data-cta="nav">
               Book Test Batch
             </a>
             <button
@@ -349,6 +349,7 @@ export function TzolkinHome() {
             <a
               className="btn drawer-cta tz-focus"
               href="#offers"
+              data-cta="drawer"
               tabIndex={menuOpen ? undefined : -1}
               onClick={closeDrawer}
             >
@@ -386,10 +387,10 @@ export function TzolkinHome() {
                   saturated with generic AI slop.
                 </p>
                 <div className="hero-actions">
-                  <a href="#offers" className="btn tz-focus">
+                  <a href="#offers" className="btn tz-focus" data-cta="hero">
                     Book Test Batch
                   </a>
-                  <a href="#tunnel" className="btn2 tz-focus">
+                  <a href="#tunnel" className="btn2 tz-focus" data-cta="hero-feed">
                     Watch Creative Feed
                   </a>
                 </div>
@@ -534,6 +535,7 @@ export function TzolkinHome() {
                 <div className="engage-actions">
                   <a
                     href={activeTrack.ctaHref}
+                    data-cta={`offers-${activeTrack.id}`}
                     className={`${activeTrack.variant === "primary" ? "btn" : "btn2"} tz-focus`}
                   >
                     {activeTrack.ctaLabel}
@@ -606,9 +608,10 @@ export function TzolkinHome() {
                 </button>
                 <a
                   className="lnk tz-focus"
-                  href="mailto:hello@tzolkin.studio?subject=TZOLKIN%20Inquiry"
+                  href="/start"
+                  data-cta="footer"
                 >
-                  Book Call
+                  Start a request
                 </a>
               </div>
             </div>

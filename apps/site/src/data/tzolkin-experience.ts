@@ -242,7 +242,7 @@ export const ENGAGEMENT_TRACKS: readonly EngagementTrack[] = [
       { label: "Commitment", value: "Single fixed sprint, zero retainer" },
     ],
     ctaLabel: "Book Test Batch",
-    ctaHref: "mailto:hello@tzolkin.studio?subject=TZOLKIN%20Test%20Batch",
+    ctaHref: "/start?track=test-batch",
     variant: "primary",
   },
   {
@@ -261,7 +261,7 @@ export const ENGAGEMENT_TRACKS: readonly EngagementTrack[] = [
       { label: "Continuity", value: "Dedicated product render & visual lock" },
     ],
     ctaLabel: "Apply for Scale Engine",
-    ctaHref: "mailto:hello@tzolkin.studio?subject=TZOLKIN%20Scale%20Engine",
+    ctaHref: "/start?track=scale-engine",
     variant: "ghost",
   },
 ];

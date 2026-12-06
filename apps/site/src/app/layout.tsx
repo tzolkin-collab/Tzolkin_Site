@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Outfit, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
+import { Analytics } from "@/components/analytics/Analytics";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -41,6 +42,7 @@ export default function RootLayout({
     >
       <body className="antialiased selection:bg-[var(--ink)] selection:text-[var(--surface-0)]">
         {children}
+        <Analytics />
       </body>
     </html>
   );
