@@ -21,7 +21,8 @@ export interface HomeCopy {
   meta: { title: string; description: string };
   nav: { show: string; work: string; thesis: string; engage: string; cta: string; openMenu: string; closeMenu: string; primary: string; mobile: string };
   phone: { sponsored: string; learnMore: string };
-  hero: { kicker: string; title: string; lead: string; cta: string; feed: string; title2: string; lead2: string };
+  /** `audiences` are the four links under the lead; each opens the request on that path. */
+  hero: { kicker: string; title: string; lead: string; audiencesLabel: string; audiences: Record<Segment, string>; cta: string; feed: string; title2: string; lead2: string };
   aria: { theatre: string; thesis: string; offers: string; tracks: string };
   /** One entry per reel in HERO_PHONE_REELS, same order. */
   reels: { title: string; description: string; caption: string }[];
@@ -35,19 +36,21 @@ export interface HomeCopy {
 
 const en: HomeCopy = {
   meta: {
-    title: "TZOLKIN — Synthetic Creative Engineering",
-    description: "High-velocity synthetic ad assets engineered for sub-$15 CPAs and infinite creative testing.",
+    title: "TZOLKIN — Synthetic Creative Studio",
+    description: "Synthetic video and images made to order for online sellers, real estate, YouTube channels and physical businesses. Nothing to shoot.",
   },
-  nav: { show: "Show", work: "Work", thesis: "Thesis", engage: "Engage", cta: "Book Test Batch", openMenu: "Open menu", closeMenu: "Close menu", primary: "Primary navigation", mobile: "Mobile navigation" },
+  nav: { show: "Show", work: "Work", thesis: "Thesis", engage: "Engage", cta: "Start a request", openMenu: "Open menu", closeMenu: "Close menu", primary: "Primary navigation", mobile: "Mobile navigation" },
   phone: { sponsored: "Sponsored", learnMore: "Learn More" },
   hero: {
-    kicker: "SYNTHETIC CREATIVE ENGINEERING",
-    title: "ENGINEERED FOR SUB-$15 CPAS",
-    lead: "Direct-response synthetic ad assets for US media buyers saturated with generic AI slop.",
-    cta: "Book Test Batch",
+    kicker: "SYNTHETIC CREATIVE STUDIO",
+    title: "VIDEO AND IMAGES THAT SELL.\nNOTHING TO SHOOT.",
+    lead: "Synthetic creatives made to order, without a camera or a crew. Pick what you do:",
+    audiencesLabel: "Who it is for",
+    audiences: { online: "I sell online", realestate: "I sell real estate", youtube: "I make YouTube videos", local: "I run a physical business" },
+    cta: "Start a request",
     feed: "Watch Creative Feed",
-    title2: "MEDIA BUYERS DO NOT BUY PRETTY AI VIDEOS.",
-    lead2: "They buy lower CPA, higher 3-second hook rates, and infinite creative testing without fatigue.",
+    title2: "NOBODY BUYS PRETTY AI VIDEO.",
+    lead2: "They buy an ad that sells, a listing that gets visits, a channel that publishes every week, a store with people in it.",
   },
   aria: { theatre: "Synthetic creative theatre", thesis: "TZOLKIN thesis", offers: "Engagement formats", tracks: "Engagement tracks" },
   reels: [
@@ -112,19 +115,21 @@ const en: HomeCopy = {
 
 const pt: HomeCopy = {
   meta: {
-    title: "TZOLKIN — Engenharia de criativos sintéticos",
-    description: "Criativos sintéticos de anúncio em alto volume, feitos para baixar o CPA e testar criativo sem parar.",
+    title: "TZOLKIN — Estúdio de criativos sintéticos",
+    description: "Vídeo e imagem sintéticos sob pedido para quem vende na internet, vende imóveis, publica no YouTube ou tem negócio físico. Sem gravação.",
   },
-  nav: { show: "Início", work: "Trabalhos", thesis: "Tese", engage: "Ofertas", cta: "Pedir Test Batch", openMenu: "Abrir menu", closeMenu: "Fechar menu", primary: "Navegação principal", mobile: "Navegação no celular" },
+  nav: { show: "Início", work: "Trabalhos", thesis: "Tese", engage: "Ofertas", cta: "Fazer um pedido", openMenu: "Abrir menu", closeMenu: "Fechar menu", primary: "Navegação principal", mobile: "Navegação no celular" },
   phone: { sponsored: "Patrocinado", learnMore: "Saiba mais" },
   hero: {
-    kicker: "ENGENHARIA DE CRIATIVOS SINTÉTICOS",
-    title: "FEITO PARA BAIXAR O SEU CPA",
-    lead: "Criativos sintéticos de resposta direta para gestores de tráfego cansados de IA genérica.",
-    cta: "Pedir Test Batch",
+    kicker: "ESTÚDIO DE CRIATIVOS SINTÉTICOS",
+    title: "VÍDEO E IMAGEM PARA VENDER.\nSEM GRAVAR NADA.",
+    lead: "Criativos sintéticos sob pedido, sem câmera e sem equipe. Escolha o que você faz:",
+    audiencesLabel: "Para quem é",
+    audiences: { online: "Vendo na internet", realestate: "Vendo imóveis", youtube: "Faço vídeo para o YouTube", local: "Tenho um negócio físico" },
+    cta: "Fazer um pedido",
     feed: "Ver os criativos",
-    title2: "GESTOR DE TRÁFEGO NÃO COMPRA VÍDEO BONITO DE IA.",
-    lead2: "Compra CPA menor, mais retenção nos 3 primeiros segundos e teste de criativo sem fim, sem fadiga.",
+    title2: "NINGUÉM COMPRA VÍDEO BONITO DE IA.",
+    lead2: "Compra anúncio que vende, imóvel que recebe visita, canal que publica toda semana, loja com movimento.",
   },
   aria: { theatre: "Vitrine de criativos sintéticos", thesis: "Tese da TZOLKIN", offers: "Formatos de contratação", tracks: "Ofertas" },
   reels: [

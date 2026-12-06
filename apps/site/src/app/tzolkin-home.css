@@ -990,6 +990,58 @@
     pointer-events: none;
   }
 
+  /* The headline is two sentences; each keeps its own line. */
+  .tz-home .hero-title {
+    white-space: pre-line;
+  }
+
+  .tz-home #hero-state-a {
+    max-inline-size: 62rem;
+  }
+
+  /* The four audiences, as quiet links under the lead: icon, name, hairline. */
+  .tz-home .hero-audiences {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem var(--space-3);
+    margin-block-start: 0.25rem;
+  }
+
+  .tz-home .hero-audience {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 2.75rem;
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    color: var(--ink);
+    text-shadow: none;
+  }
+
+  .tz-home .hero-audience > span:last-child {
+    padding-block-end: 0.2rem;
+    border-block-end: 1px solid var(--border-strong);
+    transition: border-color 160ms var(--ease-out);
+  }
+
+  .tz-home .hero-audience .tz-marks {
+    gap: 0.5rem;
+  }
+
+  @media (hover: hover) {
+    .tz-home .hero-audience:hover > span:last-child {
+      border-color: var(--ink);
+    }
+
+    .tz-home .hero-audience:hover .tz-marks > img {
+      opacity: 0.95;
+    }
+
+    .tz-home .hero-audience:hover .tz-marks {
+      color: var(--ink);
+    }
+  }
+
   .tz-home .hero-actions {
     margin-block-start: var(--space-2);
     display: flex;

@@ -293,7 +293,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
 
           <div className="nav-actions">
             <RegionMenu locale={locale} />
-            <a href="#offers" className="btn-nav tz-focus" data-cta="nav">
+            <a href={`${base[locale]}/start`} className="btn-nav tz-focus" data-cta="nav">
               {t.nav.cta}
             </a>
             <button
@@ -356,7 +356,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
           <div className="drawer-footer">
             <a
               className="btn drawer-cta tz-focus"
-              href="#offers"
+              href={`${base[locale]}/start`}
               data-cta="drawer"
               tabIndex={menuOpen ? undefined : -1}
               onClick={closeDrawer}
@@ -387,14 +387,24 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
               {/* Hero State A */}
               <article className="card" id="hero-state-a">
                 <p className="t3">{t.hero.kicker}</p>
-                <h1 className="h1" id="hero-headline-a">
+                <h1 className="h1 hero-title" id="hero-headline-a">
                   {t.hero.title}
                 </h1>
                 <p className="t1">
                   {t.hero.lead}
                 </p>
+                <ul className="hero-audiences" aria-label={t.hero.audiencesLabel}>
+                  {SEGMENTS.map((id) => (
+                    <li key={id}>
+                      <a href={`${base[locale]}/start?for=${id}`} className="hero-audience tz-focus" data-cta={`hero-${id}`}>
+                        <SegmentMarks segment={id} />
+                        <span>{t.hero.audiences[id]}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
                 <div className="hero-actions">
-                  <a href="#offers" className="btn tz-focus" data-cta="hero">
+                  <a href={`${base[locale]}/start`} className="btn tz-focus" data-cta="hero">
                     {t.hero.cta}
                   </a>
                   <a href="#tunnel" className="btn2 tz-focus" data-cta="hero-feed">
