@@ -69,6 +69,9 @@ export default function TeamClientsPage() {
                         <PlatformKey platform={p.platform} showName={false} size={18} />
                       </span>
                     ))}
+                    <span className="tz-num ml-1 text-[length:var(--text-meta)] text-[var(--ink-muted)] lg:hidden">
+                      {c.purchases28d === null ? "No ad account yet" : `${c.purchases28d.toLocaleString("en-US")} purchases, 28d`}
+                    </span>
                   </div>
 
                   <p className="tz-num text-right text-[length:var(--text-ui)] text-[var(--ink)] max-lg:hidden">{openOrders(c) || <span className="text-[var(--ink-subtle)]">—</span>}</p>
@@ -81,7 +84,7 @@ export default function TeamClientsPage() {
                       {openOrders(c) ? `${openOrders(c)} in progress` : "No open orders"}
                     </span>
                   </p>
-                  <p className="min-w-0 truncate text-[length:var(--text-dense)] text-[var(--ink-muted)] max-lg:hidden">
+                  <p className="min-w-0 truncate text-[length:var(--text-dense)] text-[var(--ink-muted)] max-lg:col-span-2 max-lg:row-start-3">
                     <span className="text-[var(--ink-subtle)]">{c.lastMessage.at} · {c.lastMessage.channel} · </span>
                     {c.lastMessage.text}
                   </p>

@@ -34,3 +34,12 @@ Tela de referência da composição: `apps/app` → `/home`. Capturas em `docs/t
 - Instalação real do PWA num iPhone/Android (só o manifest e os ícones foram conferidos por HTTP).
 - Contraste do `--ink-faint` (3,4:1): usado só em desabilitado, de propósito.
 - Bottom sheet, skeletons, estados vazios e gráfico de série temporal: entram com as telas da fase 1.
+
+## Paridade entre celular e desktop (regra)
+
+Pedido do Gustavo em 2026-12-05: o celular e o desktop fazem as mesmas coisas; só muda a forma.
+
+- **Mesmas funções.** Nada existe só em um tamanho. Destinos que não cabem nas cinco abas do celular ficam na aba More (folha inferior). Sino, olho de ocultar valores e sair existem na barra superior do celular e na barra lateral do desktop.
+- **Mesmos dados.** Uma coluna da tabela do desktop não some no celular: vira uma linha a mais no item da lista.
+- **Forma adaptada.** O desktop usa a largura para mostrar contexto ao lado (pedidos ao lado do chat, cliente ao lado da conversa). O celular mostra o mesmo contexto como uma faixa ou um link de um toque.
+- **Conferir sempre em 390, 1024 e 1440** antes de mostrar uma tela.

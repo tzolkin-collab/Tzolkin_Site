@@ -7,7 +7,6 @@ import { AppShell } from "@/components/shell/AppShell";
 import { Button } from "@/components/ui/Button";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { PlatformAvatar, PlatformKey, platformName, type Platform } from "@/components/ui/PlatformKey";
-import { PrivacyToggle } from "@/components/ui/PrivacyToggle";
 import { StatusPill } from "@/components/ui/StatusPill";
 
 export const metadata: Metadata = { title: "Home" };
@@ -61,9 +60,6 @@ export default function HomePage() {
           <div className="px-5 pb-6 pt-2 lg:px-8 lg:pt-8">
             <div className="flex items-center justify-between">
               <p className="font-sans text-[length:var(--text-title)] font-medium tracking-[-0.015em]">Hi, Marina</p>
-              <div className="hidden lg:block">
-                <PrivacyToggle />
-              </div>
             </div>
 
             <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">

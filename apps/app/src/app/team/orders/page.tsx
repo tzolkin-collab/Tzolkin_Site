@@ -42,6 +42,7 @@ export default function TeamOrdersPage() {
                 <span className="tz-num text-[length:var(--text-ui)] text-[var(--ink-subtle)]">{rows.length}</span>
                 <span className="ml-auto text-[length:var(--text-meta)] text-[var(--ink-subtle)] max-sm:hidden">{hint}</span>
               </div>
+              <p className="pt-2 text-[length:var(--text-meta)] text-[var(--ink-subtle)] sm:hidden">{hint}</p>
               {rows.length === 0 ? (
                 <p className="py-4 text-[length:var(--text-dense)] text-[var(--ink-subtle)]">Nothing at this stage.</p>
               ) : (
@@ -52,7 +53,7 @@ export default function TeamOrdersPage() {
                         <p className="truncate font-sans text-[length:var(--text-ui)] font-medium text-[var(--ink)]">{o.what}</p>
                         <p className="truncate text-[length:var(--text-dense)] text-[var(--ink-muted)] max-lg:col-start-1 max-lg:row-start-2">
                           {o.client}
-                          <span className="tz-num lg:hidden"> · {status === "Delivered" ? "delivered" : "due"} {o.due}</span>
+                          <span className="tz-num lg:hidden"> · {o.id} · {status === "Delivered" ? "delivered" : "due"} {o.due}</span>
                         </p>
                         <p className="tz-num text-[length:var(--text-dense)] text-[var(--ink-subtle)] max-lg:hidden">{o.id}</p>
                         <p className="tz-num text-[length:var(--text-dense)] text-[var(--ink-muted)] max-lg:hidden">{o.due}</p>

@@ -6,7 +6,9 @@ import { AppShell, teamNav } from "@/components/shell/AppShell";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { InboxList, type InboxRow } from "@/components/team/InboxList";
-import { clients } from "@/lib/example-team";
+import { OrderSteps } from "@/components/ui/OrderSteps";
+import { PlatformKey } from "@/components/ui/PlatformKey";
+import { clients, openAmount, usd } from "@/lib/example-team";
 import { threads } from "@/lib/example-threads";
 
 const rows: InboxRow[] = threads.map((t) => {
@@ -26,7 +28,7 @@ export function InboxView({ selected }: { selected?: string }) {
 
   return (
     <AppShell nav={teamNav} active="inbox" brand={{ name: "Tzolkin team", organization: "Gustavo · Admin" }} unread={{ inbox: unread }} footer="Example data · phase 0">
-      <div className="-mb-6 lg:mb-0 lg:grid lg:h-[calc(100dvh-1rem-2px)] lg:grid-cols-[22rem_minmax(0,1fr)]">
+      <div className="-mb-6 lg:mb-0 lg:grid lg:h-[calc(100dvh-1rem-2px)] lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[21rem_minmax(0,1fr)_19rem]">
         {/* List */}
         <div className={`min-w-0 lg:flex lg:flex-col lg:border-r lg:border-[var(--panel-border)] ${selected ? "max-lg:hidden" : ""}`}>
           <div className="px-5 pb-4 pt-2 lg:px-4 lg:pt-6">
@@ -92,6 +94,55 @@ export function InboxView({ selected }: { selected?: string }) {
             </div>
           </div>
         </section>
+
+        {/* Wide screens: who this is, without leaving the conversation. Narrower screens reach it with Open client. */}
+        <aside className="hidden min-w-0 overflow-y-auto border-l border-[var(--panel-border)] px-5 py-6 xl:block" aria-label={`About ${client.name}`}>
+          <p className="font-sans text-[1.0625rem] font-medium text-[var(--ink)]">{client.name}</p>
+          <p className="mt-0.5 text-[length:var(--text-meta)] text-[var(--ink-muted)]">
+            {client.contact} · since {client.since}
+          </p>
+          {client.attention && <p className="mt-3 text-[length:var(--text-dense)] text-[var(--caution)]">{client.attention}</p>}
+
+          <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--panel-border)] pt-5">
+            <div>
+              <dt className="text-[length:var(--text-meta)] text-[var(--ink-muted)]">To receive</dt>
+              <dd className="tz-num tz-money mt-0.5 w-fit font-sans text-[length:var(--text-ui)] font-medium text-[var(--ink)]">{openAmount(client) ? usd(openAmount(client)) : "Paid up"}</dd>
+            </div>
+            <div>
+              <dt className="text-[length:var(--text-meta)] text-[var(--ink-muted)]">Purchases 28d</dt>
+              <dd className="tz-num mt-0.5 font-sans text-[length:var(--text-ui)] font-medium text-[var(--ink)]">{client.purchases28d === null ? "—" : client.purchases28d.toLocaleString("en-US")}</dd>
+            </div>
+          </dl>
+
+          <h3 className="mt-7 text-[length:var(--text-meta)] text-[var(--ink-subtle)]">Open orders</h3>
+          {client.orders.filter((o) => o.status !== "Delivered").length === 0 ? (
+            <p className="mt-2 text-[length:var(--text-dense)] text-[var(--ink-muted)]">None in progress.</p>
+          ) : (
+            <ul className="mt-3 flex flex-col gap-5">
+              {client.orders
+                .filter((o) => o.status !== "Delivered")
+                .map((o) => (
+                  <li key={o.id}>
+                    <p className="font-sans text-[length:var(--text-dense)] font-medium text-[var(--ink)]">{o.what}</p>
+                    <p className="tz-num mb-2 text-[length:var(--text-meta)] text-[var(--ink-muted)]">
+                      {o.id} · {o.status} · due {o.due}
+                    </p>
+                    <OrderSteps status={o.status} labels="none" />
+                  </li>
+                ))}
+            </ul>
+          )}
+
+          <h3 className="mt-7 text-[length:var(--text-meta)] text-[var(--ink-subtle)]">Accounts</h3>
+          <ul className="mt-2 flex flex-col gap-2.5">
+            {client.platforms.map((p) => (
+              <li key={p.platform} className="flex items-center justify-between gap-3 text-[length:var(--text-dense)] text-[var(--ink)]">
+                <PlatformKey platform={p.platform} />
+                <span className={p.ok ? "text-[var(--ink-subtle)]" : "text-[var(--caution)]"}>{p.ok ? "Connected" : "Disconnected"}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
       </div>
     </AppShell>
   );

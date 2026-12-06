@@ -43,7 +43,7 @@ export default async function TeamClientPage({ params }: { params: Promise<{ slu
               </div>
               {c.attention && <StatusPill tone="caution">{c.attention}</StatusPill>}
             </div>
-            <div className="tz-scroll-x -mx-5 mt-6 gap-2 px-5 lg:mx-0 lg:px-0">
+            <div className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               <Button variant="primary">New order</Button>
               <Button>Upload delivery</Button>
               <Button>Create invoice</Button>

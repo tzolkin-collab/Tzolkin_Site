@@ -3,6 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import { TzolkinLogo } from "@tzolkin/ui/TzolkinLogo";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { PrivacyToggle } from "@/components/ui/PrivacyToggle";
+import { MoreTab } from "./MoreTab";
 
 export type NavKey = string;
 export interface NavItem {
@@ -12,8 +13,8 @@ export interface NavItem {
   icon: IconName;
   /** Desktop sidebar group heading; items sharing it sit together. */
   group?: string;
-  /** Keep out of the phone tab bar (max 5 tabs). */
-  desktopOnly?: boolean;
+  /** On the phone this lives under the More tab instead of the tab bar (five tabs at most). */
+  more?: boolean;
 }
 
 export const clientNav: NavItem[] = [
@@ -29,8 +30,8 @@ export const teamNav: NavItem[] = [
   { key: "inbox", label: "Inbox", href: "/team/inbox", icon: "inbox" },
   { key: "clients", label: "Clients", href: "/team/clients", icon: "users" },
   { key: "orders", label: "Orders", href: "/team/orders", icon: "orders", group: "Production" },
-  { key: "deliveries", label: "Deliveries", href: "#", icon: "publish", group: "Production", desktopOnly: true },
-  { key: "tests", label: "A/B tests", href: "#", icon: "split", group: "Production", desktopOnly: true },
+  { key: "deliveries", label: "Deliveries", href: "#", icon: "publish", group: "Production", more: true },
+  { key: "tests", label: "A/B tests", href: "#", icon: "split", group: "Production", more: true },
   { key: "invoices", label: "Invoices", href: "/team/invoices", icon: "invoice", group: "Billing" },
   { key: "team", label: "Team", href: "#", icon: "gear", group: "Settings" },
 ];
@@ -41,6 +42,8 @@ export interface AppShellProps {
   unread?: Partial<Record<NavKey, number>>;
   footer?: ReactNode;
   nav?: NavItem[];
+  /** Where the account button on the phone goes, and the same label on the desktop sidebar. */
+  accountHref?: string;
   children: ReactNode;
 }
 
@@ -48,20 +51,31 @@ export interface AppShellProps {
  * Phone: bank-app chrome — account + eye on top, icon tab bar in the safe area.
  * Desktop (lg+): Linear-style — quiet icon sidebar, content inside one framed surface.
  */
-export function AppShell({ active, brand, unread = {}, footer, nav = clientNav, children }: AppShellProps) {
-  const tabs = nav.filter((n) => !n.desktopOnly).slice(0, 5);
+export function AppShell({ active, brand, unread = {}, footer, nav = clientNav, accountHref, children }: AppShellProps) {
+  // Phone: five tabs at most. With more destinations, the fifth tab is More and holds the rest.
+  const direct = nav.filter((n) => !n.more);
+  const overflow = nav.length > 5;
+  const tabs = overflow ? direct.slice(0, 4) : direct.slice(0, 5);
+  const rest = overflow ? nav.filter((n) => !tabs.includes(n)) : [];
+  const isTeam = nav !== clientNav;
+  const account = accountHref ?? (isTeam ? "#" : "/account");
   return (
     <div className="min-h-dvh bg-[var(--surface-0)] lg:bg-[#060607] lg:p-2 lg:pl-[var(--app-sidebar)]">
       <aside className="fixed inset-y-0 left-0 hidden w-[var(--app-sidebar)] flex-col px-3 py-4 lg:flex">
-        <button type="button" className="tz-focusable tz-row-hover flex items-center gap-3 rounded-[10px] px-2 py-2 text-left">
-          <span className="grid size-8 place-items-center rounded-[9px] bg-[var(--ink)] text-[var(--surface-0)]">
-            <TzolkinLogo className="h-3 w-auto" />
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate font-sans text-[length:var(--text-ui)] font-medium text-[var(--ink)]">{brand.name}</span>
-            <span className="block truncate text-[length:var(--text-meta)] text-[var(--ink-subtle)]">{brand.organization}</span>
-          </span>
-        </button>
+        <div className="flex items-center gap-1">
+          <Link href={account} className="tz-focusable tz-row-hover flex min-w-0 flex-1 items-center gap-3 rounded-[10px] px-2 py-2 text-left">
+            <span className="grid size-8 flex-none place-items-center rounded-[9px] bg-[var(--ink)] text-[var(--surface-0)]">
+              <TzolkinLogo className="h-3 w-auto" />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate font-sans text-[length:var(--text-ui)] font-medium text-[var(--ink)]">{brand.name}</span>
+              <span className="block truncate text-[length:var(--text-meta)] text-[var(--ink-subtle)]">{brand.organization}</span>
+            </span>
+          </Link>
+          <button type="button" aria-label="Notifications" className="tz-focusable grid size-9 flex-none place-items-center rounded-[8px] text-[var(--ink-muted)] transition-colors duration-[var(--dur-fast)] hover:bg-[var(--panel)] hover:text-[var(--ink)]">
+            <Icon name="bell" size={18} />
+          </button>
+        </div>
 
         <nav aria-label="Main" className="mt-5 flex flex-col gap-0.5">
           {nav.map((item, i) => {
@@ -89,13 +103,24 @@ export function AppShell({ active, brand, unread = {}, footer, nav = clientNav, 
           })}
         </nav>
 
-        <div className="mt-auto px-2 text-[length:var(--text-meta)] text-[var(--ink-subtle)]">{footer}</div>
+        <div className="mt-auto flex flex-col gap-0.5">
+          <PrivacyToggle variant="row" />
+          {isTeam && (
+            <form action="/auth/signout" method="post">
+              <button type="submit" className="tz-focusable flex h-9 w-full items-center gap-3 rounded-[8px] px-2 font-sans text-[length:var(--text-dense)] font-medium text-[var(--ink-muted)] transition-colors duration-[var(--dur-fast)] hover:bg-[var(--panel)] hover:text-[var(--ink)]">
+                <Icon name="signout" size={18} />
+                Sign out
+              </button>
+            </form>
+          )}
+          {footer && <p className="px-2 pt-3 text-[length:var(--text-meta)] text-[var(--ink-subtle)]">{footer}</p>}
+        </div>
       </aside>
 
       {/* Phone top bar */}
       <header className="tz-safe-top lg:hidden">
         <div className="flex h-16 items-center justify-between px-5">
-          <button type="button" className="tz-focusable flex items-center gap-3 text-left">
+          <Link href={account} className="tz-focusable flex min-w-0 items-center gap-3 rounded-[12px] text-left">
             <span className="grid size-10 place-items-center rounded-full bg-[var(--panel-raised)] text-[var(--ink)]">
               <Icon name="user" size={20} />
             </span>
@@ -103,7 +128,7 @@ export function AppShell({ active, brand, unread = {}, footer, nav = clientNav, 
               <span className="block font-sans text-[length:var(--text-ui)] font-medium leading-tight text-[var(--ink)]">{brand.name}</span>
               <span className="block text-[length:var(--text-meta)] leading-tight text-[var(--ink-subtle)]">{brand.organization}</span>
             </span>
-          </button>
+          </Link>
           <div className="-mr-2 flex items-center">
             <PrivacyToggle />
             <button type="button" aria-label="Notifications" className="tz-focusable grid size-11 place-items-center rounded-full text-[var(--ink)]">
@@ -143,6 +168,11 @@ export function AppShell({ active, brand, unread = {}, footer, nav = clientNav, 
               </li>
             );
           })}
+          {rest.length > 0 && (
+            <li className="min-w-0">
+              <MoreTab items={rest} active={active} signOut={isTeam} />
+            </li>
+          )}
         </ul>
       </nav>
     </div>
