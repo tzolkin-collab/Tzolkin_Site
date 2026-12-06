@@ -1397,7 +1397,7 @@
     max-inline-size: 85rem;
     margin-inline: auto;
     display: grid;
-    grid-template-columns: 1px minmax(0, 1fr) minmax(0, 1.05fr);
+    grid-template-columns: 1px minmax(0, 1.1fr) minmax(0, 1fr);
     gap: var(--space-6);
     align-items: center;
   }
@@ -1421,7 +1421,7 @@
   .tz-home .manifesto-lines {
     display: flex;
     flex-direction: column;
-    gap: clamp(1.5rem, 2.4vw, 2.75rem);
+    gap: clamp(1.75rem, 2.8vw, 3rem);
     perspective: 1200px;
     perspective-origin: 35% 50%;
   }
@@ -1429,8 +1429,8 @@
   .tz-home .manifesto-line {
     font-family: var(--font-sans);
     font-weight: 200;
-    font-size: clamp(1.2rem, 0.85rem + 1.3vw, 2.25rem);
-    line-height: 1.2;
+    font-size: clamp(1.45rem, 1rem + 1.95vw, 3.1rem);
+    line-height: 1.18;
     letter-spacing: 0.005em;
     color: var(--ink);
     opacity: 0.14;
@@ -1439,9 +1439,10 @@
     will-change: opacity, transform;
   }
 
+  /* The example takes the height of the screen, not a fixed proportion. */
   .tz-home .manifesto-stage {
     position: relative;
-    aspect-ratio: 16 / 11;
+    block-size: clamp(22rem, 74svh, 52rem);
   }
 
   .tz-home .proof-example {
@@ -1503,8 +1504,24 @@
       gap: var(--space-4) var(--space-3);
     }
 
+    .tz-home .manifesto-sticky {
+      padding-block: calc(5rem + env(safe-area-inset-top)) 1.5rem;
+    }
+
+    .tz-home .manifesto-lines {
+      gap: 1.25rem;
+    }
+
     .tz-home .manifesto-stage {
       grid-column: 1 / -1;
+      block-size: clamp(11rem, 36svh, 24rem);
+    }
+  }
+
+  /* Short phones: the example gives up height so its captions stay on screen. */
+  @media (max-width: 860px) and (max-height: 720px) {
+    .tz-home .manifesto-stage {
+      block-size: clamp(9rem, 30svh, 14rem);
     }
   }
 
@@ -2222,7 +2239,7 @@
 
   .tz-home .manifesto-stage {
     grid-column: 1 / -1;
-    aspect-ratio: auto;
+    block-size: auto;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
     gap: var(--space-3);
