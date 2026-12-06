@@ -16,6 +16,17 @@ import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
 import { base, homeCopy, type Locale } from "@/i18n/home";
 import "@/app/tzolkin-home.css";
 
+/**
+ * One example under each sentence of the second section, same order as `manifesto`:
+ * what we make (property, store, channel), one finished piece, and a batch of variations.
+ * Stills come from the reels already on the page until the real examples are chosen.
+ */
+const PROOF_EXAMPLES: readonly (readonly string[])[] = [
+  ["/reels/hero/hero-04.webp", "/reels/hero/hero-photo-01.jpg", "/reels/hero/hero-05.webp"],
+  ["/reels/hero/hero-06.webp"],
+  ["/reels/hero/hero-photo-02.jpg", "/reels/hero/hero-03.webp", "/reels/hero/hero-photo-07.jpg", "/reels/hero/hero-photo-01.jpg", "/reels/hero/hero-05.webp", "/reels/hero/hero-04.webp"],
+];
+
 export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
   const t = homeCopy[locale];
   const reels = HERO_PHONE_REELS.map((reel, i) => ({ ...reel, ...t.reels[i] }));
@@ -452,24 +463,22 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
           id="thesis"
           aria-label={t.aria.thesis}
         >
-          <div className="manifesto-sticky">
-            <div className="manifesto-shell">
-              <div className="manifesto-rail" aria-hidden="true">
-                <div className="manifesto-rail-fill" id="manifesto-rail-fill" />
-              </div>
-              <div className="manifesto-lines">
-                {t.manifesto.map((line, index) => (
-                  <p
-                    key={line}
-                    className="manifesto-line"
-                    data-manifesto-index={index}
-                  >
-                    {line}
-                  </p>
-                ))}
-              </div>
-            </div>
-          </div>
+          <ol className="proof-grid">
+            {t.manifesto.map((line, index) => (
+              <li key={line} className="proof">
+                <p className="proof-line">{line}</p>
+                <div className="proof-example" data-example={index} aria-hidden="true">
+                  {PROOF_EXAMPLES[index]?.map((src, i) => (
+                    <figure key={src}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- local stills, sized by the grid */}
+                      <img src={src} alt="" loading="lazy" decoding="async" />
+                      {index === 0 && <figcaption>{t.proofLabels[i]}</figcaption>}
+                    </figure>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
 
         {/* FOLD 3.5: Who it is for. Each row opens the request on its own path. */}

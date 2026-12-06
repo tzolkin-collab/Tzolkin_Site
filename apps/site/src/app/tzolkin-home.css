@@ -1375,66 +1375,95 @@
   /* ---- FOLD 3: Scroll-Driven Manifesto ---- */
   .tz-home .section-manifesto {
     position: relative;
-    min-block-size: 260svh;
     background-color: var(--surface-0);
+    padding-block: var(--space-12) var(--space-10, var(--space-8));
   }
 
-  .tz-home .manifesto-sticky {
-    position: sticky;
-    top: 0;
-    min-block-size: 100svh;
-    display: flex;
-    align-items: center;
-    padding-block: calc(var(--space-12) + env(safe-area-inset-top))
-      var(--space-8);
-    padding-inline: var(--space-3);
-    box-sizing: border-box;
-  }
-
-  .tz-home .manifesto-shell {
-    width: 100%;
-    max-inline-size: 68rem;
+  /* Three sentences, each with its example right under it. Rows are shared so the examples line up. */
+  .tz-home .proof-grid {
+    max-inline-size: 85rem;
     margin-inline: auto;
+    padding-inline: var(--space-3);
     display: grid;
-    grid-template-columns: 1px minmax(0, 1fr);
-    gap: var(--space-6);
-    align-items: stretch;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    gap: var(--space-3) var(--space-4);
   }
 
-  .tz-home .manifesto-rail {
+  .tz-home .proof {
+    display: contents;
+  }
+
+  .tz-home .proof-line {
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem);
+    line-height: 1.25;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+
+  .tz-home .proof-example {
     position: relative;
-    background-color: var(--border);
+    aspect-ratio: 16 / 11;
+    display: grid;
+    gap: 0.5rem;
     overflow: hidden;
   }
 
-  .tz-home .manifesto-rail-fill {
-    width: 100%;
-    height: 100%;
-    background-color: var(--ink);
-    transform-origin: top center;
-    transform: scaleY(0.15);
-    will-change: transform;
+  .tz-home .proof-example[data-example="0"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .tz-home .manifesto-lines {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(1.75rem, 2.8vw, 3rem);
-    perspective: 1200px;
-    perspective-origin: 35% 50%;
+  .tz-home .proof-example[data-example="2"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
   }
 
-  .tz-home .manifesto-line {
-    font-family: var(--font-sans);
-    font-weight: 200;
-    font-size: clamp(1.45rem, 1rem + 1.95vw, 3.1rem);
-    line-height: 1.18;
-    letter-spacing: 0.005em;
+  .tz-home .proof-example figure {
+    position: relative;
+    min-block-size: 0;
+    margin: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: var(--surface-1);
+  }
+
+  .tz-home .proof-example img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .tz-home .proof-example figcaption {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    padding: 1.5rem 0.75rem 0.625rem;
+    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.72));
+    font-family: var(--font-body);
+    font-size: 0.875rem;
     color: var(--ink);
-    opacity: 0.14;
-    text-wrap: balance;
-    transform-style: preserve-3d;
-    will-change: opacity, transform;
+  }
+
+  @media (max-width: 860px) {
+    .tz-home .section-manifesto {
+      padding-block: var(--space-8) var(--space-6);
+    }
+
+    .tz-home .proof-grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      grid-auto-flow: row;
+      gap: var(--space-2);
+    }
+
+    .tz-home .proof-example {
+      margin-block-end: var(--space-4);
+    }
   }
 
   /* ---- Who it is for: four rows on hairlines, each a link into the request ---- */

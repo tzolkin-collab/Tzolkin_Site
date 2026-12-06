@@ -26,6 +26,8 @@ export interface HomeCopy {
   /** One entry per reel in HERO_PHONE_REELS, same order. */
   reels: { title: string; description: string; caption: string }[];
   manifesto: string[];
+  /** Captions of the three stills under the first sentence. */
+  proofLabels: string[];
   /** The text beside the phone: one promise per reel in HERO_PHONE_REELS, same order. */
   perks: { slides: { title: string; body: string }[] };
   /** Who the studio works for. Each row opens the request form already on that path. */
@@ -66,6 +68,7 @@ const en: HomeCopy = {
     "A specialised team of editors takes care of your content.",
     "AI speeds up the process, so you can scale without worrying.",
   ],
+  proofLabels: ["Property", "Store", "YouTube"],
   perks: {
     slides: [
       { title: "Try it without paying anything", body: "Fill in the form, talk to our team and place your first request. If you don't like it, you don't pay." },
@@ -154,6 +157,7 @@ const pt: HomeCopy = {
     "Temos uma equipe especializada de editores que fica por conta dos seus conteúdos.",
     "A IA acelera o processo e permite que você escale sem preocupações.",
   ],
+  proofLabels: ["Imóvel", "Loja", "YouTube"],
   perks: {
     slides: [
       { title: "Teste sem pagar nada", body: "Preencha o formulário, converse com a nossa equipe e faça o seu primeiro pedido. Se não gostar, não precisa pagar." },
