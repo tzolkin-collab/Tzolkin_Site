@@ -470,10 +470,6 @@
     margin-inline-start: auto;
   }
 
-  .tz-co-fold[hidden] {
-    display: none;
-  }
-
   .tz-co-solo {
     max-inline-size: 36rem;
     margin-inline: auto;
@@ -487,51 +483,16 @@
     color: var(--ink);
   }
 
-  .tz-co-fold {
+  .tz-co-inline {
+    margin-block-start: 2.5rem;
+    padding: 1.25rem 1.25rem 1rem;
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: 20px;
     background-color: var(--surface-1);
   }
 
-  .tz-co-fold > summary {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-block-size: 3rem;
-    padding-inline: 1rem;
-    font-family: var(--font-body);
-    font-size: 0.9375rem;
-    color: var(--ink);
-    cursor: pointer;
-    list-style: none;
-  }
-
-  .tz-co-fold > summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .tz-co-fold > summary:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 2px;
-    border-radius: 16px;
-  }
-
-  .tz-co-fold-count {
-    margin-inline-start: auto;
-    color: var(--ink-muted);
-  }
-
-  .tz-co-fold > summary svg {
-    color: var(--ink-muted);
-    transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  .tz-co-fold[open] > summary svg {
-    transform: rotate(180deg);
-  }
-
-  .tz-co-fold > .tz-co-summary {
-    padding: 0 1rem 1rem;
+  .tz-co-inline .tz-co-row:first-child {
+    border-block-start: 0;
   }
 
   .tz-co-row {
@@ -647,14 +608,14 @@
   }
 
   @media (min-width: 1024px) {
-    .tz-co {
+    .tz-co[data-review] {
       grid-template-columns: minmax(0, 34rem) minmax(0, 22rem);
       justify-content: space-between;
       gap: 4rem;
       max-inline-size: none;
     }
 
-    .tz-co-fold {
+    .tz-co-inline {
       display: none;
     }
 

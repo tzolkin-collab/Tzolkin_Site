@@ -343,21 +343,9 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
       onJump={go}
     />
   );
-  const done = rows.filter((r) => r.value).length;
 
   return (
-    <div className="tz-co">
-      <details className="tz-co-fold" hidden={done === 0}>
-        <summary>
-          <span>{t.summary.title}</span>
-          <span className="tz-co-fold-count tz-tabular">{t.summary.answered(done, TOTAL)}</span>
-          <svg width="12" height="12" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-            <path d="M1.5 3.5 5 7l3.5-3.5" stroke="currentColor" strokeWidth="1.2" />
-          </svg>
-        </summary>
-        {summary}
-      </details>
-
+    <div className="tz-co" data-review={last ? "" : undefined}>
     <form onSubmit={onSubmit} noValidate data-step={stepName} className="tz-co-main">
       <div className="tz-step-progress" role="progressbar" aria-valuemin={1} aria-valuemax={TOTAL} aria-valuenow={step + 1} aria-valuetext={t.progress(step + 1, TOTAL)}>
         <span className="tz-step-count tz-tabular">{t.progress(step + 1, TOTAL)}</span>
@@ -379,6 +367,14 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
         )}
       </div>
 
+      {/* The review of the request shows only here, before sending. On wide screens it sits beside the form instead. */}
+      {last && (
+        <section className="tz-co-inline" aria-label={t.summary.title}>
+          <h2 className="tz-co-title">{t.summary.title}</h2>
+          {summary}
+        </section>
+      )}
+
       <div className="tz-step-actions">
         {step > 0 ? (
           <button type="button" className="tz-step-back" onClick={() => go(step - 1)}>
@@ -394,10 +390,12 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
       {last ? <p className="tz-step-privacy">{t.privacy}</p> : step < 3 && <p className="tz-step-keys">{t.summary.keys}</p>}
     </form>
 
-      <aside className="tz-co-side" aria-label={t.summary.title}>
-        <h2 className="tz-co-title">{t.summary.title}</h2>
-        {summary}
-      </aside>
+      {last && (
+        <aside className="tz-co-side" aria-label={t.summary.title}>
+          <h2 className="tz-co-title">{t.summary.title}</h2>
+          {summary}
+        </aside>
+      )}
     </div>
   );
 }
@@ -413,7 +411,7 @@ function Summary({ copy, rows, current, reached, segment, offer, onJump }: { cop
   return (
     <div className="tz-co-summary">
       <dl>
-        {rows.map((row) => {
+        {rows.filter((row) => row.step !== current).map((row) => {
           const open = row.step <= reached && row.step !== current;
           const inner = (
             <>
