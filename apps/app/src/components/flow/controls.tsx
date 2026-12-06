@@ -107,3 +107,20 @@ export function CreativePicker({ items, selected, onToggle, max }: { items: Libr
     </ul>
   );
 }
+
+/** Native select styled as a field: the phone gets its own picker, the desktop a menu. */
+export function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
+  return (
+    <label className="relative block max-w-[26rem]">
+      <span className="sr-only">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="tz-input h-12 appearance-none pr-11">
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <Icon name="chevron" size={18} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 rotate-90 text-[var(--ink-muted)]" />
+    </label>
+  );
+}

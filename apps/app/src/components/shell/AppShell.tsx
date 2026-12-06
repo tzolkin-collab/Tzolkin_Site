@@ -30,10 +30,10 @@ export const teamNav: NavItem[] = [
   { key: "inbox", label: "Inbox", href: "/team/inbox", icon: "inbox" },
   { key: "clients", label: "Clients", href: "/team/clients", icon: "users" },
   { key: "orders", label: "Orders", href: "/team/orders", icon: "orders", group: "Production" },
-  { key: "deliveries", label: "Deliveries", href: "#", icon: "publish", group: "Production", more: true },
-  { key: "tests", label: "A/B tests", href: "#", icon: "split", group: "Production", more: true },
+  { key: "deliveries", label: "Deliveries", href: "/team/deliveries", icon: "publish", group: "Production", more: true },
+  { key: "tests", label: "A/B tests", href: "/team/tests", icon: "split", group: "Production", more: true },
   { key: "invoices", label: "Invoices", href: "/team/invoices", icon: "invoice", group: "Billing" },
-  { key: "team", label: "Team", href: "#", icon: "gear", group: "Settings" },
+  { key: "team", label: "Team", href: "/team/members", icon: "gear", group: "Settings" },
 ];
 
 export interface AppShellProps {

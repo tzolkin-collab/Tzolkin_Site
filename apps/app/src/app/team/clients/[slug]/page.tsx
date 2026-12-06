@@ -44,8 +44,12 @@ export default async function TeamClientPage({ params }: { params: Promise<{ slu
               {c.attention && <StatusPill tone="caution">{c.attention}</StatusPill>}
             </div>
             <div className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-              <Button variant="primary">New order</Button>
-              <Button>Upload delivery</Button>
+              <Link href={`/team/orders/new?client=${c.slug}`} data-variant="primary" className="tz-button">
+                New order
+              </Link>
+              <Link href={`/team/deliveries/new?client=${c.slug}`} data-variant="secondary" className="tz-button">
+                Upload delivery
+              </Link>
               <Link href={`/team/invoices/new?client=${c.slug}`} data-variant="secondary" className="tz-button">
                 Create invoice
               </Link>

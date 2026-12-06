@@ -28,9 +28,9 @@ export default function TeamOrdersPage() {
               {open.length} in progress · {usd(open.reduce((a, o) => a + o.amount, 0))} in production
             </p>
           </div>
-          <Button variant="primary">
+          <Link href="/team/orders/new" data-variant="primary" className="tz-button">
             <Icon name="plus" size={18} /> New order
-          </Button>
+          </Link>
         </div>
 
         {stages.map(({ status, hint }) => {
