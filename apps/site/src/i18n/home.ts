@@ -40,7 +40,7 @@ const en: HomeCopy = {
     title: "TZOLKIN — The best way to create in 2027",
     description: "An AI agency for digital marketing and content: a video of your property, a creative for your store, a video for your YouTube channel.",
   },
-  nav: { show: "Show", work: "Work", thesis: "Thesis", engage: "Engage", cta: "Start a request", openMenu: "Open menu", closeMenu: "Close menu", primary: "Primary navigation", mobile: "Mobile navigation" },
+  nav: { show: "Show", work: "How it works", thesis: "What we do", engage: "Who it is for", cta: "Start a request", openMenu: "Open menu", closeMenu: "Close menu", primary: "Primary navigation", mobile: "Mobile navigation" },
   phone: { sponsored: "Sponsored", learnMore: "Learn More" },
   hero: {
     kicker: "The best way to create in 2027",
@@ -128,7 +128,7 @@ const pt: HomeCopy = {
     title: "TZOLKIN — A melhor forma de criar em 2027",
     description: "Agência de inteligência artificial para marketing digital e conteúdo: vídeo do seu imóvel, criativo para a sua loja, vídeo para o seu canal no YouTube.",
   },
-  nav: { show: "Início", work: "Trabalhos", thesis: "Tese", engage: "Ofertas", cta: "Fazer um pedido", openMenu: "Abrir menu", closeMenu: "Fechar menu", primary: "Navegação principal", mobile: "Navegação no celular" },
+  nav: { show: "Início", work: "Como funciona", thesis: "O que fazemos", engage: "Para quem é", cta: "Fazer um pedido", openMenu: "Abrir menu", closeMenu: "Fechar menu", primary: "Navegação principal", mobile: "Navegação no celular" },
   phone: { sponsored: "Patrocinado", learnMore: "Saiba mais" },
   hero: {
     kicker: "A melhor forma de criar em 2027",

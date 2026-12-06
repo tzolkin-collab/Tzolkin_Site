@@ -1535,7 +1535,14 @@
     }
   }
 
-  /* ---- FOLD 4: Interactive 3D Deliverable Stage + Minimal Footer ---- */
+  /* ---- The page ends on the footer ---- */
+  .tz-home .section-end {
+    position: relative;
+    background-color: rgba(0, 0, 0, 0.94);
+    padding-block-start: var(--space-8);
+  }
+
+  /* ---- Offers stage (no longer on the page; kept while the offer is redefined) ---- */
   .tz-home .section-engage {
     position: relative;
     background: linear-gradient(

@@ -4,10 +4,8 @@ import { SegmentMarks } from "@/components/lead/SegmentMarks";
 import { SEGMENTS } from "@/lib/lead";
 import { useEffect, useRef, useState } from "react";
 import {
-  ENGAGEMENT_TRACKS,
   FRAMES_MANIFEST,
   HERO_PHONE_REELS,
-  type EngagementTrackId,
 } from "@/data/tzolkin-experience";
 import {
   mountTzolkinEngine,
@@ -24,8 +22,6 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<TzolkinEngineController | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeTrackId, setActiveTrackId] =
-    useState<EngagementTrackId>("test-batch");
 
   useEffect(() => {
     const root = rootRef.current;
@@ -64,12 +60,6 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
   }, [menuOpen]);
 
   const closeDrawer = () => setMenuOpen(false);
-  const activeTrackIndex = Math.max(
-    0,
-    ENGAGEMENT_TRACKS.findIndex((track) => track.id === activeTrackId)
-  );
-  const baseTrack = ENGAGEMENT_TRACKS[activeTrackIndex] ?? ENGAGEMENT_TRACKS[0];
-  const activeTrack = { ...baseTrack, ...t.tracks[baseTrack.id], ctaHref: `${base[locale]}${baseTrack.ctaHref}` };
 
   return (
     <div ref={rootRef} className="tz-home is-intro-active">
@@ -284,7 +274,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                 </a>
               </li>
               <li>
-                <a className="lnk tz-focus" href="#offers">
+                <a className="lnk tz-focus" href="#segments">
                   {t.nav.engage}
                 </a>
               </li>
@@ -345,7 +335,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
             </a>
             <a
               className="drawer-lnk tz-focus"
-              href="#offers"
+              href="#segments"
               tabIndex={menuOpen ? undefined : -1}
               onClick={closeDrawer}
             >
@@ -511,122 +501,8 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
           </div>
         </section>
 
-        {/* FOLD 4: Interactive 3D Deliverable Stage + Minimal Footer */}
-        <section
-          className="section-engage"
-          id="offers"
-          aria-label={t.aria.offers}
-        >
-          <div className="engage-shell">
-            <div className="engage-copy">
-              <h2 className="h2">{t.offersTitle}</h2>
-
-              <div
-                className="engage-tabs"
-                role="tablist"
-                aria-label={t.aria.tracks}
-                data-active-index={activeTrackIndex}
-              >
-                <span className="engage-tab-indicator" aria-hidden="true" />
-                {ENGAGEMENT_TRACKS.map((track) => {
-                  const selected = track.id === activeTrack.id;
-                  return (
-                    <button
-                      key={track.id}
-                      type="button"
-                      role="tab"
-                      id={`tab-${track.id}`}
-                      aria-selected={selected}
-                      aria-controls="engage-panel"
-                      className="engage-tab tz-focus"
-                      onClick={() => setActiveTrackId(track.id)}
-                    >
-                      {track.title}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <article
-                className="engage-panel"
-                id="engage-panel"
-                role="tabpanel"
-                aria-labelledby={`tab-${activeTrack.id}`}
-              >
-                <div className="engage-panel-head">
-                  <h3 className="engage-title">{activeTrack.title}</h3>
-                  <span className="t3 tz-tabular engage-cadence">
-                    {activeTrack.cadence}
-                  </span>
-                </div>
-                <p className="t1 engage-lead">{activeTrack.description}</p>
-                <dl className="engage-specs">
-                  {activeTrack.specs.map((spec) => (
-                    <div key={spec.label} className="engage-spec-row">
-                      <dt className="t3">{spec.label}</dt>
-                      <dd className="t2 engage-spec-val">{spec.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="engage-actions">
-                  <a
-                    href={activeTrack.ctaHref}
-                    data-cta={`offers-${activeTrack.id}`}
-                    className={`${activeTrack.variant === "primary" ? "btn" : "btn2"} tz-focus`}
-                  >
-                    {activeTrack.ctaLabel}
-                  </a>
-                  <a
-                    className="engage-mail tz-focus"
-                    href="mailto:hello@tzolkin.studio?subject=TZOLKIN%20Inquiry"
-                  >
-                    hello@tzolkin.studio
-                  </a>
-                </div>
-              </article>
-            </div>
-
-            <div className="engage-stage" aria-hidden="true">
-              <div className="deliverable-rig" data-track={activeTrack.id}>
-                <div className="rig-head">
-                  <span className="t3">{activeTrack.deliverableTitle}</span>
-                  <span className="t3 tz-tabular">{activeTrack.cadence}</span>
-                </div>
-
-                <div className="rig-metric-wrap">
-                  <div className="rig-metric tz-tabular">
-                    {activeTrack.deliverableMetric}
-                  </div>
-                  <div className="t3">{activeTrack.deliverableSub}</div>
-                </div>
-
-                <div className="rig-planes">
-                  {activeTrack.matrixLayers.map((layerLabel, layerIdx) => {
-                    const isBatch = activeTrack.id === "test-batch";
-                    const slotCount = isBatch ? 10 : 4;
-                    return (
-                      <div
-                        key={layerLabel}
-                        className="deliverable-plane"
-                        data-layer={layerIdx}
-                      >
-                        <span className="plane-label">{layerLabel}</span>
-                        <div
-                          className="plane-slots"
-                          data-mode={isBatch ? "matrix" : "weekly"}
-                        >
-                          {Array.from({ length: slotCount }, (_, slotIdx) => (
-                            <span key={slotIdx} className="plane-slot" />
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
-
+        {/* Minimal footer */}
+        <section className="section-end">
           <footer className="nav-footer">
             <div className="footer-inner">
               <span className="nav-brand">
