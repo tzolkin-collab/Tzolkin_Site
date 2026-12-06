@@ -1341,11 +1341,10 @@
 
   .tz-home .theatre-title {
     font-family: var(--font-sans);
-    font-weight: 200;
+    font-weight: 300;
     font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.85rem);
-    line-height: 1.08;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
     text-wrap: balance;
     color: var(--ink);
     margin: 0;
@@ -1436,98 +1435,6 @@
     text-wrap: balance;
     transform-style: preserve-3d;
     will-change: opacity, transform;
-  }
-
-  /* ---- What you get: a rail of promises you swipe or step through ---- */
-  .tz-home .section-perks {
-    position: relative;
-    background-color: var(--surface-0);
-    padding-block: var(--space-12) var(--space-8);
-  }
-
-  .tz-home .perks-shell {
-    max-inline-size: 85rem;
-    margin-inline: auto;
-    padding-inline: var(--space-3);
-  }
-
-  .tz-home .perks-nav {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-  }
-
-  .tz-home .perks-arrow {
-    display: grid;
-    place-items: center;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
-    border: 1px solid var(--border-strong);
-    border-radius: 50%;
-    background: none;
-    color: var(--ink);
-    cursor: pointer;
-    transition:
-      border-color 160ms var(--ease-out),
-      opacity 160ms var(--ease-out);
-  }
-
-  .tz-home .perks-arrow:disabled {
-    opacity: 0.3;
-    cursor: default;
-  }
-
-  .tz-home .perks-track {
-    --perks-inset: max(var(--space-3), (100vw - 85rem) / 2 + var(--space-3));
-    display: flex;
-    column-gap: var(--space-4);
-    margin-block-start: var(--space-4);
-    padding-inline: var(--perks-inset);
-    scroll-padding-inline: var(--perks-inset);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-
-  .tz-home .perks-track::-webkit-scrollbar {
-    display: none;
-  }
-
-  .tz-home .perk {
-    flex: 0 0 min(23rem, 78vw);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding-block: 0.25rem var(--space-3);
-    padding-inline-start: var(--space-3);
-    border-inline-start: 1px solid var(--border);
-    scroll-snap-align: start;
-  }
-
-  .tz-home .perk-number {
-    font-family: var(--font-sans);
-    font-weight: 200;
-    font-size: var(--text-h2);
-    line-height: 1;
-    color: var(--ink-subtle);
-    margin-block-end: var(--space-4);
-  }
-
-  .tz-home .perk-title {
-    font-family: var(--font-sans);
-    font-weight: 300;
-    font-size: var(--text-h3);
-    line-height: 1.2;
-    letter-spacing: -0.005em;
-    color: var(--ink);
-    text-wrap: balance;
-  }
-
-  @media (hover: hover) {
-    .tz-home .perks-arrow:hover:not(:disabled) {
-      border-color: var(--ink);
-    }
   }
 
   /* ---- Who it is for: four rows on hairlines, each a link into the request ---- */

@@ -26,8 +26,8 @@ export interface HomeCopy {
   /** One entry per reel in HERO_PHONE_REELS, same order. */
   reels: { title: string; description: string; caption: string }[];
   manifesto: string[];
-  /** The carousel after the thesis: one promise per slide. */
-  perks: { label: string; previous: string; next: string; slides: { title: string; body: string }[] };
+  /** The text beside the phone: one promise per reel in HERO_PHONE_REELS, same order. */
+  perks: { slides: { title: string; body: string }[] };
   /** Who the studio works for. Each row opens the request form already on that path. */
   segments: { title: string; lead: string; go: string; rows: Record<Segment, { name: string; line: string }> };
   offersTitle: string;
@@ -67,9 +67,6 @@ const en: HomeCopy = {
     "AI speeds up the process, so you can scale without worrying.",
   ],
   perks: {
-    label: "How it works",
-    previous: "Previous",
-    next: "Next",
     slides: [
       { title: "Try it without paying anything", body: "Fill in the form, talk to our team and place your first request. If you don't like it, you don't pay." },
       { title: "As many changes as you want", body: "On any plan, if we get something wrong, you tell us what to do, at no extra cost." },
@@ -158,9 +155,6 @@ const pt: HomeCopy = {
     "A IA acelera o processo e permite que você escale sem preocupações.",
   ],
   perks: {
-    label: "Como funciona",
-    previous: "Anterior",
-    next: "Próximo",
     slides: [
       { title: "Teste sem pagar nada", body: "Preencha o formulário, converse com a nossa equipe e faça o seu primeiro pedido. Se não gostar, não precisa pagar." },
       { title: "Você tem quantas alterações quiser", body: "Em qualquer plano, se errarmos algo, você diz o que fazer, sem custo adicional." },
