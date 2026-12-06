@@ -1,4 +1,4 @@
-import type { Segment } from "@/lib/lead";
+import type { Segment, TrackId } from "@/lib/lead";
 import type { Locale } from "./home";
 
 interface QuestionCopy {
@@ -26,6 +26,22 @@ export interface StartCopy {
   contact: { title: string; hint: string; email: string; note: string; notePlaceholder: Record<Segment, string> };
   /** Keyed by field or question id. */
   wrong: Record<string, string>;
+  /** The side panel that fills in as the visitor answers. `short` is keyed by question id. */
+  summary: {
+    title: string;
+    answered: (done: number, total: number) => string;
+    business: string;
+    name: string;
+    email: string;
+    short: Record<string, string>;
+    offer: string;
+    suggestion: string;
+    tracks: Record<TrackId, string>;
+    edit: (label: string) => string;
+    notes: string[];
+    keys: string;
+  };
+  didYouMean: (email: string) => string;
   sent: { title: string; body: string; nextTitle: string; next: [string, string][]; booking: string; home: string };
   mail: { title: string; body: (address: string) => string; again: string; back: string };
 }
@@ -111,6 +127,21 @@ const en: StartCopy = {
     kind: "Pick the closest option.",
     promote: "Pick at least one option.",
   },
+  summary: {
+    title: "Your request",
+    answered: (done, total) => `${done} of ${total} answered`,
+    business: "Business",
+    name: "Name",
+    email: "Reply to",
+    short: { spend: "Ad spend", platforms: "Platforms", sells: "Sells", listings: "Properties a month", needs: "Needs", cadence: "Videos a month", kind: "Type", promote: "Shows" },
+    offer: "Offer",
+    suggestion: "Suggested start",
+    tracks: { "test-batch": "Test Batch · 30 ads in five business days", "scale-engine": "Scale Engine · 40 to 60 new ads a month" },
+    edit: (label) => `Change: ${label}`,
+    notes: ["No payment now.", "We reply by e-mail with the scope and the price.", "You approve before anything starts."],
+    keys: "Keys 1 to 4 choose an answer. Enter continues.",
+  },
+  didYouMean: (email) => `Did you mean ${email}?`,
   sent: {
     title: "Request received.",
     body: "We reply by e-mail with the scope and the price.",
@@ -211,6 +242,21 @@ const pt: StartCopy = {
     kind: "Escolha a opção mais próxima.",
     promote: "Escolha pelo menos uma opção.",
   },
+  summary: {
+    title: "Seu pedido",
+    answered: (done, total) => `${done} de ${total} respondidas`,
+    business: "Negócio",
+    name: "Nome",
+    email: "Resposta para",
+    short: { spend: "Investimento", platforms: "Plataformas", sells: "Vende", listings: "Imóveis por mês", needs: "Precisa de", cadence: "Vídeos por mês", kind: "Tipo", promote: "Mostra" },
+    offer: "Oferta",
+    suggestion: "Sugestão de início",
+    tracks: { "test-batch": "Test Batch · 30 anúncios em cinco dias úteis", "scale-engine": "Scale Engine · 40 a 60 anúncios novos por mês" },
+    edit: (label) => `Alterar: ${label}`,
+    notes: ["Sem pagamento agora.", "Respondemos por e-mail com o escopo e o preço.", "Você aprova antes de qualquer coisa começar."],
+    keys: "As teclas 1 a 4 escolhem a resposta. Enter continua.",
+  },
+  didYouMean: (email) => `Você quis dizer ${email}?`,
   sent: {
     title: "Pedido recebido.",
     body: "Respondemos por e-mail com o escopo e o preço.",

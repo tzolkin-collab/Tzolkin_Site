@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { base, type Locale } from "@/i18n/home";
-import { startCopy } from "@/i18n/start";
+import { startCopy, type StartCopy } from "@/i18n/start";
 import { CONTACT, EMAIL, FLOW, leadMailto, parseLead, SEGMENTS, type Answers, type Question, type Segment, type TrackId } from "@/lib/lead";
 import { track } from "@/lib/track";
 import { SegmentMarks } from "./SegmentMarks";
@@ -10,6 +10,20 @@ import { SegmentMarks } from "./SegmentMarks";
 const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL;
 /** Kind of business, its two questions, the name, the contact. */
 const TOTAL = 5;
+/** Progress survives a reload in this tab. Nothing leaves the browser until the request is sent. */
+const STORE = "tz-start-v2";
+/** Mistyped e-mail domains worth a second look. */
+const DOMAIN_FIX: Record<string, string> = {
+  "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gmal.com": "gmail.com", "gmail.con": "gmail.com", "gmail.co": "gmail.com", "gmail.com.br": "gmail.com",
+  "hotmial.com": "hotmail.com", "hotmai.com": "hotmail.com", "hotmail.con": "hotmail.com", "outlok.com": "outlook.com", "outlook.con": "outlook.com",
+  "yaho.com": "yahoo.com", "yahoo.con": "yahoo.com", "yahoo.com.b": "yahoo.com.br", "icloud.con": "icloud.com", "iclod.com": "icloud.com",
+};
+
+function fixEmail(value: string): string | null {
+  const [name, domain] = value.trim().toLowerCase().split("@");
+  const better = domain ? DOMAIN_FIX[domain] : undefined;
+  return name && better ? `${name}@${better}` : null;
+}
 
 type State = { kind: "form" } | { kind: "sending" } | { kind: "sent" } | { kind: "mail"; href: string };
 
@@ -38,8 +52,53 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
   const [fax, setFax] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [state, setState] = useState<State>({ kind: "form" });
+  // The furthest step seen, so the summary only offers jumps to questions already shown.
+  const [reached, setReached] = useState(initialSegment ? 1 : 0);
+  const [ready, setReady] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+
+  // Pick up where this tab left off, unless the link asks for another kind of business.
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(STORE) ?? "null") as { segment?: Segment; step?: number; reached?: number; answers?: Answers; brand?: string; website?: string; email?: string; note?: string } | null;
+      if (saved?.segment && SEGMENTS.includes(saved.segment) && (!initialSegment || initialSegment === saved.segment)) {
+        setSegment(saved.segment);
+        setAnswers(saved.answers ?? {});
+        setBrand(saved.brand ?? "");
+        setWebsite(saved.website ?? "");
+        setEmail(saved.email ?? "");
+        setNote(saved.note ?? "");
+        setStep(Math.min(saved.step ?? 0, TOTAL - 1));
+        setReached(Math.min(saved.reached ?? 0, TOTAL - 1));
+      }
+    } catch {
+      // Unreadable or blocked storage: start from the first question.
+    }
+    setReady(true);
+  }, [initialSegment]);
+
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      if (state.kind === "sent") sessionStorage.removeItem(STORE);
+      else if (segment) sessionStorage.setItem(STORE, JSON.stringify({ segment, step, reached, answers, brand, website, email, note }));
+    } catch {
+      // Storage is a convenience; the form works without it.
+    }
+  }, [ready, state.kind, segment, step, reached, answers, brand, website, email, note]);
+
+  // Number keys choose an answer, the way the rows are numbered top to bottom.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || !/^[1-9]$/.test(e.key)) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA")) return;
+      document.querySelectorAll<HTMLElement>("[data-choice]")[Number(e.key) - 1]?.click();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => track("lead_form_view", { segment: initialSegment ?? undefined, track: initialTrack ?? undefined, locale }), [initialSegment, initialTrack, locale]);
 
@@ -59,8 +118,13 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
     moved.current = true;
     setError(null);
     setStep(to);
+    setReached((r) => Math.max(r, to));
     if (to > step) track(step === 0 ? "lead_form_start" : "lead_step", { step: to + 1, segment: seg ?? undefined, locale });
   };
+
+  // An offer button already chose; otherwise the ad spend says where it makes sense to start.
+  const spend = segment === "online" ? answers.spend?.[0] : undefined;
+  const offer: TrackId | null = initialTrack ?? (spend ? (spend === "s1" || spend === "s2" ? "test-batch" : "scale-engine") : null);
 
   const choose = (seg: Segment) => {
     if (seg !== segment) setAnswers({});
@@ -76,7 +140,7 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
   };
 
   async function send() {
-    const raw = { segment, track: initialTrack, region: locale === "pt" ? "BR" : "US", answers, brand, website, email, note, company_fax: fax };
+    const raw = { segment, track: offer, region: locale === "pt" ? "BR" : "US", answers, brand, website, email, note, company_fax: fax };
     const parsed = parseLead(raw);
     if ("field" in parsed) return setError(parsed.field);
     setState({ kind: "sending" });
@@ -113,7 +177,7 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
 
   if (state.kind === "sent") {
     return (
-      <div role="status" className="tz-step-panel">
+      <div role="status" className="tz-step-panel tz-co-solo">
         <h1 className="tz-step-title">{t.sent.title}</h1>
         <p className="tz-step-hint">{t.sent.body}</p>
         <h2 className="tz-step-label mt-10">{t.sent.nextTitle}</h2>
@@ -143,7 +207,7 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
 
   if (state.kind === "mail") {
     return (
-      <div role="status" className="tz-step-panel">
+      <div role="status" className="tz-step-panel tz-co-solo">
         <h1 className="tz-step-title">{t.mail.title}</h1>
         <p className="tz-step-hint">{t.mail.body(CONTACT)}</p>
         <div className="tz-step-actions">
@@ -158,6 +222,7 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
     );
   }
 
+  const better = fixEmail(email);
   const last = step === TOTAL - 1;
   const sending = state.kind === "sending";
   const optional = <span className="tz-step-optional"> · {t.optional}</span>;
@@ -171,7 +236,7 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
       <ul role="radiogroup" aria-labelledby="step-title">
         {SEGMENTS.map((id, i) => (
           <li key={id}>
-            <button type="button" role="radio" aria-checked={segment === id} className="tz-step-row" data-step-focus={i === 0 ? "" : undefined} onClick={() => choose(id)}>
+            <button type="button" role="radio" aria-checked={segment === id} className="tz-step-row" data-choice="" data-step-focus={i === 0 ? "" : undefined} onClick={() => choose(id)}>
               <Radio on={segment === id} />
               <span className="min-w-0 flex-1">
                 <span className="tz-step-row-title">{t.segment.option[id].title}</span>
@@ -192,7 +257,7 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
         <ul role="radiogroup" aria-labelledby="step-title">
           {question.options.map((id, i) => (
             <li key={id}>
-              <button type="button" role="radio" aria-checked={picked[0] === id} className="tz-step-row" data-step-focus={i === 0 ? "" : undefined} onClick={() => { setAnswers((a) => ({ ...a, [question.id]: [id] })); go(step + 1); }}>
+              <button type="button" role="radio" aria-checked={picked[0] === id} className="tz-step-row" data-choice="" data-step-focus={i === 0 ? "" : undefined} onClick={() => { setAnswers((a) => ({ ...a, [question.id]: [id] })); go(step + 1); }}>
                 <Radio on={picked[0] === id} />
                 <span className="tz-step-row-title tz-tabular">{copy.option[id]}</span>
               </button>
@@ -204,7 +269,7 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
           {question.options.map((id, i) => {
             const on = picked.includes(id);
             return (
-              <button key={id} type="button" aria-pressed={on} className="tz-step-pill" data-step-focus={i === 0 ? "" : undefined} onClick={() => { setError(null); setAnswers((a) => ({ ...a, [question.id]: on ? picked.filter((x) => x !== id) : [...picked, id] })); }}>
+              <button key={id} type="button" aria-pressed={on} className="tz-step-pill" data-choice="" data-step-focus={i === 0 ? "" : undefined} onClick={() => { setError(null); setAnswers((a) => ({ ...a, [question.id]: on ? picked.filter((x) => x !== id) : [...picked, id] })); }}>
                 {copy.option[id]}
               </button>
             );
@@ -236,6 +301,11 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
         <label className="block">
           <span className="tz-step-label">{t.contact.email}</span>
           <input data-step-focus="" value={email} onChange={(e) => setEmail(e.target.value)} type="email" inputMode="email" autoComplete="email" className="tz-step-field" aria-invalid={error === "email" || undefined} />
+          {better && (
+            <button type="button" className="tz-step-fix" onClick={() => setEmail(better)}>
+              {t.didYouMean(better)}
+            </button>
+          )}
         </label>
         <label className="block">
           <span className="tz-step-label">
@@ -255,8 +325,40 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
     );
   }
 
+  const names = (q: Question) => (answers[q.id] ?? []).map((id) => t.questions[q.id].option[id]).join(", ");
+  const rows: SummaryRow[] = [
+    { step: 0, label: t.summary.business, value: segment ? t.segment.option[segment].title : "" },
+    ...questions.map((q, i) => ({ step: i + 1, label: t.summary.short[q.id], value: names(q) })),
+    { step: 3, label: t.summary.name, value: brand.trim() },
+    { step: 4, label: t.summary.email, value: EMAIL.test(email.trim()) ? email.trim() : "" },
+  ];
+  const summary = (
+    <Summary
+      copy={t.summary}
+      rows={rows}
+      current={step}
+      reached={reached}
+      segment={segment}
+      offer={offer ? { label: initialTrack ? t.summary.offer : t.summary.suggestion, value: t.summary.tracks[offer] } : null}
+      onJump={go}
+    />
+  );
+  const done = rows.filter((r) => r.value).length;
+
   return (
-    <form onSubmit={onSubmit} noValidate data-step={stepName}>
+    <div className="tz-co">
+      <details className="tz-co-fold" hidden={done === 0}>
+        <summary>
+          <span>{t.summary.title}</span>
+          <span className="tz-co-fold-count tz-tabular">{t.summary.answered(done, TOTAL)}</span>
+          <svg width="12" height="12" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+            <path d="M1.5 3.5 5 7l3.5-3.5" stroke="currentColor" strokeWidth="1.2" />
+          </svg>
+        </summary>
+        {summary}
+      </details>
+
+    <form onSubmit={onSubmit} noValidate data-step={stepName} className="tz-co-main">
       <div className="tz-step-progress" role="progressbar" aria-valuemin={1} aria-valuemax={TOTAL} aria-valuenow={step + 1} aria-valuetext={t.progress(step + 1, TOTAL)}>
         <span className="tz-step-count tz-tabular">{t.progress(step + 1, TOTAL)}</span>
         <span className="tz-step-bar">
@@ -289,7 +391,63 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
           {last ? (sending ? t.sending : t.send) : t.next}
         </button>
       </div>
-      {last && <p className="tz-step-privacy">{t.privacy}</p>}
+      {last ? <p className="tz-step-privacy">{t.privacy}</p> : step < 3 && <p className="tz-step-keys">{t.summary.keys}</p>}
     </form>
+
+      <aside className="tz-co-side" aria-label={t.summary.title}>
+        <h2 className="tz-co-title">{t.summary.title}</h2>
+        {summary}
+      </aside>
+    </div>
+  );
+}
+
+interface SummaryRow {
+  step: number;
+  label: string;
+  value: string;
+}
+
+/** What has been answered so far, as label and value on hairlines. An answered row jumps back to its question. */
+function Summary({ copy, rows, current, reached, segment, offer, onJump }: { copy: StartCopy["summary"]; rows: SummaryRow[]; current: number; reached: number; segment: Segment | null; offer: { label: string; value: string } | null; onJump: (step: number) => void }) {
+  return (
+    <div className="tz-co-summary">
+      <dl>
+        {rows.map((row) => {
+          const open = row.step <= reached && row.step !== current;
+          const inner = (
+            <>
+              <dt>{row.label}</dt>
+              <dd data-empty={row.value ? undefined : ""}>
+                {row.step === 0 && segment && <SegmentMarks segment={segment} />}
+                <span>{row.value || "—"}</span>
+              </dd>
+            </>
+          );
+          return open ? (
+            <button key={row.label} type="button" className="tz-co-row" aria-label={copy.edit(row.label)} onClick={() => onJump(row.step)}>
+              {inner}
+            </button>
+          ) : (
+            <div key={row.label} className="tz-co-row" data-current={row.step === current ? "" : undefined}>
+              {inner}
+            </div>
+          );
+        })}
+        {offer && (
+          <div className="tz-co-row" data-offer="">
+            <dt>{offer.label}</dt>
+            <dd>
+              <span>{offer.value}</span>
+            </dd>
+          </div>
+        )}
+      </dl>
+      <ul className="tz-co-notes">
+        {copy.notes.map((n) => (
+          <li key={n}>{n}</li>
+        ))}
+      </ul>
+    </div>
   );
 }

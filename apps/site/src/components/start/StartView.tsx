@@ -10,7 +10,8 @@ import { SEGMENTS, TRACKS, type Segment, type TrackId } from "@/lib/lead";
 export function StartView({ locale, track, segment }: { locale: Locale; track?: string; segment?: string }) {
   const t = startCopy[locale];
   const initialTrack = track && track in TRACKS ? (track as TrackId) : null;
-  const initialSegment = SEGMENTS.includes(segment as Segment) ? (segment as Segment) : null;
+  // The offer buttons on the landing are ad offers, so they already say the kind of business.
+  const initialSegment = SEGMENTS.includes(segment as Segment) ? (segment as Segment) : initialTrack ? "online" : null;
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -27,7 +28,7 @@ export function StartView({ locale, track, segment }: { locale: Locale; track?: 
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[36rem] flex-1 px-5 pb-16 pt-6 sm:pt-[12svh]">
+      <main className="mx-auto w-full max-w-[1200px] flex-1 px-5 pb-16 pt-4 sm:pt-[8svh] lg:px-10">
         <LeadForm initialSegment={initialSegment} initialTrack={initialTrack} locale={locale} />
       </main>
     </div>
