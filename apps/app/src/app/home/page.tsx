@@ -107,8 +107,9 @@ export default function HomePage() {
           <Section title="Your creatives" href="#">
             <div className="mb-6 grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-6">
               <div className="relative aspect-[9/16] overflow-hidden rounded-[var(--radius-media)] bg-[var(--panel-raised)]">
-                {/* The product is video: the winner plays, muted. Everything else on screen stays still. */}
-                <video className="absolute inset-0 size-full object-cover motion-reduce:hidden" src="/samples/hero-03.mp4" poster="/samples/hero-03.webp" muted loop playsInline autoPlay preload="metadata" aria-label="Lot 14 — sunrise reveal, playing muted" />
+                {/* The product is video: the winner plays, muted. Everything else on screen stays still.
+                    suppressHydrationWarning: browsers/extensions tag <video> with their own classes before React hydrates. */}
+                <video suppressHydrationWarning className="absolute inset-0 size-full object-cover motion-reduce:hidden" src="/samples/hero-03.mp4" poster="/samples/hero-03.webp" muted loop playsInline autoPlay preload="metadata" aria-label="Lot 14 — sunrise reveal, playing muted" />
                 <Image src="/samples/hero-03.webp" alt="Lot 14 — sunrise reveal" fill sizes="152px" className="hidden object-cover motion-reduce:block" />
               </div>
               <div className="flex min-w-0 flex-col items-start py-1">
