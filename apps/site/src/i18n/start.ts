@@ -1,79 +1,68 @@
-import { PLATFORMS, type Lead } from "@/lib/lead";
+import { PLATFORMS, type Lead, type TrackId } from "@/lib/lead";
 import type { Locale } from "./home";
 
 type Platform = (typeof PLATFORMS)[number];
 
-/** Copy for /start. The values sent to /api/lead stay canonical (English); only labels change. */
+/** Copy for /start. Platform values sent to /api/lead stay canonical; only their labels change. */
 export interface StartCopy {
   meta: { title: string; description: string };
   back: string;
-  kicker: string;
-  title: string;
-  lead: string;
-  nextTitle: string;
-  next: [string, string][];
-  preferMail: string;
-  form: {
-    want: string;
-    email: string;
-    brand: string;
-    website: string;
-    optional: string;
-    websitePlaceholder: string;
-    spend: string;
-    platforms: string;
-    platformLabel: Record<Platform, string>;
-    note: string;
-    notePlaceholder: string;
-    request: (offer: string) => string;
-    sending: string;
-    privacy: string;
-    wrong: Partial<Record<keyof Lead, string>>;
+  progress: (step: number, total: number) => string;
+  previous: string;
+  next: string;
+  send: string;
+  sending: string;
+  optional: string;
+  privacy: string;
+  steps: {
+    offer: { title: string; hint: string; option: Record<TrackId, string> };
+    spend: { title: string; hint: string };
+    platforms: { title: string; hint: string; label: Record<Platform, string> };
+    brand: { title: string; hint: string; brand: string; website: string; websitePlaceholder: string };
+    contact: { title: string; hint: string; email: string; note: string; notePlaceholder: string };
   };
-  sent: { title: string; body: (offer: string) => string; booking: string; home: string };
+  wrong: Partial<Record<keyof Lead, string>>;
+  sent: { title: string; body: (offer: string) => string; nextTitle: string; next: [string, string][]; booking: string; home: string };
   mail: { title: string; body: (address: string) => string; again: string; back: string };
 }
 
 const same = <T extends string>(list: readonly T[]) => Object.fromEntries(list.map((v) => [v, v])) as unknown as Record<T, string>;
 
 const en: StartCopy = {
-  meta: { title: "Request a Test Batch — TZOLKIN", description: "Tell us the brand, the ad spend and where the ads run. We reply with the scope and the price." },
+  meta: { title: "Request a Test Batch — TZOLKIN", description: "Five short questions. We reply with the scope and the price." },
   back: "Back to offers",
-  kicker: "Start",
-  title: "Tell us what you sell and where you run it.",
-  lead: "We reply with a fixed scope and a price. No call needed to get the number.",
-  nextTitle: "What happens next",
-  next: [
-    ["You send this request", "Five answers. It takes about a minute."],
-    ["We reply with scope and price", "By e-mail, for your brand and your platforms. You approve before anything is charged."],
-    ["Production starts when you approve", "A Test Batch is delivered in five business days. Scale Engine runs in weekly sprints."],
-  ],
-  preferMail: "Prefer e-mail?",
-  form: {
-    want: "What you want",
-    email: "Work e-mail",
-    brand: "Brand or company",
-    website: "Website or product link",
-    optional: "optional",
-    websitePlaceholder: "yourbrand.com",
-    spend: "Monthly ad spend",
-    platforms: "Where the ads run",
-    platformLabel: same(PLATFORMS),
-    note: "Anything we should know",
-    notePlaceholder: "The product, the control ad you want to beat, a deadline.",
-    request: (offer) => `Request ${offer}`,
-    sending: "Sending",
-    privacy: "No payment now. We use these answers only to reply to you about this request.",
-    wrong: {
-      email: "Enter a work e-mail we can reply to.",
-      brand: "Tell us the brand or company.",
-      spend: "Pick the range closest to your monthly ad spend.",
-      platforms: "Pick at least one platform.",
+  progress: (step, total) => `${step} of ${total}`,
+  previous: "Back",
+  next: "Continue",
+  send: "Send request",
+  sending: "Sending",
+  optional: "optional",
+  privacy: "No payment now. We use these answers only to reply to you about this request.",
+  steps: {
+    offer: {
+      title: "What do you want to start with?",
+      hint: "You can change this later, when we send the scope.",
+      option: { "test-batch": "30 ads in five business days. One fixed sprint, no retainer.", "scale-engine": "40 to 60 new ads a month, in weekly sprints." },
     },
+    spend: { title: "How much do you spend on ads per month?", hint: "A range is enough. It tells us how many variations make sense for your account." },
+    platforms: { title: "Where do the ads run?", hint: "Pick all that apply.", label: same(PLATFORMS) },
+    brand: { title: "Which brand is this for?", hint: "The link helps us see the product before we reply.", brand: "Brand or company", website: "Website or product link", websitePlaceholder: "yourbrand.com" },
+    contact: { title: "Where do we send the scope and the price?", hint: "We reply by e-mail. No call needed to get the number.", email: "Work e-mail", note: "Anything we should know", notePlaceholder: "The product, the control ad you want to beat, a deadline." },
+  },
+  wrong: {
+    email: "Enter a work e-mail we can reply to.",
+    brand: "Tell us the brand or company.",
+    spend: "Pick the range closest to your monthly ad spend.",
+    platforms: "Pick at least one platform.",
   },
   sent: {
     title: "Request received.",
-    body: (offer) => `We reply by e-mail with the scope and the price for your ${offer}. Nothing is charged until you approve it.`,
+    body: (offer) => `We reply by e-mail with the scope and the price for your ${offer}.`,
+    nextTitle: "What happens next",
+    next: [
+      ["We reply with scope and price", "For your brand and your platforms. You approve before anything is charged."],
+      ["Production starts when you approve", "A Test Batch is delivered in five business days. Scale Engine runs in weekly sprints."],
+    ],
     booking: "Pick a time to talk",
     home: "Back to the site",
   },
@@ -86,43 +75,40 @@ const en: StartCopy = {
 };
 
 const pt: StartCopy = {
-  meta: { title: "Pedir um Test Batch — TZOLKIN", description: "Conte a marca, o investimento em anúncios e onde eles rodam. Respondemos com o escopo e o preço." },
+  meta: { title: "Pedir um Test Batch — TZOLKIN", description: "Cinco perguntas curtas. Respondemos com o escopo e o preço." },
   back: "Voltar às ofertas",
-  kicker: "Começar",
-  title: "Conte o que você vende e onde anuncia.",
-  lead: "Respondemos com escopo fechado e preço. Não precisa de reunião para saber o valor.",
-  nextTitle: "O que acontece depois",
-  next: [
-    ["Você envia este pedido", "Cinco respostas. Leva cerca de um minuto."],
-    ["Respondemos com escopo e preço", "Por e-mail, para a sua marca e as suas plataformas. Você aprova antes de qualquer cobrança."],
-    ["A produção começa quando você aprova", "O Test Batch é entregue em cinco dias úteis. O Scale Engine roda em sprints semanais."],
-  ],
-  preferMail: "Prefere e-mail?",
-  form: {
-    want: "O que você quer",
-    email: "E-mail de trabalho",
-    brand: "Marca ou empresa",
-    website: "Site ou link do produto",
-    optional: "opcional",
-    websitePlaceholder: "suamarca.com",
-    spend: "Investimento mensal em anúncios",
-    platforms: "Onde os anúncios rodam",
-    platformLabel: { Meta: "Meta", TikTok: "TikTok", "Google / YouTube": "Google / YouTube", Other: "Outra" },
-    note: "Algo que devemos saber",
-    notePlaceholder: "O produto, o anúncio de controle que você quer bater, um prazo.",
-    request: (offer) => `Pedir ${offer}`,
-    sending: "Enviando",
-    privacy: "Sem pagamento agora. Usamos estas respostas só para responder a este pedido.",
-    wrong: {
-      email: "Informe um e-mail de trabalho para a resposta.",
-      brand: "Informe a marca ou a empresa.",
-      spend: "Escolha a faixa mais próxima do seu investimento mensal.",
-      platforms: "Escolha pelo menos uma plataforma.",
+  progress: (step, total) => `${step} de ${total}`,
+  previous: "Voltar",
+  next: "Continuar",
+  send: "Enviar pedido",
+  sending: "Enviando",
+  optional: "opcional",
+  privacy: "Sem pagamento agora. Usamos estas respostas só para responder a este pedido.",
+  steps: {
+    offer: {
+      title: "Por onde você quer começar?",
+      hint: "Dá para mudar depois, quando enviarmos o escopo.",
+      option: { "test-batch": "30 anúncios em cinco dias úteis. Um sprint fechado, sem mensalidade.", "scale-engine": "De 40 a 60 anúncios novos por mês, em sprints semanais." },
     },
+    spend: { title: "Quanto você investe em anúncios por mês?", hint: "Uma faixa basta. Ela indica quantas variações fazem sentido para a sua conta." },
+    platforms: { title: "Onde os anúncios rodam?", hint: "Marque todas que usar.", label: { Meta: "Meta", TikTok: "TikTok", "Google / YouTube": "Google / YouTube", Other: "Outra" } },
+    brand: { title: "Para qual marca é o pedido?", hint: "O link ajuda a ver o produto antes de responder.", brand: "Marca ou empresa", website: "Site ou link do produto", websitePlaceholder: "suamarca.com" },
+    contact: { title: "Para onde enviamos o escopo e o preço?", hint: "Respondemos por e-mail. Não precisa de reunião para saber o valor.", email: "E-mail de trabalho", note: "Algo que devemos saber", notePlaceholder: "O produto, o anúncio de controle que você quer bater, um prazo." },
+  },
+  wrong: {
+    email: "Informe um e-mail de trabalho para a resposta.",
+    brand: "Informe a marca ou a empresa.",
+    spend: "Escolha a faixa mais próxima do seu investimento mensal.",
+    platforms: "Escolha pelo menos uma plataforma.",
   },
   sent: {
     title: "Pedido recebido.",
-    body: (offer) => `Respondemos por e-mail com o escopo e o preço do seu ${offer}. Nada é cobrado antes da sua aprovação.`,
+    body: (offer) => `Respondemos por e-mail com o escopo e o preço do seu ${offer}.`,
+    nextTitle: "O que acontece agora",
+    next: [
+      ["Respondemos com escopo e preço", "Para a sua marca e as suas plataformas. Você aprova antes de qualquer cobrança."],
+      ["A produção começa quando você aprova", "O Test Batch é entregue em cinco dias úteis. O Scale Engine roda em sprints semanais."],
+    ],
     booking: "Escolher um horário para conversar",
     home: "Voltar ao site",
   },

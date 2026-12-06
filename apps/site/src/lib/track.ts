@@ -3,7 +3,7 @@
  * Meta pixel receive it only when their script was loaded (see components/analytics/Analytics.tsx).
  * Never pass personal data (e-mail, brand name, free text) as a property.
  */
-export type TrackEvent = "cta_click" | "lead_form_view" | "lead_form_start" | "lead_submit" | "lead_submit_fallback" | "lead_submit_error" | "booking_click";
+export type TrackEvent = "cta_click" | "lead_form_view" | "lead_form_start" | "lead_step" | "lead_submit" | "lead_submit_fallback" | "lead_submit_error" | "booking_click";
 
 type Props = Record<string, string | number | boolean | undefined>;
 
