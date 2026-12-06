@@ -1438,6 +1438,10 @@
     object-fit: cover;
   }
 
+  .tz-home .proof-example img[src$="youtube.jpg"] {
+    object-position: 58% 50%;
+  }
+
   .tz-home .proof-example figcaption {
     position: absolute;
     inset-inline: 0;
