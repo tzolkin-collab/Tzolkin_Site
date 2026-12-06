@@ -1,7 +1,6 @@
-import { PLATFORMS, SPEND, type Lead } from "@/lib/lead";
+import { PLATFORMS, type Lead } from "@/lib/lead";
 import type { Locale } from "./home";
 
-type Spend = (typeof SPEND)[number];
 type Platform = (typeof PLATFORMS)[number];
 
 /** Copy for /start. The values sent to /api/lead stay canonical (English); only labels change. */
@@ -22,7 +21,6 @@ export interface StartCopy {
     optional: string;
     websitePlaceholder: string;
     spend: string;
-    spendLabel: Record<Spend, string>;
     platforms: string;
     platformLabel: Record<Platform, string>;
     note: string;
@@ -59,7 +57,6 @@ const en: StartCopy = {
     optional: "optional",
     websitePlaceholder: "yourbrand.com",
     spend: "Monthly ad spend",
-    spendLabel: same(SPEND),
     platforms: "Where the ads run",
     platformLabel: same(PLATFORMS),
     note: "Anything we should know",
@@ -109,7 +106,6 @@ const pt: StartCopy = {
     optional: "opcional",
     websitePlaceholder: "suamarca.com",
     spend: "Investimento mensal em anúncios",
-    spendLabel: { "Under $10k": "Até US$ 10 mil", "$10k–$50k": "US$ 10–50 mil", "$50k–$200k": "US$ 50–200 mil", "Over $200k": "Acima de US$ 200 mil" },
     platforms: "Onde os anúncios rodam",
     platformLabel: { Meta: "Meta", TikTok: "TikTok", "Google / YouTube": "Google / YouTube", Other: "Outra" },
     note: "Algo que devemos saber",

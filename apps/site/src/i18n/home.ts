@@ -99,13 +99,13 @@ const en: HomeCopy = {
 const pt: HomeCopy = {
   meta: {
     title: "TZOLKIN — Engenharia de criativos sintéticos",
-    description: "Criativos sintéticos de anúncio em alto volume, feitos para CPA abaixo de US$ 15 e teste de criativo sem fim.",
+    description: "Criativos sintéticos de anúncio em alto volume, feitos para baixar o CPA e testar criativo sem parar.",
   },
   nav: { show: "Início", work: "Trabalhos", thesis: "Tese", engage: "Ofertas", cta: "Pedir Test Batch", openMenu: "Abrir menu", closeMenu: "Fechar menu", primary: "Navegação principal", mobile: "Navegação no celular" },
   phone: { sponsored: "Patrocinado", learnMore: "Saiba mais" },
   hero: {
     kicker: "ENGENHARIA DE CRIATIVOS SINTÉTICOS",
-    title: "FEITO PARA CPA ABAIXO DE US$ 15",
+    title: "FEITO PARA BAIXAR O SEU CPA",
     lead: "Criativos sintéticos de resposta direta para gestores de tráfego cansados de IA genérica.",
     cta: "Pedir Test Batch",
     feed: "Ver os criativos",
@@ -114,7 +114,7 @@ const pt: HomeCopy = {
   },
   aria: { theatre: "Vitrine de criativos sintéticos", thesis: "Tese da TZOLKIN", offers: "Formatos de contratação", tracks: "Ofertas" },
   reels: [
-    { title: "DEMO MACRO DE PRODUTO", description: "Líquidos e texturas sintéticos em hiperdetalhe, feitos para parar o scroll em feeds de skincare e bem-estar com CPA abaixo de US$ 15.", caption: "Frame macro de sérum em estúdio · Feito para CPA abaixo de US$ 15." },
+    { title: "DEMO MACRO DE PRODUTO", description: "Líquidos e texturas sintéticos em hiperdetalhe, feitos para parar o scroll em feeds de skincare e bem-estar.", caption: "Frame macro de sérum em estúdio · Feito para baixar o CPA." },
     { title: "DROP CINÉTICO DE TÊNIS", description: "Fotografia sintética de produto em alto contraste e líquidos congelados no ar, para reter tráfego frio sem diária de estúdio.", caption: "Drop cinético de tênis · Visual de mídia paga sem gravação." },
     { title: "GANCHO DE AÇÃO EM ALTA VELOCIDADE", description: "Ritmo cinético sem gravação, feito para quebrar o padrão do feed nos 3 primeiros segundos.", caption: "Gancho de ritmo cinético · Feito para segurar os 3 primeiros segundos." },
     { title: "TAKES DE CORRETOR DE IMÓVEIS", description: "Cenas de estúdio imobiliário e ângulos de apresentador para qualificar comprador de alta intenção, sem gargalo de produção.", caption: "Takes de corretor · Conversão rápida sem gravação." },

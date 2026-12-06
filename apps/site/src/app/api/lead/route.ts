@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     receivedAt: new Date().toISOString(),
     referer: request.headers.get("referer") ?? "",
     // Slack-compatible hooks show this line; others can ignore it.
-    text: `New ${TRACKS[l.track]} request: ${l.brand} (${l.spend}/mo on ${l.platforms.join(", ")}) — ${l.email}`,
+    text: `New ${TRACKS[l.track]} request [${l.region}]: ${l.brand} (${l.spend}/mo on ${l.platforms.join(", ")}) — ${l.email}`,
   };
   try {
     const res = await fetch(hook, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) });

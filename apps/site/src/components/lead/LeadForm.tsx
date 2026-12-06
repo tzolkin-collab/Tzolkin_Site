@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { CONTACT, leadMailto, parseLead, PLATFORMS, SPEND, TRACKS, type Lead, type TrackId } from "@/lib/lead";
+import { CONTACT, leadMailto, parseLead, PLATFORMS, SPEND_BY_LOCALE, TRACKS, type Lead, type TrackId } from "@/lib/lead";
 import { track } from "@/lib/track";
 import { base, type Locale } from "@/i18n/home";
 import { startCopy } from "@/i18n/start";
@@ -32,7 +32,7 @@ export function LeadForm({ initialTrack, locale = "en" }: { initialTrack: TrackI
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const raw = { track: trackId, email: fd.get("email"), brand: fd.get("brand"), website: fd.get("website"), spend, platforms, note: fd.get("note"), company_fax: fd.get("company_fax") };
+    const raw = { track: trackId, region: locale === "pt" ? "BR" : "US", email: fd.get("email"), brand: fd.get("brand"), website: fd.get("website"), spend, platforms, note: fd.get("note"), company_fax: fd.get("company_fax") };
     const parsed = parseLead(raw);
     if ("field" in parsed) {
       setError(parsed.field);
@@ -141,10 +141,10 @@ export function LeadForm({ initialTrack, locale = "en" }: { initialTrack: TrackI
       <fieldset>
         <legend className="tz-label">{f.spend}</legend>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" id="lead-spend" tabIndex={-1}>
-          {SPEND.map((s) => (
+          {SPEND_BY_LOCALE[locale].map((s) => (
             <label key={s} className="tz-option">
               <input type="radio" name="spend" value={s} checked={spend === s} onChange={() => setSpend(s)} className="sr-only" />
-              <span className="tz-tabular">{f.spendLabel[s]}</span>
+              <span className="tz-tabular">{s}</span>
             </label>
           ))}
         </div>
