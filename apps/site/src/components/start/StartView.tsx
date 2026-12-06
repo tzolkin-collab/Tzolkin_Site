@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RegionMenu } from "@/components/layout/RegionMenu";
 import { LeadForm } from "@/components/lead/LeadForm";
 import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
 import { base, type Locale } from "@/i18n/home";
@@ -18,9 +19,12 @@ export function StartView({ locale, track }: { locale: Locale; track?: string })
             <TzolkinLogo className="h-4 w-auto shrink-0" />
             <span>TZOLKIN</span>
           </Link>
-          <Link href={`${base[locale]}/#offers`} className="tz-label tz-focus-ring text-[var(--ink-muted)] hover:text-[var(--ink)]">
-            {t.back}
-          </Link>
+          <div className="flex items-center gap-5">
+            <Link href={`${base[locale]}/#offers`} className="tz-label tz-focus-ring text-[var(--ink-muted)] hover:text-[var(--ink)] max-sm:hidden">
+              {t.back}
+            </Link>
+            <RegionMenu locale={locale} path="/start" />
+          </div>
         </div>
       </header>
 

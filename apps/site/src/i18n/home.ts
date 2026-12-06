@@ -18,7 +18,7 @@ interface TrackCopy {
 
 export interface HomeCopy {
   meta: { title: string; description: string };
-  nav: { show: string; work: string; thesis: string; engage: string; cta: string; openMenu: string; closeMenu: string; primary: string; mobile: string; other: string; otherLabel: string };
+  nav: { show: string; work: string; thesis: string; engage: string; cta: string; openMenu: string; closeMenu: string; primary: string; mobile: string };
   phone: { sponsored: string; learnMore: string };
   hero: { kicker: string; title: string; lead: string; cta: string; feed: string; title2: string; lead2: string };
   aria: { theatre: string; thesis: string; offers: string; tracks: string };
@@ -35,7 +35,7 @@ const en: HomeCopy = {
     title: "TZOLKIN — Synthetic Creative Engineering",
     description: "High-velocity synthetic ad assets engineered for sub-$15 CPAs and infinite creative testing.",
   },
-  nav: { show: "Show", work: "Work", thesis: "Thesis", engage: "Engage", cta: "Book Test Batch", openMenu: "Open menu", closeMenu: "Close menu", primary: "Primary navigation", mobile: "Mobile navigation", other: "PT", otherLabel: "Ver em português" },
+  nav: { show: "Show", work: "Work", thesis: "Thesis", engage: "Engage", cta: "Book Test Batch", openMenu: "Open menu", closeMenu: "Close menu", primary: "Primary navigation", mobile: "Mobile navigation" },
   phone: { sponsored: "Sponsored", learnMore: "Learn More" },
   hero: {
     kicker: "SYNTHETIC CREATIVE ENGINEERING",
@@ -101,7 +101,7 @@ const pt: HomeCopy = {
     title: "TZOLKIN — Engenharia de criativos sintéticos",
     description: "Criativos sintéticos de anúncio em alto volume, feitos para CPA abaixo de US$ 15 e teste de criativo sem fim.",
   },
-  nav: { show: "Início", work: "Trabalhos", thesis: "Tese", engage: "Ofertas", cta: "Pedir Test Batch", openMenu: "Abrir menu", closeMenu: "Fechar menu", primary: "Navegação principal", mobile: "Navegação no celular", other: "EN", otherLabel: "View in English" },
+  nav: { show: "Início", work: "Trabalhos", thesis: "Tese", engage: "Ofertas", cta: "Pedir Test Batch", openMenu: "Abrir menu", closeMenu: "Fechar menu", primary: "Navegação principal", mobile: "Navegação no celular" },
   phone: { sponsored: "Patrocinado", learnMore: "Saiba mais" },
   hero: {
     kicker: "ENGENHARIA DE CRIATIVOS SINTÉTICOS",

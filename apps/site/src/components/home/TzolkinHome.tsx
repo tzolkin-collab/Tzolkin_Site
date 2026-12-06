@@ -11,13 +11,13 @@ import {
   mountTzolkinEngine,
   type TzolkinEngineController,
 } from "@/lib/tzolkin-engine";
+import { RegionMenu } from "@/components/layout/RegionMenu";
 import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
 import { base, homeCopy, type Locale } from "@/i18n/home";
 import "@/app/tzolkin-home.css";
 
 export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
   const t = homeCopy[locale];
-  const other: Locale = locale === "en" ? "pt" : "en";
   const reels = HERO_PHONE_REELS.map((reel, i) => ({ ...reel, ...t.reels[i] }));
   const rootRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<TzolkinEngineController | null>(null);
@@ -286,15 +286,11 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                   {t.nav.engage}
                 </a>
               </li>
-              <li>
-                <a className="lnk tz-focus" href={base[other] || "/"} hrefLang={other} aria-label={t.nav.otherLabel}>
-                  {t.nav.other}
-                </a>
-              </li>
             </ul>
           </nav>
 
           <div className="nav-actions">
+            <RegionMenu locale={locale} />
             <a href="#offers" className="btn-nav tz-focus" data-cta="nav">
               {t.nav.cta}
             </a>
@@ -352,14 +348,6 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
               onClick={closeDrawer}
             >
               {t.nav.engage}
-            </a>
-            <a
-              className="drawer-lnk tz-focus"
-              href={base[other] || "/"}
-              hrefLang={other}
-              tabIndex={menuOpen ? undefined : -1}
-            >
-              {t.nav.otherLabel}
             </a>
           </nav>
 
