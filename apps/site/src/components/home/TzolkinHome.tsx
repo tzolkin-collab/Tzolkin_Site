@@ -2,6 +2,7 @@
 
 import { SegmentMarks } from "@/components/lead/SegmentMarks";
 import { SEGMENTS } from "@/lib/lead";
+import { FEATURES, money, monthly, PLAN, PLAN_NAME, PLANS, type PlanId } from "@/lib/plans";
 import { useEffect, useRef, useState } from "react";
 import {
   FRAMES_MANIFEST,
@@ -34,6 +35,8 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<TzolkinEngineController | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  /* Which plan the phone layout shows; wide screens show all four. */
+  const [shownPlan, setShownPlan] = useState<PlanId>("starter");
 
   useEffect(() => {
     const root = rootRef.current;
@@ -299,6 +302,11 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                   {t.nav.engage}
                 </a>
               </li>
+              <li>
+                <a className="lnk tz-focus" href="#plans">
+                  {t.nav.plans}
+                </a>
+              </li>
             </ul>
           </nav>
 
@@ -361,6 +369,14 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
               onClick={closeDrawer}
             >
               {t.nav.engage}
+            </a>
+            <a
+              className="drawer-lnk tz-focus"
+              href="#plans"
+              tabIndex={menuOpen ? undefined : -1}
+              onClick={closeDrawer}
+            >
+              {t.nav.plans}
             </a>
           </nav>
 
@@ -532,6 +548,95 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
           </div>
         </section>
 
+        {/* Plans: one table to compare, read as rows on hairlines. On phones the tabs pick the column. */}
+        <section className="section-plans" id="plans" aria-labelledby="plans-title">
+          <div className="plans-shell">
+            <div className="plans-head">
+              <h2 className="h2" id="plans-title">
+                {t.plans.title}
+              </h2>
+              <p className="t1">{t.plans.lead}</p>
+            </div>
+
+            <div className="plans-tabs" role="group" aria-label={t.plans.title}>
+              {PLANS.map((id) => (
+                <button key={id} type="button" className="plans-tab tz-focus" aria-pressed={shownPlan === id} onClick={() => setShownPlan(id)}>
+                  {PLAN_NAME[id]}
+                </button>
+              ))}
+            </div>
+
+            <div className="plans-table" data-show={shownPlan}>
+              <table>
+                <thead>
+                  <tr>
+                    <td />
+                    {PLANS.map((id) => {
+                      const plan = PLAN[id];
+                      const total = monthly(plan);
+                      return (
+                        <th key={id} scope="col" data-plan={id}>
+                          <span className="plan-name">{PLAN_NAME[id]}</span>
+                          <span className="plan-tagline">{t.plans.tagline[id]}</span>
+                          <span className="plan-price">
+                            <span className="plan-amount">{money(plan.perVideo)}</span>
+                            <span className="plan-unit">{t.plans.perVideo}</span>
+                          </span>
+                          <span className="plan-total">{total === null ? t.plans.onDemand : t.plans.perMonth(money(total))}</span>
+                          <a className="btn2 plan-cta tz-focus" href={`${base[locale]}/start?plan=${id}`} data-cta={`plan-${id}`}>
+                            {t.plans.choose(PLAN_NAME[id])}
+                          </a>
+                        </th>
+                      );
+                    })}
+                  </tr>
+                </thead>
+                <tbody>
+                  {(["videos", "statics"] as const).map((row) => (
+                    <tr key={row}>
+                      <th scope="row">{t.plans[row]}</th>
+                      {PLANS.map((id) => (
+                        <td key={id} data-plan={id} className="plan-count">
+                          {PLAN[id][row] ?? t.plans.onDemandCell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                  {FEATURES.map((feature) => (
+                    <tr key={feature}>
+                      <th scope="row">{t.plans.feature[feature]}</th>
+                      {PLANS.map((id) => {
+                        const has = PLAN[id].includes.includes(feature);
+                        return (
+                          <td key={id} data-plan={id} data-has={has || undefined}>
+                            {has ? (
+                              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" role="img" aria-label="✓">
+                                <path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                              </svg>
+                            ) : (
+                              <span aria-label="—">–</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="plans-enterprise">
+              <div>
+                <h3 className="plan-name">{t.plans.enterprise.title}</h3>
+                <p className="t2">{t.plans.enterprise.body}</p>
+              </div>
+              <a className="btn2 tz-focus" href={`${base[locale]}/start?plan=enterprise`} data-cta="plan-enterprise">
+                {t.plans.enterprise.cta}
+              </a>
+            </div>
+          </div>
+        </section>
+
         {/* Footer, after Linear: one centred last call, then the map of the site. */}
         <section className="section-end">
           <div className="foot-call">
@@ -563,6 +668,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                   <li><a className="tz-focus" href="#tunnel">{t.nav.work}</a></li>
                   <li><a className="tz-focus" href="#thesis">{t.nav.thesis}</a></li>
                   <li><a className="tz-focus" href="#segments">{t.nav.engage}</a></li>
+                  <li><a className="tz-focus" href="#plans">{t.nav.plans}</a></li>
                 </ul>
               </nav>
               <nav className="foot-col" aria-label={t.footer.audiences}>

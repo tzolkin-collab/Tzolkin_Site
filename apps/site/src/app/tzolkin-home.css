@@ -1654,6 +1654,246 @@
     }
   }
 
+  /* ---- Plans: one comparison table on hairlines; on phones the tabs pick one column ---- */
+  .tz-home .section-plans {
+    position: relative;
+    background-color: rgba(0, 0, 0, 0.94);
+    padding-block: var(--space-12) var(--space-8);
+  }
+
+  .tz-home .plans-shell {
+    max-inline-size: 85rem;
+    margin-inline: auto;
+    padding-inline: var(--space-3);
+  }
+
+  .tz-home .plans-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .tz-home .plans-tabs {
+    display: none;
+  }
+
+  .tz-home .plans-table {
+    margin-block-start: var(--space-6);
+  }
+
+  .tz-home .plans-table table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .tz-home .plans-table thead td {
+    inline-size: 28%;
+  }
+
+  .tz-home .plans-table thead th {
+    padding: 0 var(--space-3) var(--space-4) 0;
+    text-align: start;
+    vertical-align: top;
+    font-weight: 400;
+  }
+
+  .tz-home .plan-name {
+    display: block;
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: var(--text-h3);
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .tz-home .plan-tagline {
+    display: block;
+    min-block-size: 3em;
+    margin-block-start: 0.375rem;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+
+  .tz-home .plan-price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-block-start: var(--space-3);
+  }
+
+  .tz-home .plan-amount {
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: var(--text-h2);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .tz-home .plan-unit,
+  .tz-home .plan-total {
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    color: var(--ink-muted);
+  }
+
+  .tz-home .plan-total {
+    display: block;
+    margin-block-start: 0.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tz-home .plan-cta {
+    margin-block-start: var(--space-3);
+  }
+
+  .tz-home .plans-table tbody th,
+  .tz-home .plans-table tbody td {
+    padding-block: 0.875rem;
+    border-block-start: 1px solid var(--border);
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .tz-home .plans-table tbody th {
+    padding-inline-end: var(--space-3);
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+
+  .tz-home .plans-table tbody tr:last-child > * {
+    border-block-end: 1px solid var(--border);
+  }
+
+  .tz-home .plans-table tbody td {
+    color: #5c5c66;
+  }
+
+  .tz-home .plans-table tbody td[data-has],
+  .tz-home .plans-table tbody td.plan-count {
+    color: var(--ink);
+  }
+
+  .tz-home .plans-table td svg {
+    display: block;
+  }
+
+  .tz-home .plan-count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tz-home .plans-enterprise {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-block-start: var(--space-6);
+  }
+
+  .tz-home .plans-enterprise .t2 {
+    margin-block-start: 0.375rem;
+    max-inline-size: 52ch;
+  }
+
+  @media (max-width: 860px) {
+    .tz-home .section-plans {
+      padding-block: var(--space-8) var(--space-6);
+    }
+
+    .tz-home .plans-tabs {
+      display: flex;
+      gap: 0.25rem;
+      margin-block-start: var(--space-4);
+      padding: 0.25rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .tz-home .plans-tab {
+      flex: 1;
+      min-block-size: 2.5rem;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 0.875rem;
+      color: #8a8f98;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+
+    .tz-home .plans-tab[aria-pressed="true"] {
+      background: #e5e5e6;
+      color: #08090a;
+    }
+
+    .tz-home .plans-table {
+      margin-block-start: var(--space-4);
+    }
+
+    .tz-home .plans-table thead td {
+      display: none;
+    }
+
+    .tz-home .plans-table thead th {
+      padding: 0 0 var(--space-3);
+    }
+
+    .tz-home .plan-tagline {
+      min-block-size: 0;
+    }
+
+    /* One column left: the table reads as label and value rows. */
+    .tz-home .plans-table table,
+    .tz-home .plans-table thead,
+    .tz-home .plans-table tbody,
+    .tz-home .plans-table thead tr {
+      display: block;
+    }
+
+    .tz-home .plans-table tbody tr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      border-block-start: 1px solid var(--border);
+    }
+
+    .tz-home .plans-table tbody tr:last-child {
+      border-block-end: 1px solid var(--border);
+    }
+
+    .tz-home .plans-table tbody th,
+    .tz-home .plans-table tbody td,
+    .tz-home .plans-table tbody tr:last-child > * {
+      border: 0;
+    }
+
+    .tz-home .plans-table tbody td {
+      flex: none;
+      text-align: end;
+    }
+
+    .tz-home .plans-table[data-show="free"] [data-plan]:not([data-plan="free"]),
+    .tz-home .plans-table[data-show="starter"] [data-plan]:not([data-plan="starter"]),
+    .tz-home .plans-table[data-show="pro"] [data-plan]:not([data-plan="pro"]),
+    .tz-home .plans-table[data-show="master"] [data-plan]:not([data-plan="master"]) {
+      display: none;
+    }
+
+    .tz-home .plans-enterprise {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
   /* ---- The page ends on the footer ---- */
   .tz-home .section-end {
     position: relative;

@@ -4,6 +4,8 @@
  * Everything here is ids: the words shown to people live in src/i18n/start.ts.
  */
 
+import { PLAN, PLAN_CHOICES, PLAN_NAME, PLANS, money, type PlanChoice, type PlanId } from "./plans";
+
 export const SEGMENTS = ["online", "realestate", "youtube", "local"] as const;
 export type Segment = (typeof SEGMENTS)[number];
 
@@ -41,13 +43,15 @@ export interface Lead {
   /** Which version of the site the request came from. It also says the currency of the spend range. */
   region: "US" | "BR";
   answers: Answers;
+  /** The plan picked on the site, or "unsure". */
+  plan: PlanChoice;
   brand: string;
   website: string;
   email: string;
   note: string;
 }
 
-export type LeadField = "segment" | "brand" | "email" | (string & {});
+export type LeadField = "segment" | "plan" | "brand" | "email" | (string & {});
 
 export const CONTACT = "hello@tzolkin.studio";
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -68,12 +72,15 @@ export function parseLead(input: unknown): { lead: Lead } | { field: LeadField }
     answers[q.id] = picked;
   }
 
+  const plan = s(d.plan, 20) as PlanChoice;
+  if (!PLAN_CHOICES.includes(plan)) return { field: "plan" };
+
   const brand = s(d.brand, 120);
   const email = s(d.email, 200).toLowerCase();
   if (brand.length < 2) return { field: "brand" };
   if (!EMAIL.test(email)) return { field: "email" };
   return {
-    lead: { segment, region: d.region === "BR" ? "BR" : "US", answers, brand, website: s(d.website, 200), email, note: s(d.note, 1500) },
+    lead: { segment, region: d.region === "BR" ? "BR" : "US", answers, plan, brand, website: s(d.website, 200), email, note: s(d.note, 1500) },
   };
 }
 
@@ -95,6 +102,12 @@ const OPTION_LABEL: Record<string, string> = {
   products: "Products", place: "The place", offers: "Offers and sales", brand: "The brand",
 };
 
+function planLabel(p: PlanChoice): string {
+  if (!(PLANS as readonly string[]).includes(p)) return PLAN_NAME[p];
+  const plan = PLAN[p as PlanId];
+  return `${PLAN_NAME[p]} (${money(plan.perVideo)} per video${plan.videos ? `, ${plan.videos} videos + ${plan.statics} statics a month` : ", on demand"})`;
+}
+
 /** The lead as lines of text, one answer per line. */
 export function describeLead(l: Lead): string[] {
   const label = (id: string) => (SPEND_LABEL[l.region] as Record<string, string>)[id] ?? OPTION_LABEL[id] ?? id;
@@ -102,6 +115,7 @@ export function describeLead(l: Lead): string[] {
     `Business: ${SEGMENT_LABEL[l.segment]}`,
     `Region: ${l.region}`,
     ...Object.entries(l.answers).map(([q, a]) => `${QUESTION_LABEL[q] ?? q}: ${a.map(label).join(", ")}`),
+    `Plan: ${planLabel(l.plan)}`,
     `Brand: ${l.brand}`,
     `Link: ${l.website || "-"}`,
     `Reply to: ${l.email}`,

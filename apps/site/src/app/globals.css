@@ -874,3 +874,9 @@
     border-color: CanvasText;
   }
 }
+
+/* The plan question has six answers: tighter rows so most of the step stays on a laptop screen. */
+form[data-step="plan"] .tz-step-row {
+  min-block-size: 3.5rem;
+  padding-block: 0.5rem;
+}

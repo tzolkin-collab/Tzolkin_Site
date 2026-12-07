@@ -3,15 +3,16 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { base, type Locale } from "@/i18n/home";
 import { startCopy, type StartCopy } from "@/i18n/start";
+import { money, PLAN, PLAN_CHOICES, PLAN_NAME, PLANS, type PlanChoice } from "@/lib/plans";
 import { CONTACT, EMAIL, FLOW, leadMailto, parseLead, SEGMENTS, type Answers, type Question, type Segment } from "@/lib/lead";
 import { track } from "@/lib/track";
 import { SegmentMarks } from "./SegmentMarks";
 
 const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL;
-/** Kind of business, its two questions, the name, the contact. */
-const TOTAL = 5;
+/** Kind of business, its two questions, the plan, the name, the contact. */
+const TOTAL = 6;
 /** Progress survives a reload in this tab. Nothing leaves the browser until the request is sent. */
-const STORE = "tz-start-v2";
+const STORE = "tz-start-v3";
 /** Mistyped e-mail domains worth a second look. */
 const DOMAIN_FIX: Record<string, string> = {
   "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gmal.com": "gmail.com", "gmail.con": "gmail.com", "gmail.co": "gmail.com", "gmail.com.br": "gmail.com",
@@ -39,12 +40,13 @@ function Radio({ on }: { on: boolean }) {
  * One question per screen. The first answer (the kind of business) decides the next two.
  * Choices advance on their own; typed answers and multiple choices wait for Continue.
  */
-export function LeadForm({ initialSegment = null, locale = "en" }: { initialSegment?: Segment | null; locale?: Locale }) {
+export function LeadForm({ initialSegment = null, initialPlan = null, locale = "en" }: { initialSegment?: Segment | null; initialPlan?: PlanChoice | null; locale?: Locale }) {
   const t = startCopy[locale];
   const [segment, setSegment] = useState<Segment | null>(initialSegment);
   // Arriving from a link that already says the kind of business skips the first question.
   const [step, setStep] = useState(initialSegment ? 1 : 0);
   const [answers, setAnswers] = useState<Answers>({});
+  const [plan, setPlan] = useState<PlanChoice | null>(initialPlan);
   const [brand, setBrand] = useState("");
   const [website, setWebsite] = useState("");
   const [email, setEmail] = useState("");
@@ -61,10 +63,11 @@ export function LeadForm({ initialSegment = null, locale = "en" }: { initialSegm
   // Pick up where this tab left off, unless the link asks for another kind of business.
   useEffect(() => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem(STORE) ?? "null") as { segment?: Segment; step?: number; reached?: number; answers?: Answers; brand?: string; website?: string; email?: string; note?: string } | null;
+      const saved = JSON.parse(sessionStorage.getItem(STORE) ?? "null") as { segment?: Segment; step?: number; reached?: number; answers?: Answers; plan?: PlanChoice; brand?: string; website?: string; email?: string; note?: string } | null;
       if (saved?.segment && SEGMENTS.includes(saved.segment) && (!initialSegment || initialSegment === saved.segment)) {
         setSegment(saved.segment);
         setAnswers(saved.answers ?? {});
+        if (!initialPlan && saved.plan && PLAN_CHOICES.includes(saved.plan)) setPlan(saved.plan);
         setBrand(saved.brand ?? "");
         setWebsite(saved.website ?? "");
         setEmail(saved.email ?? "");
@@ -76,17 +79,17 @@ export function LeadForm({ initialSegment = null, locale = "en" }: { initialSegm
       // Unreadable or blocked storage: start from the first question.
     }
     setReady(true);
-  }, [initialSegment]);
+  }, [initialSegment, initialPlan]);
 
   useEffect(() => {
     if (!ready) return;
     try {
       if (state.kind === "sent") sessionStorage.removeItem(STORE);
-      else if (segment) sessionStorage.setItem(STORE, JSON.stringify({ segment, step, reached, answers, brand, website, email, note }));
+      else if (segment) sessionStorage.setItem(STORE, JSON.stringify({ segment, step, reached, answers, plan, brand, website, email, note }));
     } catch {
       // Storage is a convenience; the form works without it.
     }
-  }, [ready, state.kind, segment, step, reached, answers, brand, website, email, note]);
+  }, [ready, state.kind, segment, step, reached, answers, plan, brand, website, email, note]);
 
   // Number keys choose an answer, the way the rows are numbered top to bottom.
   useEffect(() => {
@@ -112,7 +115,7 @@ export function LeadForm({ initialSegment = null, locale = "en" }: { initialSegm
 
   const questions: readonly Question[] = segment ? FLOW[segment] : [];
   const question = step === 1 || step === 2 ? questions[step - 1] : undefined;
-  const stepName = step === 0 ? "segment" : (question?.id ?? (step === 3 ? "brand" : "contact"));
+  const stepName = step === 0 ? "segment" : (question?.id ?? (step === 3 ? "plan" : step === 4 ? "brand" : "contact"));
 
   const go = (to: number, seg: Segment | null = segment) => {
     moved.current = true;
@@ -131,17 +134,18 @@ export function LeadForm({ initialSegment = null, locale = "en" }: { initialSegm
   const check = (): string | null => {
     if (step === 0) return segment ? null : "segment";
     if (question) return (answers[question.id]?.length ?? 0) > 0 ? null : question.id;
-    if (step === 3) return brand.trim().length < 2 ? "brand" : null;
+    if (step === 3) return plan ? null : "plan";
+    if (step === 4) return brand.trim().length < 2 ? "brand" : null;
     return EMAIL.test(email.trim()) ? null : "email";
   };
 
   async function send() {
-    const raw = { segment, region: locale === "pt" ? "BR" : "US", answers, brand, website, email, note, company_fax: fax };
+    const raw = { segment, region: locale === "pt" ? "BR" : "US", answers, plan, brand, website, email, note, company_fax: fax };
     const parsed = parseLead(raw);
     if ("field" in parsed) return setError(parsed.field);
     setState({ kind: "sending" });
     // Ids only: nothing here identifies the person.
-    const props = { segment: parsed.lead.segment, locale, ...Object.fromEntries(Object.entries(parsed.lead.answers).map(([q, a]) => [q, a.join("|")])) };
+    const props = { segment: parsed.lead.segment, plan: parsed.lead.plan, locale, ...Object.fromEntries(Object.entries(parsed.lead.answers).map(([q, a]) => [q, a.join("|")])) };
     try {
       const res = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(raw) });
       if (res.ok) {
@@ -273,6 +277,32 @@ export function LeadForm({ initialSegment = null, locale = "en" }: { initialSegm
         </div>
       );
   } else if (step === 3) {
+    ({ title, hint } = t.plan);
+    const choices: { id: PlanChoice; sub: string; price?: string }[] = [
+      ...PLANS.map((id) => {
+        const p = PLAN[id];
+        return { id, sub: p.videos ? t.plan.month(p.videos, p.statics ?? 0) : t.plan.onDemand, price: `${money(p.perVideo)} ${t.plan.perVideo}` };
+      }),
+      { id: "enterprise", sub: t.plan.enterprise },
+      { id: "unsure", sub: t.plan.unsureSub },
+    ];
+    body = (
+      <ul role="radiogroup" aria-labelledby="step-title">
+        {choices.map((c, i) => (
+          <li key={c.id}>
+            <button type="button" role="radio" aria-checked={plan === c.id} className="tz-step-row" data-choice="" data-step-focus={i === 0 ? "" : undefined} onClick={() => { setPlan(c.id); go(step + 1); }}>
+              <Radio on={plan === c.id} />
+              <span className="min-w-0 flex-1">
+                <span className="tz-step-row-title">{c.id === "unsure" ? t.plan.unsure : PLAN_NAME[c.id]}</span>
+                <span className="tz-step-row-sub">{c.sub}</span>
+              </span>
+              {c.price && <span className="tz-step-row-sub tz-tabular shrink-0">{c.price}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    );
+  } else if (step === 4) {
     const copy = t.brand[segment ?? "online"];
     ({ title, hint } = copy);
     body = (
@@ -325,8 +355,9 @@ export function LeadForm({ initialSegment = null, locale = "en" }: { initialSegm
   const rows: SummaryRow[] = [
     { step: 0, label: t.summary.business, value: segment ? t.segment.option[segment].title : "" },
     ...questions.map((q, i) => ({ step: i + 1, label: t.summary.short[q.id], value: names(q) })),
-    { step: 3, label: t.summary.name, value: brand.trim() },
-    { step: 4, label: t.summary.email, value: EMAIL.test(email.trim()) ? email.trim() : "" },
+    { step: 3, label: t.summary.plan, value: plan ? (plan === "unsure" ? t.plan.unsure : PLAN_NAME[plan]) : "" },
+    { step: 4, label: t.summary.name, value: brand.trim() },
+    { step: 5, label: t.summary.email, value: EMAIL.test(email.trim()) ? email.trim() : "" },
   ];
   const summary = (
     <Summary
@@ -382,7 +413,7 @@ export function LeadForm({ initialSegment = null, locale = "en" }: { initialSegm
           {last ? (sending ? t.sending : t.send) : t.next}
         </button>
       </div>
-      {last ? <p className="tz-step-privacy">{t.privacy}</p> : step < 3 && <p className="tz-step-keys">{t.summary.keys}</p>}
+      {last ? <p className="tz-step-privacy">{t.privacy}</p> : step < 4 && <p className="tz-step-keys">{t.summary.keys}</p>}
     </form>
 
       {last && (

@@ -24,6 +24,7 @@ export interface StartCopy {
   questions: Record<string, QuestionCopy>;
   brand: Record<Segment, { title: string; hint: string; brand: string; website: string; websitePlaceholder: string }>;
   contact: { title: string; hint: string; email: string; note: string; notePlaceholder: Record<Segment, string> };
+  plan: { title: string; hint: string; perVideo: string; month: (videos: number, statics: number) => string; onDemand: string; enterprise: string; unsure: string; unsureSub: string };
   /** Keyed by field or question id. */
   wrong: Record<string, string>;
   /** The side panel that fills in as the visitor answers. `short` is keyed by question id. */
@@ -31,6 +32,7 @@ export interface StartCopy {
     title: string;
     answered: (done: number, total: number) => string;
     business: string;
+    plan: string;
     name: string;
     email: string;
     short: Record<string, string>;
@@ -44,7 +46,7 @@ export interface StartCopy {
 }
 
 const en: StartCopy = {
-  meta: { title: "Request creatives — TZOLKIN", description: "Five short questions about your business. We reply with the scope and the price." },
+  meta: { title: "Request creatives — TZOLKIN", description: "Six short questions about your business. We reply with the scope and the price." },
   back: "Back to the site",
   progress: (step, total) => `${step} of ${total}`,
   previous: "Back",
@@ -111,7 +113,18 @@ const en: StartCopy = {
       local: "What you sell, the city, a date you are working towards.",
     },
   },
+  plan: {
+    title: "Which plan fits best?",
+    hint: "You can change it later. Not sure? We help you choose when we reply.",
+    perVideo: "per video",
+    month: (videos, statics) => `${videos} videos + ${statics} statics a month`,
+    onDemand: "On demand",
+    enterprise: "More volume, custom quote",
+    unsure: "Not sure yet",
+    unsureSub: "We suggest one from your answers",
+  },
   wrong: {
+    plan: "Pick a plan, or Not sure yet.",
     segment: "Pick the option closest to what you do.",
     email: "Enter an e-mail we can reply to.",
     brand: "Tell us the name.",
@@ -128,12 +141,13 @@ const en: StartCopy = {
     title: "Your request",
     answered: (done, total) => `${done} of ${total} answered`,
     business: "Business",
+    plan: "Plan",
     name: "Name",
     email: "Reply to",
     short: { spend: "Ad spend", platforms: "Platforms", sells: "Sells", listings: "Properties a month", needs: "Needs", cadence: "Videos a month", kind: "Type", promote: "Shows" },
     edit: (label) => `Change: ${label}`,
     notes: ["No payment now.", "We reply by e-mail with the scope and the price.", "You approve before anything starts."],
-    keys: "Keys 1 to 4 choose an answer. Enter continues.",
+    keys: "Number keys choose an answer. Enter continues.",
   },
   didYouMean: (email) => `Did you mean ${email}?`,
   sent: {
@@ -156,7 +170,7 @@ const en: StartCopy = {
 };
 
 const pt: StartCopy = {
-  meta: { title: "Pedir criativos — TZOLKIN", description: "Cinco perguntas curtas sobre o seu negócio. Respondemos com o escopo e o preço." },
+  meta: { title: "Pedir criativos — TZOLKIN", description: "Seis perguntas curtas sobre o seu negócio. Respondemos com o escopo e o preço." },
   back: "Voltar ao site",
   progress: (step, total) => `${step} de ${total}`,
   previous: "Voltar",
@@ -223,7 +237,18 @@ const pt: StartCopy = {
       local: "O que você vende, a cidade, uma data importante.",
     },
   },
+  plan: {
+    title: "Qual plano faz mais sentido?",
+    hint: "Dá para trocar depois. Se não souber, a gente te ajuda a escolher na resposta.",
+    perVideo: "por vídeo",
+    month: (videos, statics) => `${videos} vídeos + ${statics} estáticos por mês`,
+    onDemand: "Sob demanda",
+    enterprise: "Mais volume, sob orçamento",
+    unsure: "Ainda não sei",
+    unsureSub: "A gente sugere um pelas suas respostas",
+  },
   wrong: {
+    plan: "Escolha um plano, ou Ainda não sei.",
     segment: "Escolha a opção mais próxima do que você faz.",
     email: "Informe um e-mail para a resposta.",
     brand: "Informe o nome.",
@@ -240,12 +265,13 @@ const pt: StartCopy = {
     title: "Seu pedido",
     answered: (done, total) => `${done} de ${total} respondidas`,
     business: "Negócio",
+    plan: "Plano",
     name: "Nome",
     email: "Resposta para",
     short: { spend: "Investimento", platforms: "Plataformas", sells: "Vende", listings: "Imóveis por mês", needs: "Precisa de", cadence: "Vídeos por mês", kind: "Tipo", promote: "Mostra" },
     edit: (label) => `Alterar: ${label}`,
     notes: ["Sem pagamento agora.", "Respondemos por e-mail com o escopo e o preço.", "Você aprova antes de qualquer coisa começar."],
-    keys: "As teclas 1 a 4 escolhem a resposta. Enter continua.",
+    keys: "As teclas de número escolhem a resposta. Enter continua.",
   },
   didYouMean: (email) => `Você quis dizer ${email}?`,
   sent: {

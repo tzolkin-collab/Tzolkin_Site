@@ -1,4 +1,5 @@
 import type { Segment } from "@/lib/lead";
+import type { Feature, PlanId } from "@/lib/plans";
 import type { EngagementTrackId } from "@/data/tzolkin-experience";
 
 export type Locale = "en" | "pt";
@@ -19,7 +20,7 @@ interface TrackCopy {
 
 export interface HomeCopy {
   meta: { title: string; description: string };
-  nav: { show: string; work: string; thesis: string; engage: string; cta: string; openMenu: string; closeMenu: string; primary: string; mobile: string };
+  nav: { show: string; work: string; thesis: string; engage: string; plans: string; cta: string; openMenu: string; closeMenu: string; primary: string; mobile: string };
   phone: { sponsored: string; learnMore: string };
   hero: { kicker: string; title: string; lead: string; cta: string; feed: string; title2: string; lead2: string };
   aria: { theatre: string; thesis: string; offers: string; tracks: string };
@@ -32,6 +33,21 @@ export interface HomeCopy {
   perks: { slides: { title: string; body: string }[] };
   /** Who the studio works for. Each row opens the request form already on that path. */
   segments: { title: string; lead: string; go: string; rows: Record<Segment, { name: string; line: string }> };
+  plans: {
+    title: string;
+    lead: string;
+    perVideo: string;
+    perMonth: (total: string) => string;
+    onDemand: string;
+    videos: string;
+    statics: string;
+    onDemandCell: string;
+    choose: (name: string) => string;
+    show: string;
+    tagline: Record<PlanId, string>;
+    feature: Record<Feature, string>;
+    enterprise: { title: string; body: string; cta: string };
+  };
   offersTitle: string;
   tracks: Record<EngagementTrackId, TrackCopy>;
   footer: { replay: string; start: string; site: string; audiences: string; contact: string; talk: string };
@@ -42,7 +58,7 @@ const en: HomeCopy = {
     title: "TZOLKIN — The best way to create in 2027",
     description: "An AI agency for digital marketing and content: a video of your property, a creative for your store, a video for your YouTube channel.",
   },
-  nav: { show: "Show", work: "How it works", thesis: "What we do", engage: "Who it is for", cta: "Start a request", openMenu: "Open menu", closeMenu: "Close menu", primary: "Primary navigation", mobile: "Mobile navigation" },
+  nav: { show: "Show", work: "How it works", thesis: "What we do", engage: "Who it is for", plans: "Plans", cta: "Start a request", openMenu: "Open menu", closeMenu: "Close menu", primary: "Primary navigation", mobile: "Mobile navigation" },
   phone: { sponsored: "Sponsored", learnMore: "Learn More" },
   hero: {
     kicker: "The best way to create in 2027",
@@ -92,6 +108,38 @@ const en: HomeCopy = {
       local: { name: "You run a physical business", line: "Videos of the store, the factory and the products to advertise in your area." },
     },
   },
+  plans: {
+    title: "Plans",
+    lead: "The more videos a month, the less each one costs. On any plan you can ask us to change anything you want.",
+    perVideo: "per video",
+    perMonth: (total) => `${total} a month`,
+    onDemand: "Pay only for what you order",
+    videos: "Videos a month",
+    statics: "Static images a month",
+    onDemandCell: "On demand",
+    choose: (name) => `Choose ${name}`,
+    show: "See plan",
+    tagline: {
+      free: "Order one video at a time.",
+      starter: "For the first steady month of ads.",
+      pro: "For posting and testing every week.",
+      master: "For running ads at full volume.",
+    },
+    feature: {
+      changes: "Change anything you want",
+      app: "App to see the results",
+      site: "Professional website on your own domain",
+      seo: "Full SEO",
+      tagging: "Funnel tagging",
+      checkout: "Checkout or form",
+      notify: "New-customer alerts in the app",
+      weekend: "Weekend deliveries",
+      social: "Social media manager (Instagram, Facebook, Threads)",
+      sla: "Changes back within 24 business hours",
+      ads: "Paid ad campaigns with a dedicated manager",
+    },
+    enterprise: { title: "Enterprise", body: "Need more volume or a team of your own? We build the plan and the quote with you.", cta: "Talk about Enterprise" },
+  },
   offersTitle: "FIXED SCOPE. FIVE-DAY TURNAROUND.",
   tracks: {
     "test-batch": {
@@ -131,7 +179,7 @@ const pt: HomeCopy = {
     title: "TZOLKIN — A melhor forma de criar em 2027",
     description: "Agência de inteligência artificial para marketing digital e conteúdo: vídeo do seu imóvel, criativo para a sua loja, vídeo para o seu canal no YouTube.",
   },
-  nav: { show: "Início", work: "Como funciona", thesis: "O que fazemos", engage: "Para quem é", cta: "Fazer um pedido", openMenu: "Abrir menu", closeMenu: "Fechar menu", primary: "Navegação principal", mobile: "Navegação no celular" },
+  nav: { show: "Início", work: "Como funciona", thesis: "O que fazemos", engage: "Para quem é", plans: "Planos", cta: "Fazer um pedido", openMenu: "Abrir menu", closeMenu: "Fechar menu", primary: "Navegação principal", mobile: "Navegação no celular" },
   phone: { sponsored: "Patrocinado", learnMore: "Saiba mais" },
   hero: {
     kicker: "A melhor forma de criar em 2027",
@@ -180,6 +228,38 @@ const pt: HomeCopy = {
       youtube: { name: "Você faz vídeo para o YouTube", line: "Aberturas, cenas e thumbnails para o canal publicar mais." },
       local: { name: "Você tem um negócio físico", line: "Vídeos da loja, da fábrica e dos produtos para anunciar na sua região." },
     },
+  },
+  plans: {
+    title: "Planos",
+    lead: "Quanto mais vídeos no mês, menos custa cada um. E em qualquer plano você pode pedir para alterar o que quiser.",
+    perVideo: "por vídeo",
+    perMonth: (total) => `${total} por mês`,
+    onDemand: "Você paga só o que pedir",
+    videos: "Vídeos por mês",
+    statics: "Imagens estáticas por mês",
+    onDemandCell: "Sob demanda",
+    choose: (name) => `Quero o ${name}`,
+    show: "Ver plano",
+    tagline: {
+      free: "Peça um vídeo de cada vez.",
+      starter: "Para o primeiro mês de anúncio constante.",
+      pro: "Para postar e testar toda semana.",
+      master: "Para anunciar no volume máximo.",
+    },
+    feature: {
+      changes: "Alterar o que quiser",
+      app: "App para ver o resultado",
+      site: "Site profissional com domínio próprio",
+      seo: "SEO completo",
+      tagging: "Tagueamento do funil",
+      checkout: "Checkout ou formulário",
+      notify: "Aviso de novos clientes no app",
+      weekend: "Entregas no fim de semana",
+      social: "Gestor de redes sociais (Instagram, Facebook e Threads)",
+      sla: "Alterações em até 24 horas úteis",
+      ads: "Campanhas de tráfego pago com gestor próprio",
+    },
+    enterprise: { title: "Enterprise", body: "Precisa de mais volume ou de uma equipe só sua? A gente monta o plano e o orçamento com você.", cta: "Falar sobre o Enterprise" },
   },
   offersTitle: "ESCOPO FECHADO. ENTREGA EM CINCO DIAS.",
   tracks: {
