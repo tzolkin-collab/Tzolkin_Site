@@ -46,7 +46,7 @@ export interface Price {
   extra: number;
 }
 
-/** 🟡 `extra` equals the plan's own price per video until Gustavo sets it apart. */
+/** `extra` equals the plan's own price per video (confirmed by Gustavo, Dec 2026). */
 export const PRICE: Record<Region, Record<PlanId, Price>> = {
   US: {
     free: { perVideo: 50, extra: 50 },
