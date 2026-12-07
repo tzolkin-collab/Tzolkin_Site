@@ -149,7 +149,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
       // The answer often arrives before the light has landed: hold it until the screen is built.
       const [res] = await Promise.all([
         fetch("/api/store-check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url: website }) }),
-        new Promise((done) => setTimeout(done, 2400)),
+        new Promise((done) => setTimeout(done, 1900)),
       ]);
       if (!res.ok) throw new Error(String(res.status));
       const found = (await res.json()) as StoreCheck;
@@ -316,6 +316,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
       ) : question.pick === "url" ? (
         <StoreAddress
           copy={t.store}
+          lang={locale}
           url={website}
           state={store}
           onUrl={(v) => {

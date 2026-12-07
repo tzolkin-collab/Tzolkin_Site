@@ -13,7 +13,7 @@ export type StoreState = { status: "idle" } | { status: "loading" } | { status: 
 /** The screen is filled one line at a time: five findings, then the preview of the store. */
 const FACTS = 5;
 const STEPS = FACTS + 1;
-const STEP_MS = 520;
+const STEP_MS = 170;
 /** Size the store is laid out at inside the preview, before it is scaled down to fit: a desktop, or a phone when the box is narrow. */
 const WIDE = { width: 1280, height: 800 };
 const NARROW = { width: 390, height: 520 };
@@ -54,11 +54,11 @@ export function StoreQuestion({ copy, option, value, onPick }: { copy: StartCopy
 }
 
 /**
- * The store itself, scaled down, touring its own pages: each one scrolls by, then the next tab opens.
+ * The store itself, scaled down, touring its own pages: each one scrolls by while floating cursors pick out its parts, then the next tab opens.
  * Pages come through /api/store-preview, because stores forbid being framed directly. That response sandboxes
  * itself by header, so the frame carries no `sandbox` attribute (some embedded browsers refuse those).
  */
-function Preview({ check, show, home }: { check: StoreCheck | null; show: boolean; home: string }) {
+function Preview({ check, show, home, lang }: { check: StoreCheck | null; show: boolean; home: string; lang: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [narrow, setNarrow] = useState(false);
   const [scale, setScale] = useState(0.4);
@@ -129,7 +129,7 @@ function Preview({ check, show, home }: { check: StoreCheck | null; show: boolea
         {show && current && (
           <iframe
             key={current.url}
-            src={`/api/store-preview?url=${encodeURIComponent(current.url)}${scrolls ? "&tour=1" : ""}`}
+            src={`/api/store-preview?url=${encodeURIComponent(current.url)}${scrolls ? `&tour=1&zoom=${(1 / scale).toFixed(1)}&lang=${lang}` : ""}`}
             title={current.label}
             referrerPolicy="no-referrer"
             tabIndex={-1}
@@ -145,7 +145,7 @@ function Preview({ check, show, home }: { check: StoreCheck | null; show: boolea
  * The store's address, optional. With an address, a beam of light falls and builds a screen;
  * the screen then fills in one finding at a time and ends on a preview of the store.
  */
-export function StoreAddress({ copy, url, state, onUrl, onAnalyze }: { copy: StartCopy["store"]; url: string; state: StoreState; onUrl: (url: string) => void; onAnalyze: () => void }) {
+export function StoreAddress({ copy, lang, url, state, onUrl, onAnalyze }: { copy: StartCopy["store"]; lang: string; url: string; state: StoreState; onUrl: (url: string) => void; onAnalyze: () => void }) {
   const screen = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const loading = state.status === "loading";
@@ -250,7 +250,7 @@ export function StoreAddress({ copy, url, state, onUrl, onAnalyze }: { copy: Sta
                   </div>
                 ))}
               </dl>
-              <Preview check={check} show={filled >= STEPS} home={copy.home} />
+              <Preview check={check} show={filled >= STEPS} home={copy.home} lang={lang} />
             </div>
           </div>
         </div>
