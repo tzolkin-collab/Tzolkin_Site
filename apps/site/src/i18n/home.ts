@@ -1,5 +1,5 @@
 import type { Segment } from "@/lib/lead";
-import type { Feature, PlanId } from "@/lib/plans";
+import type { Feature, Mode, PlanId } from "@/lib/plans";
 import type { EngagementTrackId } from "@/data/tzolkin-experience";
 
 export type Locale = "en" | "pt";
@@ -34,20 +34,21 @@ export interface HomeCopy {
   /** Who the studio works for. Each row opens the request form already on that path. */
   segments: { title: string; lead: string; go: string; rows: Record<Segment, { name: string; line: string }> };
   plans: {
-    title: string;
-    lead: string;
+    /** Per audience: the switch label, the heading and the two volume rows of its table. */
+    mode: Record<Mode, { name: string; title: string; lead: string; videos: string; statics: string }>;
+    modeLabel: string;
+    included: string;
+    notIncluded: string;
     perVideo: string;
     perMonth: (total: string) => string;
     onDemand: string;
-    videos: string;
-    statics: string;
     extra: string;
     extraNote: (step: string) => string;
     extraDown: (floor: string) => string;
     onDemandCell: string;
     choose: (name: string) => string;
     show: string;
-    tagline: Record<PlanId, string>;
+    tagline: Record<PlanId | "freeCreator", string>;
     feature: Record<Feature, string>;
     enterprise: { title: string; body: string; cta: string };
   };
@@ -112,13 +113,28 @@ const en: HomeCopy = {
     },
   },
   plans: {
-    title: "Plans",
-    lead: "The more videos a month, the less each one costs. On any plan you can ask us to change anything you want.",
+    mode: {
+      business: {
+        name: "Business",
+        title: "Plans",
+        lead: "The more videos a month, the less each one costs. On any plan you can ask us to change anything you want.",
+        videos: "Videos a month",
+        statics: "Static images a month",
+      },
+      creator: {
+        name: "Creator",
+        title: "Plan for creators",
+        lead: "For people who run a channel: we make the videos, cut the Shorts and post for you, so you publish more without recording more.",
+        videos: "YouTube videos a month",
+        statics: "Thumbnails a month",
+      },
+    },
+    modeLabel: "Who the plans are for",
+    included: "Included",
+    notIncluded: "Not included",
     perVideo: "per video",
     perMonth: (total) => `${total} a month`,
     onDemand: "No monthly fee",
-    videos: "Videos a month",
-    statics: "Static images a month",
     extra: "Extra video",
     extraNote: (step) => `Beyond the plan. ${step} less per video for every 2 you order`,
     extraDown: (floor) => `down to ${floor}`,
@@ -130,6 +146,8 @@ const en: HomeCopy = {
       starter: "For the first steady month of ads.",
       pro: "For posting and testing every week.",
       master: "For running ads at full volume.",
+      creator: "For a channel that posts every week.",
+      freeCreator: "Order one video at a time.",
     },
     feature: {
       changes: "Change anything you want",
@@ -143,6 +161,11 @@ const en: HomeCopy = {
       social: "Social media manager (Instagram, Facebook, Threads)",
       sla: "Changes back within 24 business hours",
       ads: "Paid ad campaigns with a dedicated manager",
+      shorts: "Cuts and Shorts from your long videos",
+      intros: "Intros and scenes",
+      clone: "Expert cloning: videos with your avatar and voice",
+      autopost: "Automatic posting",
+      spy: "Spy-content: what is working on channels in your niche",
     },
     enterprise: { title: "Enterprise", body: "Need more volume or a team of your own? We build the plan and the quote with you.", cta: "Talk about Enterprise" },
   },
@@ -236,13 +259,28 @@ const pt: HomeCopy = {
     },
   },
   plans: {
-    title: "Planos",
-    lead: "Quanto mais vídeos no mês, menos custa cada um. E em qualquer plano você pode pedir para alterar o que quiser.",
+    mode: {
+      business: {
+        name: "Business",
+        title: "Planos",
+        lead: "Quanto mais vídeos no mês, menos custa cada um. E em qualquer plano você pode pedir para alterar o que quiser.",
+        videos: "Vídeos por mês",
+        statics: "Imagens estáticas por mês",
+      },
+      creator: {
+        name: "Creator",
+        title: "Plano para creators",
+        lead: "Para quem tem canal: a gente faz os vídeos, tira os cortes e posta para você. Você publica mais sem gravar mais.",
+        videos: "Vídeos para o YouTube por mês",
+        statics: "Thumbnails por mês",
+      },
+    },
+    modeLabel: "Para quem são os planos",
+    included: "Incluído",
+    notIncluded: "Não incluído",
     perVideo: "por vídeo",
     perMonth: (total) => `${total} por mês`,
     onDemand: "Sem mensalidade",
-    videos: "Vídeos por mês",
-    statics: "Imagens estáticas por mês",
     extra: "Vídeo adicional",
     extraNote: (step) => `Fora do plano. ${step} a menos por vídeo a cada 2 que você pedir`,
     extraDown: (floor) => `cai até ${floor}`,
@@ -254,6 +292,8 @@ const pt: HomeCopy = {
       starter: "Para o primeiro mês de anúncio constante.",
       pro: "Para postar e testar toda semana.",
       master: "Para anunciar no volume máximo.",
+      creator: "Para o canal que posta toda semana.",
+      freeCreator: "Peça um vídeo de cada vez.",
     },
     feature: {
       changes: "Alterar o que quiser",
@@ -267,6 +307,11 @@ const pt: HomeCopy = {
       social: "Gestor de redes sociais (Instagram, Facebook e Threads)",
       sla: "Alterações em até 24 horas úteis",
       ads: "Campanhas de tráfego pago com gestor próprio",
+      shorts: "Cortes e Shorts dos seus vídeos longos",
+      intros: "Aberturas e cenas",
+      clone: "Clonagem de expert: vídeos com o seu avatar e a sua voz",
+      autopost: "Postagens automáticas",
+      spy: "Spy-content: o que está funcionando nos canais do seu nicho",
     },
     enterprise: { title: "Enterprise", body: "Precisa de mais volume ou de uma equipe só sua? A gente monta o plano e o orçamento com você.", cta: "Falar sobre o Enterprise" },
   },

@@ -24,7 +24,29 @@ export interface StartCopy {
   questions: Record<string, QuestionCopy>;
   brand: Record<Segment, { title: string; hint: string; brand: string; website: string; websitePlaceholder: string }>;
   contact: { title: string; hint: string; email: string; note: string; notePlaceholder: Record<Segment, string> };
-  plan: { title: string; hint: string; perVideo: string; month: (videos: number, statics: number) => string; onDemand: string; enterprise: string; unsure: string; unsureSub: string };
+  /** The store question of people who sell online: its address, what we found there and the plan that follows. */
+  store: {
+    yesSub: string;
+    noSub: string;
+    url: string;
+    placeholder: string;
+    analyze: string;
+    analyzing: string;
+    again: string;
+    failed: string;
+    platform: string;
+    unknown: string;
+    products: string;
+    meta: string;
+    google: string;
+    tiktok: string;
+    found: string;
+    missing: string;
+    recTitle: string;
+    because: (reasons: string[]) => string;
+    reasons: Record<"spend" | "nostore" | "nopixel" | "catalog", string>;
+  };
+  plan: { title: string; hint: string; recommended: string; perVideo: string; month: (videos: number, statics: number) => string; onDemand: string; enterprise: string; unsure: string; unsureSub: string };
   /** Keyed by field or question id. */
   wrong: Record<string, string>;
   /** The side panel that fills in as the visitor answers. `short` is keyed by question id. */
@@ -46,7 +68,7 @@ export interface StartCopy {
 }
 
 const en: StartCopy = {
-  meta: { title: "Request creatives — TZOLKIN", description: "Six short questions about your business. We reply with the scope and the price." },
+  meta: { title: "Request creatives — TZOLKIN", description: "A few short questions about your business. We reply with the scope and the price." },
   back: "Back to the site",
   progress: (step, total) => `${step} of ${total}`,
   previous: "Back",
@@ -66,6 +88,11 @@ const en: StartCopy = {
     },
   },
   questions: {
+    store: {
+      title: "Do you already have an online store?",
+      hint: "If you do, we look at it right now and suggest a plan.",
+      option: { yes: "I already have a store", no: "Not yet" },
+    },
     spend: {
       title: "How much do you spend on ads per month?",
       hint: "A range is enough. It tells us how many variations make sense for your account.",
@@ -113,7 +140,34 @@ const en: StartCopy = {
       local: "What you sell, the city, a date you are working towards.",
     },
   },
+  store: {
+    yesSub: "Paste the address and we take a look",
+    noSub: "We build it: the website with checkout comes with the plan",
+    url: "Store address",
+    placeholder: "yourstore.com",
+    analyze: "Look at my store",
+    analyzing: "Looking at your store…",
+    again: "Look again",
+    failed: "We could not open that address. Check the link, or continue without it.",
+    platform: "Platform",
+    unknown: "Not identified",
+    products: "Products in the catalog",
+    meta: "Meta Pixel",
+    google: "Google (Analytics or Tag Manager)",
+    tiktok: "TikTok Pixel",
+    found: "Installed",
+    missing: "Not found",
+    recTitle: "Suggested plan",
+    because: (reasons) => (reasons.length ? `${reasons.join("; ")}. You choose in the next step.` : "You choose in the next step."),
+    reasons: {
+      spend: "Based on what you spend on ads",
+      nostore: "it includes the website with checkout",
+      nopixel: "funnel tagging covers the pixel that is missing",
+      catalog: "your catalog is large enough for more videos",
+    },
+  },
   plan: {
+    recommended: "Suggested for you",
     title: "Which plan fits best?",
     hint: "You can change it later. Not sure? We help you choose when we reply.",
     perVideo: "per video",
@@ -125,6 +179,7 @@ const en: StartCopy = {
   },
   wrong: {
     plan: "Pick a plan, or Not sure yet.",
+    store: "Tell us whether you already have a store.",
     segment: "Pick the option closest to what you do.",
     email: "Enter an e-mail we can reply to.",
     brand: "Tell us the name.",
@@ -144,7 +199,7 @@ const en: StartCopy = {
     plan: "Plan",
     name: "Name",
     email: "Reply to",
-    short: { spend: "Ad spend", platforms: "Platforms", sells: "Sells", listings: "Properties a month", needs: "Needs", cadence: "Videos a month", kind: "Type", promote: "Shows" },
+    short: { store: "Store", spend: "Ad spend", platforms: "Platforms", sells: "Sells", listings: "Properties a month", needs: "Needs", cadence: "Videos a month", kind: "Type", promote: "Shows" },
     edit: (label) => `Change: ${label}`,
     notes: ["No payment now.", "We reply by e-mail with the scope and the price.", "You approve before anything starts."],
     keys: "Number keys choose an answer. Enter continues.",
@@ -170,7 +225,7 @@ const en: StartCopy = {
 };
 
 const pt: StartCopy = {
-  meta: { title: "Pedir criativos — TZOLKIN", description: "Seis perguntas curtas sobre o seu negócio. Respondemos com o escopo e o preço." },
+  meta: { title: "Pedir criativos — TZOLKIN", description: "Algumas perguntas curtas sobre o seu negócio. Respondemos com o escopo e o preço." },
   back: "Voltar ao site",
   progress: (step, total) => `${step} de ${total}`,
   previous: "Voltar",
@@ -190,6 +245,11 @@ const pt: StartCopy = {
     },
   },
   questions: {
+    store: {
+      title: "Você já tem loja online?",
+      hint: "Se tiver, a gente olha a sua loja agora e já te indica um plano.",
+      option: { yes: "Já tenho loja", no: "Ainda não tenho" },
+    },
     spend: {
       title: "Quanto você investe em anúncios por mês?",
       hint: "Uma faixa basta. Ela indica quantas variações fazem sentido para a sua conta.",
@@ -237,7 +297,34 @@ const pt: StartCopy = {
       local: "O que você vende, a cidade, uma data importante.",
     },
   },
+  store: {
+    yesSub: "Cole o endereço e a gente dá uma olhada",
+    noSub: "A gente monta: o site com checkout já vem no plano",
+    url: "Endereço da loja",
+    placeholder: "sualoja.com.br",
+    analyze: "Analisar minha loja",
+    analyzing: "Olhando a sua loja…",
+    again: "Analisar de novo",
+    failed: "Não conseguimos abrir esse endereço. Confira o link, ou continue sem a análise.",
+    platform: "Plataforma",
+    unknown: "Não identificada",
+    products: "Produtos no catálogo",
+    meta: "Pixel da Meta",
+    google: "Google (Analytics ou Tag Manager)",
+    tiktok: "Pixel do TikTok",
+    found: "Instalado",
+    missing: "Não encontrado",
+    recTitle: "Plano indicado",
+    because: (reasons) => (reasons.length ? `${reasons.join("; ")}. No próximo passo você escolhe.` : "No próximo passo você escolhe."),
+    reasons: {
+      spend: "Pelo quanto você investe em anúncio",
+      nostore: "já inclui o site com checkout",
+      nopixel: "o tagueamento do funil resolve o pixel que falta",
+      catalog: "seu catálogo é grande o bastante para mais vídeos",
+    },
+  },
   plan: {
+    recommended: "Indicado para você",
     title: "Qual plano faz mais sentido?",
     hint: "Dá para trocar depois. Se não souber, a gente te ajuda a escolher na resposta.",
     perVideo: "por vídeo",
@@ -249,6 +336,7 @@ const pt: StartCopy = {
   },
   wrong: {
     plan: "Escolha um plano, ou Ainda não sei.",
+    store: "Conte se você já tem loja.",
     segment: "Escolha a opção mais próxima do que você faz.",
     email: "Informe um e-mail para a resposta.",
     brand: "Informe o nome.",
@@ -268,7 +356,7 @@ const pt: StartCopy = {
     plan: "Plano",
     name: "Nome",
     email: "Resposta para",
-    short: { spend: "Investimento", platforms: "Plataformas", sells: "Vende", listings: "Imóveis por mês", needs: "Precisa de", cadence: "Vídeos por mês", kind: "Tipo", promote: "Mostra" },
+    short: { store: "Loja", spend: "Investimento", platforms: "Plataformas", sells: "Vende", listings: "Imóveis por mês", needs: "Precisa de", cadence: "Vídeos por mês", kind: "Tipo", promote: "Mostra" },
     edit: (label) => `Alterar: ${label}`,
     notes: ["Sem pagamento agora.", "Respondemos por e-mail com o escopo e o preço.", "Você aprova antes de qualquer coisa começar."],
     keys: "As teclas de número escolhem a resposta. Enter continua.",

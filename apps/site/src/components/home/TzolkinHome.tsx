@@ -2,7 +2,8 @@
 
 import { SegmentMarks } from "@/components/lead/SegmentMarks";
 import { SEGMENTS } from "@/lib/lead";
-import { EXTRA_STEP, FEATURES, money, monthly, PLAN, PLAN_NAME, PLANS, PRICE, type PlanId, type Region } from "@/lib/plans";
+import { MODES, type Mode } from "@/lib/plans";
+import { ModeSwitch, PlansTable } from "./PlansTable";
 import { useEffect, useRef, useState } from "react";
 import {
   FRAMES_MANIFEST,
@@ -31,13 +32,30 @@ const PROOF_EXAMPLES: readonly (readonly string[])[] = [
 
 export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
   const t = homeCopy[locale];
-  const region: Region = locale === "pt" ? "BR" : "US";
   const reels = HERO_PHONE_REELS.map((reel, i) => ({ ...reel, ...t.reels[i] }));
   const rootRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<TzolkinEngineController | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  /* Which plan the phone layout shows; wide screens show all four. */
-  const [shownPlan, setShownPlan] = useState<PlanId>("starter");
+  /* Business or Creator: picks the plans table and where the buttons lead. Remembered on this device. */
+  const [mode, setMode] = useState<Mode>("business");
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("tz-mode") as Mode | null;
+      if (saved && MODES.includes(saved)) setMode(saved);
+    } catch {
+      // Storage blocked: the page opens on Business.
+    }
+  }, []);
+  const changeMode = (next: Mode) => {
+    setMode(next);
+    try {
+      localStorage.setItem("tz-mode", next);
+    } catch {
+      // The choice still holds for this visit.
+    }
+  };
+  /* Creators skip the first question of the request: their path has its own questions and plan. */
+  const startHref = `${base[locale]}/start${mode === "creator" ? "?for=youtube" : ""}`;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -87,7 +105,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
   const closeDrawer = () => setMenuOpen(false);
 
   return (
-    <div ref={rootRef} className="tz-home is-intro-active">
+    <div ref={rootRef} className="tz-home is-intro-active" data-mode={mode}>
       {/* Persistent Dual-Mode 60FPS Background Canvas (ffmpeg frames OR WebGL) */}
       <div className="bg-stage" id="bg-stage" aria-hidden="true">
         <canvas className="bg-canvas" id="bg-canvas" />
@@ -312,8 +330,9 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
           </nav>
 
           <div className="nav-actions">
+            <ModeSwitch mode={mode} onChange={changeMode} locale={locale} className="mode-switch-nav" />
             <RegionMenu locale={locale} />
-            <a href={`${base[locale]}/start`} className="btn-nav tz-focus" data-cta="nav">
+            <a href={startHref} className="btn-nav tz-focus" data-cta="nav">
               {t.nav.cta}
             </a>
             <button
@@ -382,9 +401,10 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
           </nav>
 
           <div className="drawer-footer">
+            <ModeSwitch mode={mode} onChange={changeMode} locale={locale} />
             <a
               className="btn drawer-cta tz-focus"
-              href={`${base[locale]}/start`}
+              href={startHref}
               data-cta="drawer"
               tabIndex={menuOpen ? undefined : -1}
               onClick={closeDrawer}
@@ -422,7 +442,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                   {t.hero.lead}
                 </p>
                 <div className="hero-actions">
-                  <a href={`${base[locale]}/start`} className="btn tz-focus" data-cta="hero">
+                  <a href={startHref} className="btn tz-focus" data-cta="hero">
                     {t.hero.cta}
                   </a>
                   <a href="#tunnel" className="btn2 tz-focus" data-cta="hero-feed">
@@ -549,107 +569,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
           </div>
         </section>
 
-        {/* Plans: one table to compare, read as rows on hairlines. On phones the tabs pick the column. */}
-        <section className="section-plans" id="plans" aria-labelledby="plans-title">
-          <div className="plans-shell">
-            <div className="plans-head">
-              <h2 className="h2" id="plans-title">
-                {t.plans.title}
-              </h2>
-              <p className="t1">{t.plans.lead}</p>
-            </div>
-
-            <div className="plans-tabs" role="group" aria-label={t.plans.title}>
-              {PLANS.map((id) => (
-                <button key={id} type="button" className="plans-tab tz-focus" aria-pressed={shownPlan === id} onClick={() => setShownPlan(id)}>
-                  {PLAN_NAME[id]}
-                </button>
-              ))}
-            </div>
-
-            <div className="plans-table" data-show={shownPlan}>
-              <table>
-                <thead>
-                  <tr>
-                    <td />
-                    {PLANS.map((id) => {
-                      const total = monthly(id, region);
-                      return (
-                        <th key={id} scope="col" data-plan={id}>
-                          <span className="plan-name">{PLAN_NAME[id]}</span>
-                          <span className="plan-tagline">{t.plans.tagline[id]}</span>
-                          <span className="plan-price">
-                            <span className="plan-amount">{money(PRICE[region][id].perVideo, region)}</span>
-                            <span className="plan-unit">{t.plans.perVideo}</span>
-                          </span>
-                          <span className="plan-total">{total === null ? t.plans.onDemand : t.plans.perMonth(money(total, region))}</span>
-                          <a className="btn2 plan-cta tz-focus" href={`${base[locale]}/start?plan=${id}`} data-cta={`plan-${id}`}>
-                            {t.plans.choose(PLAN_NAME[id])}
-                          </a>
-                        </th>
-                      );
-                    })}
-                  </tr>
-                </thead>
-                <tbody>
-                  {(["videos", "statics"] as const).map((row) => (
-                    <tr key={row}>
-                      <th scope="row">{t.plans[row]}</th>
-                      {PLANS.map((id) => (
-                        <td key={id} data-plan={id} className="plan-count">
-                          {PLAN[id][row] ?? t.plans.onDemandCell}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                  <tr>
-                    <th scope="row">
-                      {t.plans.extra}
-                      <span className="plan-row-note">{t.plans.extraNote(money(EXTRA_STEP[region], region))}</span>
-                    </th>
-                    {PLANS.map((id) => (
-                      <td key={id} data-plan={id} className="plan-count">
-                        {money(PRICE[region][id].extra, region)}
-                        {PRICE[region][id].extraFloor < PRICE[region][id].extra && (
-                          <span className="plan-row-note">{t.plans.extraDown(money(PRICE[region][id].extraFloor, region))}</span>
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                  {FEATURES.map((feature) => (
-                    <tr key={feature}>
-                      <th scope="row">{t.plans.feature[feature]}</th>
-                      {PLANS.map((id) => {
-                        const has = PLAN[id].includes.includes(feature);
-                        return (
-                          <td key={id} data-plan={id} data-has={has || undefined}>
-                            {has ? (
-                              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" role="img" aria-label="✓">
-                                <path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                              </svg>
-                            ) : (
-                              <span aria-label="—">–</span>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="plans-enterprise">
-              <div>
-                <h3 className="plan-name">{t.plans.enterprise.title}</h3>
-                <p className="t2">{t.plans.enterprise.body}</p>
-              </div>
-              <a className="btn2 tz-focus" href={`${base[locale]}/start?plan=enterprise`} data-cta="plan-enterprise">
-                {t.plans.enterprise.cta}
-              </a>
-            </div>
-          </div>
-        </section>
+        <PlansTable locale={locale} mode={mode} onMode={changeMode} />
 
         {/* Footer, after Linear: one centred last call, then the map of the site. */}
         <section className="section-end">
@@ -657,7 +577,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
             <h2 className="foot-call-title">{t.perks.slides[0].title}</h2>
             <p>{t.perks.slides[0].body}</p>
             <div className="foot-call-actions">
-              <a className="btn tz-focus" href={`${base[locale]}/start`} data-cta="footer">
+              <a className="btn tz-focus" href={startHref} data-cta="footer">
                 {t.footer.start}
               </a>
               <a className="btn2 tz-focus" href="mailto:hello@tzolkin.studio" data-cta="footer-mail">

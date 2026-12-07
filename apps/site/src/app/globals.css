@@ -880,3 +880,152 @@ form[data-step="plan"] .tz-step-row {
   min-block-size: 3.5rem;
   padding-block: 0.5rem;
 }
+
+/* ---- The store question: its address, then a short report of what we found and the plan that follows ---- */
+.tz-store {
+  margin-block-start: 1.5rem;
+}
+
+.tz-store-bar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.tz-store-bar .tz-step-field {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.tz-store-go {
+  flex: none;
+  margin-block-start: 0.5rem;
+  padding-inline: 1.25rem;
+  border-radius: 16px;
+  background-color: var(--ink);
+  color: var(--surface-0);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.tz-store-go:hover:not(:disabled) {
+  background-color: #e4e4e7;
+}
+
+.tz-store-go:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.tz-store-go:disabled {
+  background-color: var(--surface-2);
+  color: var(--ink-subtle);
+  cursor: default;
+}
+
+.tz-store-report {
+  margin-block-start: 1.5rem;
+  animation: tz-store-in 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes tz-store-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.tz-store-host {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+
+.tz-store-report dl {
+  margin-block-start: 0.75rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.tz-store-fact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.6875rem;
+  border-block-start: 1px solid var(--border);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+}
+
+.tz-store-fact dt {
+  color: var(--ink-muted);
+}
+
+.tz-store-fact dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-muted);
+  text-align: end;
+}
+
+.tz-store-fact[data-on] dd {
+  color: var(--ink);
+}
+
+.tz-store-rec {
+  margin-block-start: 1.5rem;
+}
+
+.tz-store-rec strong {
+  display: block;
+  margin-block-start: 0.25rem;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 2.25rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.tz-store-rec p {
+  margin-block-start: 0.5rem;
+  max-inline-size: 46ch;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.tz-step-tag {
+  display: inline-block;
+  margin-inline-start: 0.625rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background-color: var(--ink);
+  color: var(--surface-0);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  vertical-align: 0.15em;
+}
+
+@media (max-width: 520px) {
+  .tz-store-bar {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .tz-store-go {
+    block-size: 3.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tz-store-report {
+    animation: none;
+  }
+}

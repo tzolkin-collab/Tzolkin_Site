@@ -4,15 +4,15 @@
  * Everything here is ids: the words shown to people live in src/i18n/start.ts.
  */
 
-import { PLAN, PLAN_CHOICES, PLAN_NAME, PLANS, PRICE, money, type PlanChoice, type PlanId, type Region } from "./plans";
+import { PLAN, PLAN_CHOICES, PLAN_NAME, PRICE, money, type PlanChoice, type PlanId, type Region } from "./plans";
 
 export const SEGMENTS = ["online", "realestate", "youtube", "local"] as const;
 export type Segment = (typeof SEGMENTS)[number];
 
 export interface Question {
   id: string;
-  /** "one" advances on choice; "many" waits for Continue. */
-  pick: "one" | "many";
+  /** "one" advances on choice; "many" waits for Continue; "store" is yes or no, and yes asks for the store's address. */
+  pick: "one" | "many" | "store";
   options: readonly string[];
 }
 
@@ -21,6 +21,7 @@ export const FLOW = {
   online: [
     { id: "spend", pick: "one", options: ["s1", "s2", "s3", "s4"] },
     { id: "platforms", pick: "many", options: ["meta", "tiktok", "google", "other"] },
+    { id: "store", pick: "store", options: ["yes", "no"] },
   ],
   realestate: [
     { id: "sells", pick: "many", options: ["launches", "ready", "rentals"] },
@@ -68,7 +69,7 @@ export function parseLead(input: unknown): { lead: Lead } | { field: LeadField }
   for (const q of FLOW[segment] as readonly Question[]) {
     const raw = Array.isArray(given[q.id]) ? (given[q.id] as unknown[]) : [];
     const picked = [...new Set(raw.filter((v): v is string => typeof v === "string" && q.options.includes(v)))];
-    if (picked.length === 0 || (q.pick === "one" && picked.length !== 1)) return { field: q.id };
+    if (picked.length === 0 || (q.pick !== "many" && picked.length !== 1)) return { field: q.id };
     answers[q.id] = picked;
   }
 
@@ -87,7 +88,7 @@ export function parseLead(input: unknown): { lead: Lead } | { field: LeadField }
 /* Plain-English labels for whoever reads the lead (the webhook message and the fallback e-mail). */
 const SEGMENT_LABEL: Record<Segment, string> = { online: "Sells online", realestate: "Sells real estate", youtube: "Makes YouTube videos", local: "Physical business" };
 const QUESTION_LABEL: Record<string, string> = {
-  spend: "Monthly ad spend", platforms: "Ads run on", sells: "Sells", listings: "Listings advertised per month",
+  spend: "Monthly ad spend", platforms: "Ads run on", store: "Has an online store", sells: "Sells", listings: "Listings advertised per month",
   needs: "Needs", cadence: "Videos published per month", kind: "Type of business", promote: "Wants to promote",
 };
 const SPEND_LABEL = {
@@ -95,6 +96,7 @@ const SPEND_LABEL = {
   BR: { s1: "Até R$ 10 mil", s2: "R$ 10–50 mil", s3: "R$ 50–200 mil", s4: "Acima de R$ 200 mil" },
 } as const;
 const OPTION_LABEL: Record<string, string> = {
+  yes: "Yes", no: "No",
   meta: "Meta", tiktok: "TikTok", google: "Google / YouTube", other: "Other",
   launches: "New developments", ready: "Ready homes", rentals: "Rentals", l1: "1–5", l2: "6–20", l3: "More than 20",
   thumbnails: "Thumbnails", intros: "Intros and stings", broll: "Scenes and B-roll", shorts: "Shorts", c1: "1–4", c2: "5–12", c3: "13 or more",
@@ -103,7 +105,7 @@ const OPTION_LABEL: Record<string, string> = {
 };
 
 function planLabel(p: PlanChoice, region: Region): string {
-  if (!(PLANS as readonly string[]).includes(p)) return PLAN_NAME[p];
+  if (!(p in PLAN)) return PLAN_NAME[p];
   const plan = PLAN[p as PlanId];
   return `${PLAN_NAME[p]} (${money(PRICE[region][p as PlanId].perVideo, region)} per video${plan.videos ? `, ${plan.videos} videos + ${plan.statics} statics a month` : ", on demand"})`;
 }

@@ -3,16 +3,19 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { base, type Locale } from "@/i18n/home";
 import { startCopy, type StartCopy } from "@/i18n/start";
-import { money, PLAN, PLAN_CHOICES, PLAN_NAME, PLANS, PRICE, type PlanChoice, type Region } from "@/lib/plans";
+import { CREATOR_PLANS, money, PLAN, PLAN_CHOICES, PLAN_NAME, PLANS, PRICE, type PlanChoice, type Region } from "@/lib/plans";
+import { recommend } from "@/lib/store";
 import { CONTACT, EMAIL, FLOW, leadMailto, parseLead, SEGMENTS, type Answers, type Question, type Segment } from "@/lib/lead";
 import { track } from "@/lib/track";
 import { SegmentMarks } from "./SegmentMarks";
+import { StoreQuestion, type StoreState } from "./StoreQuestion";
 
 const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL;
-/** Kind of business, its two questions, the plan, the name, the contact. */
-const TOTAL = 6;
+/** Steps around the questions of each kind of business: the kind itself, the plan, the name, the contact. */
+const FIXED = 4;
+const total = (segment: Segment | null) => (segment ? FLOW[segment].length : 2) + FIXED;
 /** Progress survives a reload in this tab. Nothing leaves the browser until the request is sent. */
-const STORE = "tz-start-v3";
+const STORE = "tz-start-v4";
 /** Mistyped e-mail domains worth a second look. */
 const DOMAIN_FIX: Record<string, string> = {
   "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gmal.com": "gmail.com", "gmail.con": "gmail.com", "gmail.co": "gmail.com", "gmail.com.br": "gmail.com",
@@ -55,6 +58,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
   const [fax, setFax] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [state, setState] = useState<State>({ kind: "form" });
+  const [store, setStore] = useState<StoreState>({ status: "idle" });
   // The furthest step seen, so the summary only offers jumps to questions already shown.
   const [reached, setReached] = useState(initialSegment ? 1 : 0);
   const [ready, setReady] = useState(false);
@@ -73,8 +77,8 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
         setWebsite(saved.website ?? "");
         setEmail(saved.email ?? "");
         setNote(saved.note ?? "");
-        setStep(Math.min(saved.step ?? 0, TOTAL - 1));
-        setReached(Math.min(saved.reached ?? 0, TOTAL - 1));
+        setStep(Math.min(saved.step ?? 0, total(saved.segment) - 1));
+        setReached(Math.min(saved.reached ?? 0, total(saved.segment) - 1));
       }
     } catch {
       // Unreadable or blocked storage: start from the first question.
@@ -115,8 +119,26 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
   }, [step]);
 
   const questions: readonly Question[] = segment ? FLOW[segment] : [];
-  const question = step === 1 || step === 2 ? questions[step - 1] : undefined;
-  const stepName = step === 0 ? "segment" : (question?.id ?? (step === 3 ? "plan" : step === 4 ? "brand" : "contact"));
+  const TOTAL = total(segment);
+  const planStep = TOTAL - 3;
+  const brandStep = TOTAL - 2;
+  const question = step >= 1 && step < planStep ? questions[step - 1] : undefined;
+  const hasStore = answers.store?.[0] === "yes";
+  // Only people who sell online get a suggestion: it comes from their ad spend and their store.
+  const rec = segment === "online" && answers.store ? recommend(answers.spend?.[0], hasStore, store.status === "done" ? store.check : null) : null;
+
+  async function analyze() {
+    setStore({ status: "loading" });
+    try {
+      const res = await fetch("/api/store-check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url: website }) });
+      if (!res.ok) throw new Error(String(res.status));
+      setStore({ status: "done", check: await res.json() });
+      track("store_check", { locale });
+    } catch {
+      setStore({ status: "error" });
+    }
+  }
+  const stepName = step === 0 ? "segment" : (question?.id ?? (step === planStep ? "plan" : step === brandStep ? "brand" : "contact"));
 
   const go = (to: number, seg: Segment | null = segment) => {
     moved.current = true;
@@ -135,8 +157,8 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
   const check = (): string | null => {
     if (step === 0) return segment ? null : "segment";
     if (question) return (answers[question.id]?.length ?? 0) > 0 ? null : question.id;
-    if (step === 3) return plan ? null : "plan";
-    if (step === 4) return brand.trim().length < 2 ? "brand" : null;
+    if (step === planStep) return plan ? null : "plan";
+    if (step === brandStep) return brand.trim().length < 2 ? "brand" : null;
     return EMAIL.test(email.trim()) ? null : "email";
   };
 
@@ -254,7 +276,26 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
     const picked = answers[question.id] ?? [];
     ({ title, hint } = copy);
     body =
-      question.pick === "one" ? (
+      question.pick === "store" ? (
+        <StoreQuestion
+          copy={t.store}
+          option={copy.option}
+          value={picked[0]}
+          url={website}
+          state={store}
+          rec={rec ?? recommend(answers.spend?.[0], true, null)}
+          onPick={(v) => {
+            setError(null);
+            setAnswers((a) => ({ ...a, [question.id]: [v] }));
+            if (v === "no") go(step + 1);
+          }}
+          onUrl={(v) => {
+            setWebsite(v);
+            if (store.status !== "idle") setStore({ status: "idle" });
+          }}
+          onAnalyze={() => void analyze()}
+        />
+      ) : question.pick === "one" ? (
         <ul role="radiogroup" aria-labelledby="step-title">
           {question.options.map((id, i) => (
             <li key={id}>
@@ -277,14 +318,14 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
           })}
         </div>
       );
-  } else if (step === 3) {
+  } else if (step === planStep) {
     ({ title, hint } = t.plan);
     const choices: { id: PlanChoice; sub: string; price?: string }[] = [
-      ...PLANS.map((id) => {
+      ...(segment === "youtube" ? CREATOR_PLANS : PLANS).map((id) => {
         const p = PLAN[id];
         return { id, sub: p.videos ? t.plan.month(p.videos, p.statics ?? 0) : t.plan.onDemand, price: `${money(PRICE[region][id].perVideo, region)} ${t.plan.perVideo}` };
       }),
-      { id: "enterprise", sub: t.plan.enterprise },
+      ...(segment === "youtube" ? [] : [{ id: "enterprise" as const, sub: t.plan.enterprise }]),
       { id: "unsure", sub: t.plan.unsureSub },
     ];
     body = (
@@ -294,7 +335,10 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
             <button type="button" role="radio" aria-checked={plan === c.id} className="tz-step-row" data-choice="" data-step-focus={i === 0 ? "" : undefined} onClick={() => { setPlan(c.id); go(step + 1); }}>
               <Radio on={plan === c.id} />
               <span className="min-w-0 flex-1">
-                <span className="tz-step-row-title">{c.id === "unsure" ? t.plan.unsure : PLAN_NAME[c.id]}</span>
+                <span className="tz-step-row-title">
+                  {c.id === "unsure" ? t.plan.unsure : PLAN_NAME[c.id]}
+                  {rec?.plan === c.id && <span className="tz-step-tag">{t.plan.recommended}</span>}
+                </span>
                 <span className="tz-step-row-sub">{c.sub}</span>
               </span>
               {c.price && <span className="tz-step-row-sub tz-tabular shrink-0">{c.price}</span>}
@@ -303,7 +347,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
         ))}
       </ul>
     );
-  } else if (step === 4) {
+  } else if (step === brandStep) {
     const copy = t.brand[segment ?? "online"];
     ({ title, hint } = copy);
     body = (
@@ -356,9 +400,9 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
   const rows: SummaryRow[] = [
     { step: 0, label: t.summary.business, value: segment ? t.segment.option[segment].title : "" },
     ...questions.map((q, i) => ({ step: i + 1, label: t.summary.short[q.id], value: names(q) })),
-    { step: 3, label: t.summary.plan, value: plan ? (plan === "unsure" ? t.plan.unsure : PLAN_NAME[plan]) : "" },
-    { step: 4, label: t.summary.name, value: brand.trim() },
-    { step: 5, label: t.summary.email, value: EMAIL.test(email.trim()) ? email.trim() : "" },
+    { step: planStep, label: t.summary.plan, value: plan ? (plan === "unsure" ? t.plan.unsure : PLAN_NAME[plan]) : "" },
+    { step: brandStep, label: t.summary.name, value: brand.trim() },
+    { step: TOTAL - 1, label: t.summary.email, value: EMAIL.test(email.trim()) ? email.trim() : "" },
   ];
   const summary = (
     <Summary
@@ -414,7 +458,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
           {last ? (sending ? t.sending : t.send) : t.next}
         </button>
       </div>
-      {last ? <p className="tz-step-privacy">{t.privacy}</p> : step < 4 && <p className="tz-step-keys">{t.summary.keys}</p>}
+      {last ? <p className="tz-step-privacy">{t.privacy}</p> : step <= planStep && <p className="tz-step-keys">{t.summary.keys}</p>}
     </form>
 
       {last && (
