@@ -71,6 +71,15 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
     };
   }, [menuOpen]);
 
+  /* The header gets its glass and hairline as soon as the page leaves the top. */
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const closeDrawer = () => setMenuOpen(false);
 
   return (
@@ -250,9 +259,9 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
         </span>
       </div>
 
-      {/* Transparent Floating Navigation Bar */}
+      {/* Full-width bar: clear over the hero, glass once the page moves */}
       <header
-        className={`nav${menuOpen ? " is-menu-open" : ""}`}
+        className={`nav${menuOpen ? " is-menu-open" : ""}${scrolled ? " is-scrolled" : ""}`}
         id="site-nav"
       >
         <div className="nav-inner">
@@ -523,19 +532,23 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
           </div>
         </section>
 
-        {/* Footer: one last invitation, then the map of the site. */}
+        {/* Footer, after Linear: one centred last call, then the map of the site. */}
         <section className="section-end">
-          <footer className="foot">
-            <div className="foot-call">
-              <h2 className="foot-call-title">{t.perks.slides[0].title}</h2>
-              <div className="foot-call-side">
-                <p>{t.perks.slides[0].body}</p>
-                <a className="btn tz-focus" href={`${base[locale]}/start`} data-cta="footer">
-                  {t.footer.start}
-                </a>
-              </div>
+          <div className="foot-call">
+            <h2 className="foot-call-title">{t.perks.slides[0].title}</h2>
+            <p>{t.perks.slides[0].body}</p>
+            <div className="foot-call-actions">
+              <a className="btn tz-focus" href={`${base[locale]}/start`} data-cta="footer">
+                {t.footer.start}
+              </a>
+              <a className="btn2 tz-focus" href="mailto:hello@tzolkin.studio" data-cta="footer-mail">
+                {t.footer.talk}
+              </a>
             </div>
+          </div>
 
+          <footer className="foot">
+            <div className="foot-inner">
             <div className="foot-grid">
               <div className="foot-about">
                 <span className="nav-brand">
@@ -583,6 +596,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
               >
                 {t.footer.replay}
               </button>
+            </div>
             </div>
           </footer>
         </section>
