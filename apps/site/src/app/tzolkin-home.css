@@ -531,7 +531,7 @@
     top: 0;
     inset-inline: 0;
     z-index: 40;
-    padding-block-start: max(var(--space-2), env(safe-area-inset-top));
+    padding-block-start: max(1.25rem, calc(env(safe-area-inset-top) + 0.75rem));
     padding-block-end: var(--space-2);
   }
 
@@ -561,15 +561,36 @@
   .tz-home .nav-inner {
     position: relative;
     z-index: 42;
-    max-inline-size: 85rem;
+    max-inline-size: 72rem;
     margin-inline: auto;
-    padding-inline: var(--space-3);
+    padding-inline-start: 2.25rem;
+    padding-inline-end: 1.25rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
   }
- 
+
+  /* The bar itself: glass over whatever is behind, drawn apart from the content so the logo can blend. */
+  .tz-home .nav-inner::before {
+    content: "";
+    position: absolute;
+    inset-block: -0.5rem;
+    inset-inline: 0.75rem;
+    z-index: -1;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: rgba(12, 12, 13, 0.62);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.9);
+    transition: opacity 640ms var(--ease-out) 160ms;
+  }
+
+  .tz-home.is-intro-active .nav-inner::before {
+    opacity: 0;
+  }
+
   .tz-home .nav-brand {
     display: inline-flex;
     align-items: center;
@@ -608,7 +629,7 @@
   .tz-home .nav-links {
     display: flex;
     align-items: center;
-    gap: var(--space-4);
+    gap: 0.25rem;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -617,37 +638,46 @@
   .tz-home .lnk,
   .tz-home .lnk-btn {
     font-family: var(--font-body);
-    font-size: var(--text-mono-xs);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+    font-size: 0.9375rem;
     color: var(--ink-muted);
     cursor: pointer;
-    transition: color 160ms var(--ease-out);
+    transition:
+      color 160ms var(--ease-out),
+      background-color 160ms var(--ease-out);
+  }
+
+  .tz-home .nav-links .lnk {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.25rem;
+    padding-inline: 0.875rem;
+    border-radius: 999px;
   }
 
   .tz-home .nav-actions {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: 0.5rem;
   }
 
-  /* ---- Architectural Buttons (2px sharp radius, zero pill/shadow) ---- */
+  /* ---- Buttons: pills in sentence case. Filled is the one action; quiet is glass. ---- */
   .tz-home .btn,
   .tz-home .btn2,
   .tz-home .btn-nav {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-1);
+    gap: 0.5rem;
     min-block-size: 3rem;
-    padding-block: 0.875rem;
     padding-inline: 1.5rem;
-    border-radius: var(--radius-sharp);
-    font-family: var(--font-mono);
-    font-size: var(--text-mono-xs);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 1rem;
     line-height: 1.2;
+    white-space: nowrap;
+    text-shadow: none;
     cursor: pointer;
     transition:
       background-color 160ms var(--ease-out),
@@ -656,10 +686,21 @@
       transform 160ms var(--ease-out);
   }
 
-  .tz-home .btn {
-    background-color: var(--accent);
-    color: var(--accent-ink);
-    border: 1px solid var(--accent);
+  .tz-home .btn,
+  .tz-home .btn-nav {
+    background-color: var(--ink);
+    color: var(--surface-0);
+  }
+
+  /* The arrow that says "this goes somewhere"; it steps forward on hover. */
+  .tz-home .btn::after {
+    content: "";
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-block-start: 1.5px solid currentColor;
+    border-inline-end: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 160ms var(--ease-out);
   }
 
   .tz-home .btn:active:not(:disabled),
@@ -673,27 +714,26 @@
   .tz-home .btn:disabled {
     background-color: var(--surface-2);
     color: var(--ink-subtle);
-    border-color: var(--border);
     cursor: not-allowed;
   }
 
-  .tz-home .btn2,
-  .tz-home .btn-nav {
-    background-color: transparent;
+  .tz-home .btn2 {
+    background-color: rgba(255, 255, 255, 0.08);
     color: var(--ink);
-    border: 1px solid rgba(255, 255, 255, 0.42);
+    border-color: rgba(255, 255, 255, 0.14);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
   }
 
   .tz-home .btn-nav {
-    min-block-size: 2.5rem;
-    padding-block: 0.625rem;
+    min-block-size: 2.25rem;
     padding-inline: 1rem;
+    font-size: 0.9375rem;
   }
 
   .tz-home .btn2:disabled,
   .tz-home .btn-nav:disabled {
     color: var(--ink-subtle);
-    border-color: var(--border);
     cursor: not-allowed;
   }
 
@@ -862,9 +902,7 @@
     align-self: center;
     padding-block: 0.5rem;
     font-family: var(--font-body);
-    font-size: var(--text-mono-xs);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font-size: 0.9375rem;
     color: var(--ink-muted);
     -webkit-tap-highlight-color: transparent;
   }
@@ -1905,27 +1943,124 @@
     background-color: rgba(255, 255, 255, 0.72);
   }
 
-  .tz-home .nav-footer {
+  .tz-home .foot {
     max-inline-size: 85rem;
     margin-inline: auto;
-    padding-block-start: var(--space-4);
-    padding-block-end: max(var(--space-4), env(safe-area-inset-bottom));
     padding-inline: var(--space-3);
+    padding-block-end: max(var(--space-4), env(safe-area-inset-bottom));
+  }
+
+  /* The last invitation, in the words of the first promise. */
+  .tz-home .foot-call {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-3) var(--space-8);
+    align-items: end;
+    padding-block: var(--space-12) var(--space-8);
+  }
+
+  .tz-home .foot-call-title {
+    font-family: var(--font-sans);
+    font-weight: 200;
+    font-size: clamp(2.25rem, 1.4rem + 3.6vw, 5rem);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .tz-home .foot-call-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .tz-home .foot-call-side p {
+    font-family: var(--font-body);
+    font-size: var(--text-body-lg);
+    line-height: 1.5;
+    color: var(--ink-muted);
+    max-inline-size: 30rem;
+  }
+
+  .tz-home .foot-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-4);
+    padding-block: var(--space-6);
     border-block-start: 1px solid var(--border);
   }
 
-  .tz-home .footer-inner {
+  .tz-home .foot-about {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .tz-home .foot-about p {
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    max-inline-size: 22rem;
+  }
+
+  .tz-home .foot-col h3 {
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--ink-subtle);
+    margin-block-end: 0.75rem;
+  }
+
+  .tz-home .foot-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tz-home .foot-col a {
+    display: inline-block;
+    padding-block: 0.4375rem;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    color: var(--ink-muted);
+    transition: color 160ms var(--ease-out);
+  }
+
+  .tz-home .foot-base {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--border);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    color: var(--ink-subtle);
   }
 
-  .tz-home .footer-links {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
+  .tz-home .foot-base .lnk-btn {
+    font-size: 0.875rem;
+    min-block-size: 2.25rem;
+  }
+
+  @media (max-width: 860px) {
+    .tz-home .foot-call {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: var(--space-8) var(--space-6);
+    }
+
+    .tz-home .foot-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tz-home .foot-about {
+      grid-column: 1 / -1;
+    }
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -1934,17 +2069,27 @@
       color: var(--ink);
     }
 
-    .tz-home .btn:hover:not(:disabled) {
-      background-color: var(--surface-0);
-      color: var(--ink);
-      border-color: var(--ink);
+    .tz-home .nav-links .lnk:hover {
+      background-color: rgba(255, 255, 255, 0.07);
     }
 
-    .tz-home .btn2:hover:not(:disabled),
+    .tz-home .btn:hover:not(:disabled),
     .tz-home .btn-nav:hover:not(:disabled) {
-      background-color: var(--ink);
-      color: var(--surface-0);
-      border-color: var(--ink);
+      background-color: #dcdcde;
+    }
+
+    .tz-home .btn:hover:not(:disabled)::after {
+      transform: translateX(3px) rotate(45deg);
+    }
+
+    .tz-home .btn2:hover:not(:disabled) {
+      background-color: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .tz-home .foot-col a:hover,
+    .tz-home .foot-base .lnk-btn:hover {
+      color: var(--ink);
     }
 
     .tz-home .engage-tab:hover:not([aria-selected="true"]) {
@@ -2275,7 +2420,8 @@
   .tz-home .deliverable-rig,
   .tz-home .deliverable-plane,
   .tz-home .engage-spec-row,
-  .tz-home .nav-footer,
+  .tz-home .foot-grid,
+  .tz-home .foot-base,
   .tz-home .hero-hud,
   .tz-home .reel-type-panel {
     border-color: CanvasText;

@@ -34,7 +34,7 @@ export interface HomeCopy {
   segments: { title: string; lead: string; go: string; rows: Record<Segment, { name: string; line: string }> };
   offersTitle: string;
   tracks: Record<EngagementTrackId, TrackCopy>;
-  footer: { replay: string; start: string };
+  footer: { replay: string; start: string; site: string; audiences: string; contact: string };
 }
 
 const en: HomeCopy = {
@@ -123,7 +123,7 @@ const en: HomeCopy = {
       ctaLabel: "Apply for Scale Engine",
     },
   },
-  footer: { replay: "Replay Intro", start: "Start a request" },
+  footer: { replay: "Replay the intro", start: "Start a request", site: "The site", audiences: "Who it is for", contact: "Contact" },
 };
 
 const pt: HomeCopy = {
@@ -212,7 +212,7 @@ const pt: HomeCopy = {
       ctaLabel: "Aplicar para o Scale Engine",
     },
   },
-  footer: { replay: "Rever a intro", start: "Fazer um pedido" },
+  footer: { replay: "Rever a intro", start: "Fazer um pedido", site: "O site", audiences: "Para quem é", contact: "Contato" },
 };
 
 export const homeCopy: Record<Locale, HomeCopy> = { en, pt };

@@ -523,31 +523,66 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
           </div>
         </section>
 
-        {/* Minimal footer */}
+        {/* Footer: one last invitation, then the map of the site. */}
         <section className="section-end">
-          <footer className="nav-footer">
-            <div className="footer-inner">
-              <span className="nav-brand">
-                <TzolkinLogo className="nav-brand-mark" />
-                <span>TZOLKIN</span>
-              </span>
-              <div className="footer-links">
-                <button
-                  type="button"
-                  className="lnk-btn tz-focus"
-                  id="replay-intro"
-                  onClick={() => engineRef.current?.replayIntro()}
-                >
-                  {t.footer.replay}
-                </button>
-                <a
-                  className="lnk tz-focus"
-                  href={`${base[locale]}/start`}
-                  data-cta="footer"
-                >
+          <footer className="foot">
+            <div className="foot-call">
+              <h2 className="foot-call-title">{t.perks.slides[0].title}</h2>
+              <div className="foot-call-side">
+                <p>{t.perks.slides[0].body}</p>
+                <a className="btn tz-focus" href={`${base[locale]}/start`} data-cta="footer">
                   {t.footer.start}
                 </a>
               </div>
+            </div>
+
+            <div className="foot-grid">
+              <div className="foot-about">
+                <span className="nav-brand">
+                  <TzolkinLogo className="nav-brand-mark" />
+                  <span>TZOLKIN</span>
+                </span>
+                <p>{t.hero.lead}</p>
+              </div>
+              <nav className="foot-col" aria-label={t.footer.site}>
+                <h3>{t.footer.site}</h3>
+                <ul>
+                  <li><a className="tz-focus" href="#tunnel">{t.nav.work}</a></li>
+                  <li><a className="tz-focus" href="#thesis">{t.nav.thesis}</a></li>
+                  <li><a className="tz-focus" href="#segments">{t.nav.engage}</a></li>
+                </ul>
+              </nav>
+              <nav className="foot-col" aria-label={t.footer.audiences}>
+                <h3>{t.footer.audiences}</h3>
+                <ul>
+                  {SEGMENTS.map((id) => (
+                    <li key={id}>
+                      <a className="tz-focus" href={`${base[locale]}/start?for=${id}`} data-cta={`footer-${id}`}>
+                        {t.segments.rows[id].name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              <div className="foot-col">
+                <h3>{t.footer.contact}</h3>
+                <ul>
+                  <li><a className="tz-focus" href="mailto:hello@tzolkin.studio">hello@tzolkin.studio</a></li>
+                  <li><a className="tz-focus" href={`${base[locale]}/start`} data-cta="footer-link">{t.footer.start}</a></li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="foot-base">
+              <span>© {new Date().getFullYear()} Tzolkin</span>
+              <button
+                type="button"
+                className="lnk-btn tz-focus"
+                id="replay-intro"
+                onClick={() => engineRef.current?.replayIntro()}
+              >
+                {t.footer.replay}
+              </button>
             </div>
           </footer>
         </section>
