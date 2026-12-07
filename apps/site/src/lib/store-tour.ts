@@ -1,6 +1,6 @@
 /**
  * The script /api/store-preview adds to a store's page so the preview looks at the store the way a team would:
- * the page scrolls down by itself while four floating cursors pick out parts of it (a title, a photo, a button)
+ * the page scrolls down by itself while four floating cursors pick out its texts and cards
  * and frame each one with a selection box. It only draws on top of the page; it changes nothing in it.
  *
  * It runs inside someone else's page, so it is plain old JavaScript with no dependency and its own inline styles.
@@ -38,22 +38,44 @@ const TOUR = String.raw`
     return a;
   }
 
+  /** What a part of the page is, for the cursors: a piece of text, a card, or nothing worth selecting. */
+  function kind(n, r, W, H) {
+    var tag = n.tagName.toLowerCase();
+    if (/^h[1-4]$/.test(tag) || tag === "p") {
+      // A line that belongs to a card is left to the card: the whole card gets selected instead.
+      var up = n.parentElement && n.parentElement.closest(CARDS);
+      if (up && isCard(up, up.getBoundingClientRect(), W, H)) return "";
+      if (r.width < 90 || r.height < 16 || r.height > H * 0.4 || (n.textContent || "").replace(/\s+/g, "").length < 4) return "";
+      return tag === "p" ? "text" : "title";
+    }
+    return isCard(n, r, W, H) ? "card" : "";
+  }
+
+  var CARDS = 'article,li,[class*="card"],[class*="Card"],[class*="product-item"],[class*="ProductItem"],[class*="product_item"]';
+
+  /** A card: a boxed item of a grid or list, with a picture or a few lines in it. */
+  function isCard(n, r, W, H) {
+    if (r.width < 120 || r.height < 90 || r.width > W * 0.62 || r.height > H * 0.8) return false;
+    return !!n.querySelector("img,picture,h2,h3,h4,p");
+  }
+
   function candidates() {
-    var list = document.querySelectorAll("img,picture,video,h1,h2,h3,button,a,p,li,section,article,figure");
+    var list = document.querySelectorAll("h1,h2,h3,h4,p," + CARDS);
     var out = [], W = innerWidth, H = innerHeight;
     for (var i = 0; i < list.length && out.length < 60; i++) {
       var n = list[i];
       if (root.contains(n)) continue;
       var r = n.getBoundingClientRect();
-      if (r.width < 110 || r.height < 34 || r.width > W * 0.92 || r.height > H * 0.7) continue;
       // While the page moves, pick parts that are still coming up, so each selection has time to be seen.
-      if (r.top < H * (scrolling ? 0.42 : 0.18) || r.bottom > H * 1.2 || r.left < 0 || r.right > W) continue;
+      if (r.top < H * (scrolling ? 0.4 : 0.14) || r.bottom > H * 1.25 || r.left < 0 || r.right > W) continue;
+      var what = kind(n, r, W, H);
+      if (!what) continue;
       var taken = false;
       for (var k = 0; k < agents.length; k++) {
         var t = agents[k].target;
         if (t && (t === n || t.contains(n) || n.contains(t))) taken = true;
       }
-      if (!taken) out.push(n);
+      if (!taken) out.push([n, what]);
     }
     return out;
   }
@@ -67,8 +89,9 @@ const TOUR = String.raw`
     a.phase = 0;
     a.box.style.opacity = "0";
     extras(a, false);
-    a.target = c.length ? c[Math.floor(Math.random() * c.length)] : null;
-    if (a.target) a.tag.textContent = NAMES[a.target.tagName.toLowerCase()] || a.target.tagName.toLowerCase();
+    var pick = c.length ? c[Math.floor(Math.random() * c.length)] : null;
+    a.target = pick ? pick[0] : null;
+    if (pick) a.tag.textContent = NAMES[pick[1]];
     a.since = performance.now();
   }
 
@@ -86,19 +109,19 @@ const TOUR = String.raw`
   var last = 0;
   function frame(now) {
     // Eased by time, not by frame, so the cursors travel at the same pace on a slow machine.
-    var k = 1 - Math.exp(-Math.min(100, now - (last || now)) / 95);
+    var k = 1 - Math.exp(-Math.min(100, now - (last || now)) / 55);
     last = now;
     for (var i = 0; i < agents.length; i++) {
       var a = agents[i], t = a.target, r = t && t.getBoundingClientRect();
       // A part that scrolled away, or was held long enough, gives its cursor to the next part.
-      if (!t) { if (now - a.since > 400) retarget(a); continue; }
-      if (r.top < innerHeight * 0.07 || r.width === 0 || now - a.since > 3800 + i * 450) { retarget(a); continue; }
+      if (!t) { if (now - a.since > 200) retarget(a); continue; }
+      if (r.top < innerHeight * 0.07 || r.width === 0 || now - a.since > 1700 + i * 220) { retarget(a); continue; }
       var grow = 1;
       if (a.phase === 0) {
         // Travel to the corner where the selection starts.
         a.x += (r.left - a.x) * k;
         a.y += (r.top - a.y) * k;
-        if (Math.abs(r.left - a.x) + Math.abs(r.top - a.y) < 10 * Z || now - a.since > 1100) {
+        if (Math.abs(r.left - a.x) + Math.abs(r.top - a.y) < 10 * Z || now - a.since > 450) {
           a.phase = 1;
           a.drag = now;
           a.x = r.left;
@@ -109,7 +132,7 @@ const TOUR = String.raw`
         grow = 0;
       } else if (a.phase === 1) {
         // Drag across the part: the box is drawn under the cursor.
-        var p = Math.min(1, (now - a.drag) / 520);
+        var p = Math.min(1, (now - a.drag) / 240);
         grow = 1 - Math.pow(1 - p, 3);
         a.x = r.left + r.width * grow;
         a.y = r.top + r.height * grow;
@@ -132,15 +155,17 @@ const TOUR = String.raw`
   }
 
   function scroll() {
-    var t0 = performance.now() + 2200, d = 8200;
+    // One steady, quick pass down the page, eased only at its two ends.
+    var t0 = performance.now() + 700, d = 0;
     requestAnimationFrame(function f(t) {
       var end = Math.min(document.documentElement.scrollHeight - innerHeight, 2800);
       // Stop where the footer begins: the last thing on show should be the store, not its fine print.
       var foot = document.querySelector("footer");
       var above = foot ? foot.getBoundingClientRect().top + scrollY - innerHeight : 0;
       if (above > 200) end = Math.min(end, above);
+      if (!d) d = Math.min(6500, Math.max(2500, end / 0.52));
       var p = Math.min(1, Math.max(0, (t - t0) / d));
-      scrollTo(0, end * (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2));
+      scrollTo(0, end * (0.5 - Math.cos(Math.PI * p) / 2));
       scrolling = p > 0 && p < 1;
       if (p < 1) requestAnimationFrame(f);
     });
@@ -152,7 +177,7 @@ const TOUR = String.raw`
     root.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483647;pointer-events:none;overflow:hidden";
     document.documentElement.appendChild(root);
     for (var i = 0; i < COLORS.length; i++) {
-      (function (i) { setTimeout(function () { retarget(agent(COLORS[i], i)); }, 500 + i * 420); })(i);
+      (function (i) { setTimeout(function () { retarget(agent(COLORS[i], i)); }, 150 + i * 140); })(i);
     }
     requestAnimationFrame(frame);
     scroll();
@@ -165,14 +190,14 @@ const TOUR = String.raw`
 
 /** What each selection box says it picked, in the visitor's language. */
 const KINDS = {
-  en: { image: "image", title: "heading", button: "button", link: "link", text: "text", item: "item", section: "section", video: "video" },
-  pt: { image: "imagem", title: "título", button: "botão", link: "link", text: "texto", item: "item", section: "seção", video: "vídeo" },
+  en: { title: "heading", text: "text", card: "card" },
+  pt: { title: "título", text: "texto", card: "card" },
 };
 
 /** The tour as a script tag. `nonce` lets it run on pages whose own scripts are kept off. */
 export function tourScript(zoom: number, lang: string | null, nonce: string): string {
   const z = Number.isFinite(zoom) ? Math.min(4, Math.max(1, zoom)) : 1;
   const k = KINDS[lang === "pt" ? "pt" : "en"];
-  const names = { img: k.image, picture: k.image, figure: k.image, video: k.video, h1: k.title, h2: k.title, h3: k.title, button: k.button, a: k.link, p: k.text, li: k.item, section: k.section, article: k.section };
+  const names = { title: k.title, text: k.text, card: k.card };
   return `<script nonce="${nonce}">${TOUR.replace("__ZOOM__", z.toFixed(2)).replace("__NAMES__", JSON.stringify(names))}</script>`;
 }

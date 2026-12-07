@@ -20,7 +20,7 @@ const NARROW = { width: 390, height: 520 };
 /** Below this box width the store is shown the way a phone sees it. */
 const NARROW_BOX = 420;
 /** How long the preview stays on each page of the store while it tours them. */
-const DWELL_MS = 11000;
+const DWELL_MS = 9000;
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
