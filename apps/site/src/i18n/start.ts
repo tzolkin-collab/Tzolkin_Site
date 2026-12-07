@@ -36,6 +36,7 @@ export interface StartCopy {
     failed: string;
     platform: string;
     unknown: string;
+    noCount: string;
     products: string;
     meta: string;
     google: string;
@@ -156,6 +157,7 @@ const en: StartCopy = {
     failed: "We could not open that address. Check the link, or continue without it.",
     platform: "Platform",
     unknown: "Not identified",
+    noCount: "Not public",
     products: "Products in the catalog",
     meta: "Meta Pixel",
     google: "Google (Analytics or Tag Manager)",
@@ -318,6 +320,7 @@ const pt: StartCopy = {
     failed: "Não conseguimos abrir esse endereço. Confira o link, ou continue sem a análise.",
     platform: "Plataforma",
     unknown: "Não identificada",
+    noCount: "Não divulgado",
     products: "Produtos no catálogo",
     meta: "Pixel da Meta",
     google: "Google (Analytics ou Tag Manager)",

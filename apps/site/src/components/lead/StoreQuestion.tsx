@@ -1,15 +1,22 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { StartCopy } from "@/i18n/start";
 import { PLAN_NAME, type PlanId } from "@/lib/plans";
 import type { Reason, StoreCheck } from "@/lib/store";
 
-/** The beam is WebGL: loaded only when someone asks for the analysis. */
+/** The beam is WebGL: its code is loaded only on the address step. */
 const LaserFlow = dynamic(() => import("@/components/effects/LaserFlow"), { ssr: false });
 
 export type StoreState = { status: "idle" } | { status: "loading" } | { status: "error" } | { status: "done"; check: StoreCheck };
+
+/** The screen is filled one line at a time: five findings, the plan, then the preview of the store. */
+const FACTS = 5;
+const STEPS = FACTS + 2;
+const STEP_MS = 520;
+/** Width the store is laid out at inside the preview, before it is scaled down to fit. */
+const PREVIEW_W = 1280;
 
 function Mark({ on }: { on: boolean }) {
   return (
@@ -40,9 +47,44 @@ export function StoreQuestion({ copy, option, value, onPick }: { copy: StartCopy
   );
 }
 
+/** The store itself, scaled down. It comes through /api/store-preview, because stores forbid being framed directly. */
+function Preview({ check, show }: { check: StoreCheck | null; show: boolean }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.4);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => setScale(el.clientWidth / PREVIEW_W);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // The preview is the last thing to arrive: bring it into view if it landed below the fold.
+  useEffect(() => {
+    if (show && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) box.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [show]);
+
+  return (
+    <div ref={box} className="tz-laser-preview" data-on={show || undefined} aria-hidden="true">
+      {show && check && (
+        <iframe
+          src={`/api/store-preview?url=${encodeURIComponent(check.url)}`}
+          title={check.host}
+          sandbox="allow-scripts"
+          referrerPolicy="no-referrer"
+          tabIndex={-1}
+          style={{ inlineSize: PREVIEW_W, blockSize: PREVIEW_W * 0.625, transform: `scale(${scale})` }}
+        />
+      )}
+    </div>
+  );
+}
+
 /**
- * The store's address, optional. With an address, a beam of light falls and builds a screen:
- * inside it, the store as we found it and the plan that follows.
+ * The store's address, optional. With an address, a beam of light falls and builds a screen;
+ * the screen then fills in one finding at a time and ends on a preview of the store.
  */
 export function StoreAddress({
   copy,
@@ -62,22 +104,32 @@ export function StoreAddress({
   const screen = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const loading = state.status === "loading";
-  // Fetch the beam's code while the visitor types, so the light starts the moment they ask.
-  useEffect(() => void import("@/components/effects/LaserFlow"), []);
+  const check = state.status === "done" ? state.check : null;
+  const active = loading || check !== null;
+  /** How many lines of the screen are filled in so far. */
+  const [filled, setFilled] = useState(0);
+
   // Bring the stage into view when the analysis starts.
   useEffect(() => {
     if (loading) stage.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [loading]);
-  const check = state.status === "done" ? state.check : null;
-  const facts: [string, string, boolean][] = check
-    ? [
-        [copy.platform, check.platform ?? copy.unknown, check.platform !== null],
-        ...(check.products === null ? [] : ([[copy.products, check.products >= 250 ? "250+" : String(check.products), true]] as [string, string, boolean][])),
-        [copy.meta, check.meta ? copy.found : copy.missing, check.meta],
-        [copy.google, check.google ? copy.found : copy.missing, check.google],
-        [copy.tiktok, check.tiktok ? copy.found : copy.missing, check.tiktok],
-      ]
-    : [];
+
+  // Once the store has been read, write the screen one line at a time.
+  useEffect(() => {
+    if (!check) return setFilled(0);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setFilled(STEPS);
+    setFilled(0);
+    const timer = setInterval(() => setFilled((n) => (n >= STEPS ? (clearInterval(timer), n) : n + 1)), STEP_MS);
+    return () => clearInterval(timer);
+  }, [check]);
+
+  const facts: [string, string, boolean][] = [
+    [copy.platform, check?.platform ?? copy.unknown, Boolean(check?.platform)],
+    [copy.products, check?.products == null ? copy.noCount : check.products >= 250 ? "250+" : String(check.products), check?.products != null],
+    [copy.meta, check?.meta ? copy.found : copy.missing, Boolean(check?.meta)],
+    [copy.google, check?.google ? copy.found : copy.missing, Boolean(check?.google)],
+    [copy.tiktok, check?.tiktok ? copy.found : copy.missing, Boolean(check?.tiktok)],
+  ];
   const host = check?.host ?? url.trim().replace(/^https?:\/\//i, "").replace(/^www\./i, "").split("/")[0];
 
   return (
@@ -113,50 +165,59 @@ export function StoreAddress({
         </p>
       )}
 
-      {(loading || check) && (
+      {/* Compiles the beam's shader ahead of the click, so the light starts without a hitch. */}
+      {!active && (
+        <div className="tz-laser-warm" aria-hidden="true">
+          <LaserFlow paused intro={false} mouseInteraction={false} />
+        </div>
+      )}
+
+      {active && (
         <div ref={stage} className="tz-laser">
           <div className="tz-laser-beam" aria-hidden="true">
             <LaserFlow surfaceRef={screen} beamPosition={0.5} color="#8f9bff" intensity={1.05} flare={0.9} spread={1} spill={0.7} fog={0.12} dust={1} mouseInteraction={false} />
           </div>
-          <div ref={screen} className="tz-laser-screen" role="status" aria-busy={loading}>
+          <div ref={screen} className="tz-laser-screen" role="status" aria-busy={filled < STEPS}>
             <div className="tz-laser-chrome" aria-hidden="true">
               <span />
               <span />
               <span />
               <b>{host}</b>
             </div>
-            {check ? (
-              <div className="tz-laser-body">
-                {check.image && (
-                  // eslint-disable-next-line @next/next/no-img-element -- the store's own share image, from any host
-                  <img className="tz-laser-shot" src={check.image} alt="" referrerPolicy="no-referrer" onError={(e) => (e.currentTarget.style.display = "none")} />
+            <div className="tz-laser-body">
+              <h2 className="tz-store-host" data-on={check ? "" : undefined}>
+                {check ? check.title || check.host : copy.analyzing}
+              </h2>
+              <dl>
+                {facts.map(([label, text, on], i) => (
+                  <div key={label} className="tz-store-fact" data-on={(filled > i && on) || undefined} data-filled={filled > i || undefined}>
+                    <dt>{label}</dt>
+                    <dd>
+                      {filled > i ? (
+                        <>
+                          <Mark on={on} />
+                          {text}
+                        </>
+                      ) : (
+                        <i />
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="tz-store-rec" data-filled={filled > FACTS || undefined}>
+                <span className="tz-step-label">{copy.recTitle}</span>
+                {filled > FACTS ? (
+                  <>
+                    <strong>{PLAN_NAME[rec.plan]}</strong>
+                    <p>{copy.because(rec.reasons.map((r) => copy.reasons[r]))}</p>
+                  </>
+                ) : (
+                  <i />
                 )}
-                {check.title && <h2 className="tz-store-host">{check.title}</h2>}
-                <dl>
-                  {facts.map(([label, text, on]) => (
-                    <div key={label} className="tz-store-fact" data-on={on || undefined}>
-                      <dt>{label}</dt>
-                      <dd>
-                        <Mark on={on} />
-                        {text}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="tz-store-rec">
-                  <span className="tz-step-label">{copy.recTitle}</span>
-                  <strong>{PLAN_NAME[rec.plan]}</strong>
-                  <p>{copy.because(rec.reasons.map((r) => copy.reasons[r]))}</p>
-                </div>
               </div>
-            ) : (
-              <div className="tz-laser-body tz-laser-wait">
-                <p>{copy.analyzing}</p>
-                <span />
-                <span />
-                <span />
-              </div>
-            )}
+              <Preview check={check} show={filled >= STEPS} />
+            </div>
           </div>
         </div>
       )}
