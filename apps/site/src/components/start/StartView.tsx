@@ -28,7 +28,7 @@ export function StartView({ locale, track, segment }: { locale: Locale; track?: 
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1200px] flex-1 px-5 pb-16 pt-4 sm:pt-[8svh] lg:px-10">
+      <main className="tz-start-main mx-auto w-full max-w-[1200px] flex-1 px-5 lg:px-10">
         <LeadForm initialSegment={initialSegment} initialTrack={initialTrack} locale={locale} />
       </main>
     </div>

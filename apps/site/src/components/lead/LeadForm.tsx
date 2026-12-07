@@ -359,7 +359,7 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
           {title}
         </h1>
         <p className="tz-step-hint">{hint}</p>
-        <div className="mt-8">{body}</div>
+        <div className="tz-step-body">{body}</div>
         {error && t.wrong[error] && (
           <p role="alert" className="tz-step-error">
             {t.wrong[error]}
