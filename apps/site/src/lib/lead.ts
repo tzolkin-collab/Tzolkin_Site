@@ -11,8 +11,8 @@ export type Segment = (typeof SEGMENTS)[number];
 
 export interface Question {
   id: string;
-  /** "one" advances on choice; "many" waits for Continue; "store" is yes or no, and yes asks for the store's address. */
-  pick: "one" | "many" | "store";
+  /** "one" advances on choice; "many" waits for Continue; "store" is yes or no; "url" is the optional address the form asks after a yes. */
+  pick: "one" | "many" | "store" | "url";
   options: readonly string[];
 }
 

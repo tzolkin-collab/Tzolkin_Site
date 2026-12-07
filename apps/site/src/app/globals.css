@@ -924,26 +924,125 @@ form[data-step="plan"] .tz-step-row {
   cursor: default;
 }
 
-.tz-store-report {
-  margin-block-start: 1.5rem;
-  animation: tz-store-in 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+/* The beam falls from the top of this box and lands on the screen below it. */
+.tz-laser {
+  position: relative;
+  margin-block-start: 0.5rem;
+  padding-block-start: 9rem;
+  scroll-margin-block-start: 1rem;
 }
 
-@keyframes tz-store-in {
+/* Wider than the column so the glow has room; the mask dissolves the canvas edges into the page. */
+.tz-laser-beam {
+  position: absolute;
+  inset: 0 -7rem -3rem;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent), linear-gradient(to bottom, transparent, #000 2.5rem, #000 calc(100% - 4rem), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent), linear-gradient(to bottom, transparent, #000 2.5rem, #000 calc(100% - 4rem), transparent);
+  mask-composite: intersect;
+}
+
+.tz-laser-screen {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background-color: #08090a;
+  /* Built from the top down, starting when the light reaches it. */
+  animation: tz-laser-build 900ms cubic-bezier(0.23, 1, 0.32, 1) 1000ms both;
+}
+
+@keyframes tz-laser-build {
+  from {
+    clip-path: inset(0 0 100% 0 round 16px);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 16px);
+    opacity: 1;
+  }
+}
+
+.tz-laser-chrome {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.75rem 1rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.tz-laser-chrome span {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.tz-laser-chrome b {
+  margin-inline-start: 0.5rem;
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tz-laser-body {
+  padding: 1.25rem 1.25rem 1.5rem;
+  animation: tz-laser-fill 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes tz-laser-fill {
   from {
     opacity: 0;
     transform: translateY(6px);
   }
 }
 
+.tz-laser-shot {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1.91;
+  margin-block-end: 1.25rem;
+  border-radius: 8px;
+  object-fit: cover;
+  background-color: var(--surface-1);
+}
+
+.tz-laser-wait p {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  color: var(--ink-muted);
+}
+
+.tz-laser-wait span {
+  display: block;
+  block-size: 0.75rem;
+  margin-block-start: 1rem;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.tz-laser-wait span:nth-child(3) {
+  inline-size: 72%;
+}
+
+.tz-laser-wait span:nth-child(4) {
+  inline-size: 48%;
+}
+
 .tz-store-host {
   font-family: var(--font-sans);
   font-weight: 400;
-  font-size: 1.25rem;
+  font-size: 1.125rem;
+  line-height: 1.35;
   color: var(--ink);
 }
 
-.tz-store-report dl {
+.tz-laser-body dl {
   margin-block-start: 0.75rem;
   border-block-end: 1px solid var(--border);
 }
@@ -1019,13 +1118,30 @@ form[data-step="plan"] .tz-step-row {
     gap: 0;
   }
 
+  .tz-store-bar .tz-step-field {
+    flex: none;
+  }
+
   .tz-store-go {
     block-size: 3.25rem;
   }
 }
 
+@media (max-width: 520px) {
+  .tz-laser {
+    padding-block-start: 7rem;
+  }
+
+  .tz-laser-beam {
+    inset-inline: -1.25rem;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 2.5rem, #000 calc(100% - 4rem), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 2.5rem, #000 calc(100% - 4rem), transparent);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .tz-store-report {
+  .tz-laser-screen,
+  .tz-laser-body {
     animation: none;
   }
 }

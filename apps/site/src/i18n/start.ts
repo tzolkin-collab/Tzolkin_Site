@@ -93,6 +93,11 @@ const en: StartCopy = {
       hint: "If you do, we look at it right now and suggest a plan.",
       option: { yes: "I already have a store", no: "Not yet" },
     },
+    storeUrl: {
+      title: "What is your store's address?",
+      hint: "Optional. Paste it and we look at your store right now, then suggest a plan.",
+      option: {},
+    },
     spend: {
       title: "How much do you spend on ads per month?",
       hint: "A range is enough. It tells us how many variations make sense for your account.",
@@ -141,7 +146,7 @@ const en: StartCopy = {
     },
   },
   store: {
-    yesSub: "Paste the address and we take a look",
+    yesSub: "Next we ask for the address, if you want us to take a look",
     noSub: "We build it: the website with checkout comes with the plan",
     url: "Store address",
     placeholder: "yourstore.com",
@@ -199,7 +204,7 @@ const en: StartCopy = {
     plan: "Plan",
     name: "Name",
     email: "Reply to",
-    short: { store: "Store", spend: "Ad spend", platforms: "Platforms", sells: "Sells", listings: "Properties a month", needs: "Needs", cadence: "Videos a month", kind: "Type", promote: "Shows" },
+    short: { store: "Store", storeUrl: "Address", spend: "Ad spend", platforms: "Platforms", sells: "Sells", listings: "Properties a month", needs: "Needs", cadence: "Videos a month", kind: "Type", promote: "Shows" },
     edit: (label) => `Change: ${label}`,
     notes: ["No payment now.", "We reply by e-mail with the scope and the price.", "You approve before anything starts."],
     keys: "Number keys choose an answer. Enter continues.",
@@ -250,6 +255,11 @@ const pt: StartCopy = {
       hint: "Se tiver, a gente olha a sua loja agora e já te indica um plano.",
       option: { yes: "Já tenho loja", no: "Ainda não tenho" },
     },
+    storeUrl: {
+      title: "Qual o endereço da sua loja?",
+      hint: "É opcional. Se você colar, a gente olha a sua loja agora e já te indica um plano.",
+      option: {},
+    },
     spend: {
       title: "Quanto você investe em anúncios por mês?",
       hint: "Uma faixa basta. Ela indica quantas variações fazem sentido para a sua conta.",
@@ -298,7 +308,7 @@ const pt: StartCopy = {
     },
   },
   store: {
-    yesSub: "Cole o endereço e a gente dá uma olhada",
+    yesSub: "No próximo passo você cola o endereço, se quiser que a gente olhe",
     noSub: "A gente monta: o site com checkout já vem no plano",
     url: "Endereço da loja",
     placeholder: "sualoja.com.br",
@@ -356,7 +366,7 @@ const pt: StartCopy = {
     plan: "Plano",
     name: "Nome",
     email: "Resposta para",
-    short: { store: "Loja", spend: "Investimento", platforms: "Plataformas", sells: "Vende", listings: "Imóveis por mês", needs: "Precisa de", cadence: "Vídeos por mês", kind: "Tipo", promote: "Mostra" },
+    short: { store: "Loja", storeUrl: "Endereço", spend: "Investimento", platforms: "Plataformas", sells: "Vende", listings: "Imóveis por mês", needs: "Precisa de", cadence: "Vídeos por mês", kind: "Tipo", promote: "Mostra" },
     edit: (label) => `Alterar: ${label}`,
     notes: ["Sem pagamento agora.", "Respondemos por e-mail com o escopo e o preço.", "Você aprova antes de qualquer coisa começar."],
     keys: "As teclas de número escolhem a resposta. Enter continua.",

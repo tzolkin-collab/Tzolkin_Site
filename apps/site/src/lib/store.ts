@@ -7,6 +7,9 @@ import type { PlanId } from "./plans";
 
 export interface StoreCheck {
   host: string;
+  /** The page title and its share image (og:image), to show the store back to its owner. */
+  title: string;
+  image: string | null;
   /** Store platform, when its fingerprints are on the page. */
   platform: string | null;
   /** Products in the catalog, when the platform exposes the count. */

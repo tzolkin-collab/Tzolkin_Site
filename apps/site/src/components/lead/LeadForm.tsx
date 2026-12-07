@@ -8,14 +8,22 @@ import { recommend } from "@/lib/store";
 import { CONTACT, EMAIL, FLOW, leadMailto, parseLead, SEGMENTS, type Answers, type Question, type Segment } from "@/lib/lead";
 import { track } from "@/lib/track";
 import { SegmentMarks } from "./SegmentMarks";
-import { StoreQuestion, type StoreState } from "./StoreQuestion";
+import { StoreAddress, StoreQuestion, type StoreState } from "./StoreQuestion";
 
 const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL;
 /** Steps around the questions of each kind of business: the kind itself, the plan, the name, the contact. */
 const FIXED = 4;
-const total = (segment: Segment | null) => (segment ? FLOW[segment].length : 2) + FIXED;
+/** Asked right after "I already have a store". It is not an answer of its own: the address is the lead's link. */
+const STORE_URL: Question = { id: "storeUrl", pick: "url", options: [] };
+/** The questions of a kind of business, with the address step in place when the visitor has a store. */
+function flow(segment: Segment | null, answers: Answers): readonly Question[] {
+  if (!segment) return [];
+  const list: readonly Question[] = FLOW[segment];
+  return answers.store?.[0] === "yes" ? list.flatMap((q) => (q.id === "store" ? [q, STORE_URL] : [q])) : list;
+}
+const total = (segment: Segment | null, answers: Answers) => (segment ? flow(segment, answers).length : 2) + FIXED;
 /** Progress survives a reload in this tab. Nothing leaves the browser until the request is sent. */
-const STORE = "tz-start-v4";
+const STORE = "tz-start-v5";
 /** Mistyped e-mail domains worth a second look. */
 const DOMAIN_FIX: Record<string, string> = {
   "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gmal.com": "gmail.com", "gmail.con": "gmail.com", "gmail.co": "gmail.com", "gmail.com.br": "gmail.com",
@@ -77,8 +85,8 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
         setWebsite(saved.website ?? "");
         setEmail(saved.email ?? "");
         setNote(saved.note ?? "");
-        setStep(Math.min(saved.step ?? 0, total(saved.segment) - 1));
-        setReached(Math.min(saved.reached ?? 0, total(saved.segment) - 1));
+        setStep(Math.min(saved.step ?? 0, total(saved.segment, saved.answers ?? {}) - 1));
+        setReached(Math.min(saved.reached ?? 0, total(saved.segment, saved.answers ?? {}) - 1));
       }
     } catch {
       // Unreadable or blocked storage: start from the first question.
@@ -118,8 +126,8 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
     window.scrollTo({ top: 0 });
   }, [step]);
 
-  const questions: readonly Question[] = segment ? FLOW[segment] : [];
-  const TOTAL = total(segment);
+  const questions = flow(segment, answers);
+  const TOTAL = total(segment, answers);
   const planStep = TOTAL - 3;
   const brandStep = TOTAL - 2;
   const question = step >= 1 && step < planStep ? questions[step - 1] : undefined;
@@ -130,7 +138,11 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
   async function analyze() {
     setStore({ status: "loading" });
     try {
-      const res = await fetch("/api/store-check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url: website }) });
+      // The answer often arrives before the light has landed: hold it until the screen is built.
+      const [res] = await Promise.all([
+        fetch("/api/store-check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url: website }) }),
+        new Promise((done) => setTimeout(done, 2400)),
+      ]);
       if (!res.ok) throw new Error(String(res.status));
       setStore({ status: "done", check: await res.json() });
       track("store_check", { locale });
@@ -156,7 +168,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
 
   const check = (): string | null => {
     if (step === 0) return segment ? null : "segment";
-    if (question) return (answers[question.id]?.length ?? 0) > 0 ? null : question.id;
+    if (question) return question.pick === "url" || (answers[question.id]?.length ?? 0) > 0 ? null : question.id;
     if (step === planStep) return plan ? null : "plan";
     if (step === brandStep) return brand.trim().length < 2 ? "brand" : null;
     return EMAIL.test(email.trim()) ? null : "email";
@@ -281,14 +293,17 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
           copy={t.store}
           option={copy.option}
           value={picked[0]}
+          onPick={(v) => {
+            setAnswers((a) => ({ ...a, [question.id]: [v] }));
+            go(step + 1);
+          }}
+        />
+      ) : question.pick === "url" ? (
+        <StoreAddress
+          copy={t.store}
           url={website}
           state={store}
           rec={rec ?? recommend(answers.spend?.[0], true, null)}
-          onPick={(v) => {
-            setError(null);
-            setAnswers((a) => ({ ...a, [question.id]: [v] }));
-            if (v === "no") go(step + 1);
-          }}
           onUrl={(v) => {
             setWebsite(v);
             if (store.status !== "idle") setStore({ status: "idle" });
@@ -396,7 +411,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
     );
   }
 
-  const names = (q: Question) => (answers[q.id] ?? []).map((id) => t.questions[q.id].option[id]).join(", ");
+  const names = (q: Question) => (q.pick === "url" ? website.trim() : (answers[q.id] ?? []).map((id) => t.questions[q.id].option[id]).join(", "));
   const rows: SummaryRow[] = [
     { step: 0, label: t.summary.business, value: segment ? t.segment.option[segment].title : "" },
     ...questions.map((q, i) => ({ step: i + 1, label: t.summary.short[q.id], value: names(q) })),

@@ -91,6 +91,21 @@ async function shopifyProducts(url: URL): Promise<number | null> {
   }
 }
 
+const text = (s: string) => s.replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim().slice(0, 90);
+
+/** The og:image of the page, as an https address. */
+function shareImage(html: string, page: URL): string | null {
+  const tag = /<meta[^>]+(?:property|name)=["']og:image(?::secure_url)?["'][^>]*>/i.exec(html)?.[0];
+  const src = tag && /content=["']([^"']+)["']/i.exec(tag)?.[1];
+  if (!src) return null;
+  try {
+    const url = new URL(src.replace(/&amp;/g, "&"), page);
+    return url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as { url?: unknown } | null;
   const raw = typeof body?.url === "string" ? body.url.trim().slice(0, 300) : "";
@@ -109,6 +124,8 @@ export async function POST(request: Request) {
   const platform = PLATFORMS.find(([, sign]) => sign.test(html))?.[0] ?? null;
   const check: StoreCheck = {
     host: url.hostname.replace(/^www\./, ""),
+    title: text(/<title[^>]*>([^<]{1,200})/i.exec(html)?.[1] ?? ""),
+    image: shareImage(html, url),
     platform,
     products: platform === "Shopify" ? await shopifyProducts(url) : null,
     meta: /connect\.facebook\.net|fbq\(|facebook-pixel/i.test(html),
