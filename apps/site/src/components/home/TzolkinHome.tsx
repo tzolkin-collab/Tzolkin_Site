@@ -2,7 +2,7 @@
 
 import { SegmentMarks } from "@/components/lead/SegmentMarks";
 import { SEGMENTS } from "@/lib/lead";
-import { FEATURES, money, monthly, PLAN, PLAN_NAME, PLANS, type PlanId } from "@/lib/plans";
+import { FEATURES, money, monthly, PLAN, PLAN_NAME, PLANS, PRICE, type PlanId, type Region } from "@/lib/plans";
 import { useEffect, useRef, useState } from "react";
 import {
   FRAMES_MANIFEST,
@@ -31,6 +31,7 @@ const PROOF_EXAMPLES: readonly (readonly string[])[] = [
 
 export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
   const t = homeCopy[locale];
+  const region: Region = locale === "pt" ? "BR" : "US";
   const reels = HERO_PHONE_REELS.map((reel, i) => ({ ...reel, ...t.reels[i] }));
   const rootRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<TzolkinEngineController | null>(null);
@@ -572,17 +573,16 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                   <tr>
                     <td />
                     {PLANS.map((id) => {
-                      const plan = PLAN[id];
-                      const total = monthly(plan);
+                      const total = monthly(id, region);
                       return (
                         <th key={id} scope="col" data-plan={id}>
                           <span className="plan-name">{PLAN_NAME[id]}</span>
                           <span className="plan-tagline">{t.plans.tagline[id]}</span>
                           <span className="plan-price">
-                            <span className="plan-amount">{money(plan.perVideo)}</span>
+                            <span className="plan-amount">{money(PRICE[region][id].perVideo, region)}</span>
                             <span className="plan-unit">{t.plans.perVideo}</span>
                           </span>
-                          <span className="plan-total">{total === null ? t.plans.onDemand : t.plans.perMonth(money(total))}</span>
+                          <span className="plan-total">{total === null ? t.plans.onDemand : t.plans.perMonth(money(total, region))}</span>
                           <a className="btn2 plan-cta tz-focus" href={`${base[locale]}/start?plan=${id}`} data-cta={`plan-${id}`}>
                             {t.plans.choose(PLAN_NAME[id])}
                           </a>
@@ -602,6 +602,17 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                       ))}
                     </tr>
                   ))}
+                  <tr>
+                    <th scope="row">
+                      {t.plans.extra}
+                      <span className="plan-row-note">{t.plans.extraNote}</span>
+                    </th>
+                    {PLANS.map((id) => (
+                      <td key={id} data-plan={id} className="plan-count">
+                        {money(PRICE[region][id].extra, region)}
+                      </td>
+                    ))}
+                  </tr>
                   {FEATURES.map((feature) => (
                     <tr key={feature}>
                       <th scope="row">{t.plans.feature[feature]}</th>

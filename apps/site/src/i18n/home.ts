@@ -41,6 +41,8 @@ export interface HomeCopy {
     onDemand: string;
     videos: string;
     statics: string;
+    extra: string;
+    extraNote: string;
     onDemandCell: string;
     choose: (name: string) => string;
     show: string;
@@ -113,9 +115,11 @@ const en: HomeCopy = {
     lead: "The more videos a month, the less each one costs. On any plan you can ask us to change anything you want.",
     perVideo: "per video",
     perMonth: (total) => `${total} a month`,
-    onDemand: "Pay only for what you order",
+    onDemand: "No monthly fee",
     videos: "Videos a month",
     statics: "Static images a month",
+    extra: "Extra video",
+    extraNote: "Beyond the plan, ordered on demand",
     onDemandCell: "On demand",
     choose: (name) => `Choose ${name}`,
     show: "See plan",
@@ -127,7 +131,7 @@ const en: HomeCopy = {
     },
     feature: {
       changes: "Change anything you want",
-      app: "App to see the results",
+      app: "App with metrics tracking (Instagram, Meta, Google and others)",
       site: "Professional website on your own domain",
       seo: "Full SEO",
       tagging: "Funnel tagging",
@@ -234,9 +238,11 @@ const pt: HomeCopy = {
     lead: "Quanto mais vídeos no mês, menos custa cada um. E em qualquer plano você pode pedir para alterar o que quiser.",
     perVideo: "por vídeo",
     perMonth: (total) => `${total} por mês`,
-    onDemand: "Você paga só o que pedir",
+    onDemand: "Sem mensalidade",
     videos: "Vídeos por mês",
     statics: "Imagens estáticas por mês",
+    extra: "Vídeo adicional",
+    extraNote: "Fora do plano, pedido sob demanda",
     onDemandCell: "Sob demanda",
     choose: (name) => `Quero o ${name}`,
     show: "Ver plano",
@@ -248,7 +254,7 @@ const pt: HomeCopy = {
     },
     feature: {
       changes: "Alterar o que quiser",
-      app: "App para ver o resultado",
+      app: "App com marcação das métricas (Instagram, Meta, Google e outras)",
       site: "Site profissional com domínio próprio",
       seo: "SEO completo",
       tagging: "Tagueamento do funil",

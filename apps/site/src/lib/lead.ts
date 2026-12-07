@@ -4,7 +4,7 @@
  * Everything here is ids: the words shown to people live in src/i18n/start.ts.
  */
 
-import { PLAN, PLAN_CHOICES, PLAN_NAME, PLANS, money, type PlanChoice, type PlanId } from "./plans";
+import { PLAN, PLAN_CHOICES, PLAN_NAME, PLANS, PRICE, money, type PlanChoice, type PlanId, type Region } from "./plans";
 
 export const SEGMENTS = ["online", "realestate", "youtube", "local"] as const;
 export type Segment = (typeof SEGMENTS)[number];
@@ -102,10 +102,10 @@ const OPTION_LABEL: Record<string, string> = {
   products: "Products", place: "The place", offers: "Offers and sales", brand: "The brand",
 };
 
-function planLabel(p: PlanChoice): string {
+function planLabel(p: PlanChoice, region: Region): string {
   if (!(PLANS as readonly string[]).includes(p)) return PLAN_NAME[p];
   const plan = PLAN[p as PlanId];
-  return `${PLAN_NAME[p]} (${money(plan.perVideo)} per video${plan.videos ? `, ${plan.videos} videos + ${plan.statics} statics a month` : ", on demand"})`;
+  return `${PLAN_NAME[p]} (${money(PRICE[region][p as PlanId].perVideo, region)} per video${plan.videos ? `, ${plan.videos} videos + ${plan.statics} statics a month` : ", on demand"})`;
 }
 
 /** The lead as lines of text, one answer per line. */
@@ -115,7 +115,7 @@ export function describeLead(l: Lead): string[] {
     `Business: ${SEGMENT_LABEL[l.segment]}`,
     `Region: ${l.region}`,
     ...Object.entries(l.answers).map(([q, a]) => `${QUESTION_LABEL[q] ?? q}: ${a.map(label).join(", ")}`),
-    `Plan: ${planLabel(l.plan)}`,
+    `Plan: ${planLabel(l.plan, l.region)}`,
     `Brand: ${l.brand}`,
     `Link: ${l.website || "-"}`,
     `Reply to: ${l.email}`,

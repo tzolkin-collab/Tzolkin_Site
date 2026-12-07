@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { base, type Locale } from "@/i18n/home";
 import { startCopy, type StartCopy } from "@/i18n/start";
-import { money, PLAN, PLAN_CHOICES, PLAN_NAME, PLANS, type PlanChoice } from "@/lib/plans";
+import { money, PLAN, PLAN_CHOICES, PLAN_NAME, PLANS, PRICE, type PlanChoice, type Region } from "@/lib/plans";
 import { CONTACT, EMAIL, FLOW, leadMailto, parseLead, SEGMENTS, type Answers, type Question, type Segment } from "@/lib/lead";
 import { track } from "@/lib/track";
 import { SegmentMarks } from "./SegmentMarks";
@@ -42,6 +42,7 @@ function Radio({ on }: { on: boolean }) {
  */
 export function LeadForm({ initialSegment = null, initialPlan = null, locale = "en" }: { initialSegment?: Segment | null; initialPlan?: PlanChoice | null; locale?: Locale }) {
   const t = startCopy[locale];
+  const region: Region = locale === "pt" ? "BR" : "US";
   const [segment, setSegment] = useState<Segment | null>(initialSegment);
   // Arriving from a link that already says the kind of business skips the first question.
   const [step, setStep] = useState(initialSegment ? 1 : 0);
@@ -140,7 +141,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
   };
 
   async function send() {
-    const raw = { segment, region: locale === "pt" ? "BR" : "US", answers, plan, brand, website, email, note, company_fax: fax };
+    const raw = { segment, region, answers, plan, brand, website, email, note, company_fax: fax };
     const parsed = parseLead(raw);
     if ("field" in parsed) return setError(parsed.field);
     setState({ kind: "sending" });
@@ -281,7 +282,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
     const choices: { id: PlanChoice; sub: string; price?: string }[] = [
       ...PLANS.map((id) => {
         const p = PLAN[id];
-        return { id, sub: p.videos ? t.plan.month(p.videos, p.statics ?? 0) : t.plan.onDemand, price: `${money(p.perVideo)} ${t.plan.perVideo}` };
+        return { id, sub: p.videos ? t.plan.month(p.videos, p.statics ?? 0) : t.plan.onDemand, price: `${money(PRICE[region][id].perVideo, region)} ${t.plan.perVideo}` };
       }),
       { id: "enterprise", sub: t.plan.enterprise },
       { id: "unsure", sub: t.plan.unsureSub },

@@ -1,6 +1,8 @@
 /**
  * The base plans, as Gustavo drew them in Excalidraw (Dec 2026).
- * Prices are per video, in the currency of the drawing ("$"); the monthly total is videos × price.
+ * Prices are per video and differ by region: dollars on the English site, reais on /pt
+ * (the reais prices are Gustavo's own numbers, not a conversion). The monthly total is videos × price.
+ * A video beyond the plan's monthly volume costs `extra`.
  * Change numbers here only: the home table, the request form and the lead message all read this file.
  * Words shown to people live in src/i18n (home.ts and start.ts).
  */
@@ -19,7 +21,6 @@ export interface Plan {
   /** Videos a month; null = on demand. */
   videos: number | null;
   statics: number | null;
-  perVideo: number;
   includes: readonly Feature[];
 }
 
@@ -27,17 +28,44 @@ const STARTER: readonly Feature[] = ["changes", "app", "site", "seo", "tagging",
 const PRO: readonly Feature[] = [...STARTER, "weekend", "social"];
 
 export const PLAN: Record<PlanId, Plan> = {
-  free: { videos: null, statics: null, perVideo: 50, includes: ["changes", "app"] },
-  starter: { videos: 8, statics: 12, perVideo: 25, includes: STARTER },
-  pro: { videos: 16, statics: 31, perVideo: 22, includes: PRO },
-  master: { videos: 31, statics: 31, perVideo: 18, includes: [...PRO, "sla", "ads"] },
+  free: { videos: null, statics: null, includes: ["changes", "app"] },
+  starter: { videos: 8, statics: 12, includes: STARTER },
+  pro: { videos: 16, statics: 31, includes: PRO },
+  master: { videos: 31, statics: 31, includes: [...PRO, "sla", "ads"] },
 };
 
 export const PLAN_NAME: Record<PlanChoice, string> = {
   free: "Free", starter: "Starter", pro: "Pro", master: "Master", enterprise: "Enterprise", unsure: "Not sure yet",
 };
 
-export const money = (n: number) => `$${n}`;
+export type Region = "US" | "BR";
+
+export interface Price {
+  perVideo: number;
+  /** One more video in a month, beyond the plan's volume. */
+  extra: number;
+}
+
+/** 🟡 `extra` equals the plan's own price per video until Gustavo sets it apart. */
+export const PRICE: Record<Region, Record<PlanId, Price>> = {
+  US: {
+    free: { perVideo: 50, extra: 50 },
+    starter: { perVideo: 25, extra: 25 },
+    pro: { perVideo: 22, extra: 22 },
+    master: { perVideo: 18, extra: 18 },
+  },
+  BR: {
+    free: { perVideo: 120, extra: 120 },
+    starter: { perVideo: 100, extra: 100 },
+    pro: { perVideo: 60, extra: 60 },
+    master: { perVideo: 50, extra: 50 },
+  },
+};
+
+export const money = (n: number, region: Region) => (region === "BR" ? `R$ ${n.toLocaleString("pt-BR")}` : `$${n.toLocaleString("en-US")}`);
 
 /** Monthly total, or null for the on-demand plan. */
-export const monthly = (p: Plan) => (p.videos === null ? null : p.videos * p.perVideo);
+export const monthly = (id: PlanId, region: Region) => {
+  const { videos } = PLAN[id];
+  return videos === null ? null : videos * PRICE[region][id].perVideo;
+};

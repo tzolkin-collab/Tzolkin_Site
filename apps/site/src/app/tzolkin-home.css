@@ -1721,11 +1721,13 @@
   .tz-home .plan-price {
     display: flex;
     align-items: baseline;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.125rem 0.5rem;
     margin-block-start: var(--space-3);
   }
 
   .tz-home .plan-amount {
+    white-space: nowrap;
     font-family: var(--font-sans);
     font-weight: 300;
     font-size: var(--text-h2);
@@ -1788,6 +1790,12 @@
 
   .tz-home .plan-count {
     font-variant-numeric: tabular-nums;
+  }
+
+  .tz-home .plan-row-note {
+    display: block;
+    font-size: 0.8125rem;
+    color: #7a7a85;
   }
 
   .tz-home .plans-enterprise {
