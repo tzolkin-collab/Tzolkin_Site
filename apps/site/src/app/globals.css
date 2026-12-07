@@ -1094,6 +1094,8 @@ form[data-step="plan"] .tz-step-row {
 }
 
 .tz-store-fact dd {
+  flex: none;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;

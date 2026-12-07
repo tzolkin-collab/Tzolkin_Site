@@ -47,7 +47,10 @@ export function StoreQuestion({ copy, option, value, onPick }: { copy: StartCopy
   );
 }
 
-/** The store itself, scaled down. It comes through /api/store-preview, because stores forbid being framed directly. */
+/**
+ * The store itself, scaled down. It comes through /api/store-preview, because stores forbid being framed directly.
+ * That response sandboxes itself by header, so the frame carries no `sandbox` attribute (some embedded browsers refuse those).
+ */
 function Preview({ check, show }: { check: StoreCheck | null; show: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.4);
@@ -72,7 +75,6 @@ function Preview({ check, show }: { check: StoreCheck | null; show: boolean }) {
         <iframe
           src={`/api/store-preview?url=${encodeURIComponent(check.url)}`}
           title={check.host}
-          sandbox="allow-scripts"
           referrerPolicy="no-referrer"
           tabIndex={-1}
           style={{ inlineSize: PREVIEW_W, blockSize: PREVIEW_W * 0.625, transform: `scale(${scale})` }}

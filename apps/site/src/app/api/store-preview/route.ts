@@ -10,7 +10,7 @@ const headers = (scripts: boolean) => ({
   "content-type": "text/html; charset=utf-8",
   // `sandbox` gives the page an opaque origin, away from our cookies and storage, even if someone opens this address directly.
   "content-security-policy": `sandbox${scripts ? " allow-scripts" : ""}; frame-ancestors 'self'`,
-  "cache-control": "private, max-age=300",
+  "cache-control": "no-store",
   "referrer-policy": "no-referrer",
   "x-robots-tag": "noindex",
   "x-content-type-options": "nosniff",
