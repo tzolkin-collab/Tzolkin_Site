@@ -1006,7 +1006,7 @@ form[data-step="plan"] .tz-step-row {
 
 /* The store itself, laid out at desktop width and scaled down to fit. Its room is held from the start. */
 .tz-laser-view {
-  margin-block-start: 1.25rem;
+  margin-block-end: 1.25rem;
 }
 
 /* The pages of the store the preview tours. They wait, dimmed, until the preview arrives. */

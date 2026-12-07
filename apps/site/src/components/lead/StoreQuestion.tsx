@@ -10,7 +10,7 @@ const LaserFlow = dynamic(() => import("@/components/effects/LaserFlow"), { ssr:
 
 export type StoreState = { status: "idle" } | { status: "loading" } | { status: "error" } | { status: "done"; check: StoreCheck };
 
-/** The screen is filled one line at a time: five findings, then the preview of the store. */
+/** The screen is filled from the top: the preview of the store, then five findings, one line at a time. */
 const FACTS = 5;
 const STEPS = FACTS + 1;
 const STEP_MS = 170;
@@ -84,11 +84,6 @@ function Preview({ check, show, home, lang }: { check: StoreCheck | null; show: 
     return () => ro.disconnect();
   }, []);
 
-  // The preview is the last thing to arrive: bring it into view if it landed below the fold.
-  useEffect(() => {
-    if (show && !reducedMotion()) box.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [show]);
-
   // Open the next tab after a while; after the last one, come back to the first and stop.
   const count = pages.length;
   useEffect(() => {
@@ -143,7 +138,7 @@ function Preview({ check, show, home, lang }: { check: StoreCheck | null; show: 
 
 /**
  * The store's address, optional. With an address, a beam of light falls and builds a screen;
- * the screen then fills in one finding at a time and ends on a preview of the store.
+ * the screen opens on a preview of the store and then fills in one finding at a time.
  */
 export function StoreAddress({ copy, lang, url, state, onUrl, onAnalyze }: { copy: StartCopy["store"]; lang: string; url: string; state: StoreState; onUrl: (url: string) => void; onAnalyze: () => void }) {
   const screen = useRef<HTMLDivElement>(null);
@@ -230,15 +225,16 @@ export function StoreAddress({ copy, lang, url, state, onUrl, onAnalyze }: { cop
               <b>{host}</b>
             </div>
             <div className="tz-laser-body">
+              <Preview check={check} show={filled >= 1} home={copy.home} lang={lang} />
               <h2 className="tz-store-host" data-on={check ? "" : undefined}>
                 {check ? check.name || check.title || check.host : copy.analyzing}
               </h2>
               <dl>
                 {facts.map(([label, text, on], i) => (
-                  <div key={label} className="tz-store-fact" data-on={(filled > i && on) || undefined} data-filled={filled > i || undefined}>
+                  <div key={label} className="tz-store-fact" data-on={(filled > i + 1 && on) || undefined} data-filled={filled > i + 1 || undefined}>
                     <dt>{label}</dt>
                     <dd>
-                      {filled > i ? (
+                      {filled > i + 1 ? (
                         <>
                           <Mark on={on} />
                           {text}
@@ -250,7 +246,6 @@ export function StoreAddress({ copy, lang, url, state, onUrl, onAnalyze }: { cop
                   </div>
                 ))}
               </dl>
-              <Preview check={check} show={filled >= STEPS} home={copy.home} lang={lang} />
             </div>
           </div>
         </div>
