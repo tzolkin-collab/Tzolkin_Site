@@ -3,8 +3,6 @@
  * The first answer is the kind of business; each kind has its own two questions.
  * Everything here is ids: the words shown to people live in src/i18n/start.ts.
  */
-export const TRACKS = { "test-batch": "Test Batch", "scale-engine": "Scale Engine" } as const;
-export type TrackId = keyof typeof TRACKS;
 
 export const SEGMENTS = ["online", "realestate", "youtube", "local"] as const;
 export type Segment = (typeof SEGMENTS)[number];
@@ -42,8 +40,6 @@ export interface Lead {
   segment: Segment;
   /** Which version of the site the request came from. It also says the currency of the spend range. */
   region: "US" | "BR";
-  /** Set when the visitor came from an offer button. */
-  track: TrackId | null;
   answers: Answers;
   brand: string;
   website: string;
@@ -76,9 +72,8 @@ export function parseLead(input: unknown): { lead: Lead } | { field: LeadField }
   const email = s(d.email, 200).toLowerCase();
   if (brand.length < 2) return { field: "brand" };
   if (!EMAIL.test(email)) return { field: "email" };
-  const track = s(d.track, 20);
   return {
-    lead: { segment, region: d.region === "BR" ? "BR" : "US", track: track in TRACKS ? (track as TrackId) : null, answers, brand, website: s(d.website, 200), email, note: s(d.note, 1500) },
+    lead: { segment, region: d.region === "BR" ? "BR" : "US", answers, brand, website: s(d.website, 200), email, note: s(d.note, 1500) },
   };
 }
 
@@ -106,7 +101,6 @@ export function describeLead(l: Lead): string[] {
   return [
     `Business: ${SEGMENT_LABEL[l.segment]}`,
     `Region: ${l.region}`,
-    ...(l.track ? [`Offer: ${TRACKS[l.track]}`] : []),
     ...Object.entries(l.answers).map(([q, a]) => `${QUESTION_LABEL[q] ?? q}: ${a.map(label).join(", ")}`),
     `Brand: ${l.brand}`,
     `Link: ${l.website || "-"}`,

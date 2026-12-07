@@ -4,14 +4,12 @@ import { LeadForm } from "@/components/lead/LeadForm";
 import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
 import { base, type Locale } from "@/i18n/home";
 import { startCopy } from "@/i18n/start";
-import { SEGMENTS, TRACKS, type Segment, type TrackId } from "@/lib/lead";
+import { SEGMENTS, type Segment } from "@/lib/lead";
 
 /** The request page, the same in both languages: a quiet header and one question at a time. */
-export function StartView({ locale, track, segment }: { locale: Locale; track?: string; segment?: string }) {
+export function StartView({ locale, segment }: { locale: Locale; segment?: string }) {
   const t = startCopy[locale];
-  const initialTrack = track && track in TRACKS ? (track as TrackId) : null;
-  // The offer buttons on the landing are ad offers, so they already say the kind of business.
-  const initialSegment = SEGMENTS.includes(segment as Segment) ? (segment as Segment) : initialTrack ? "online" : null;
+  const initialSegment = SEGMENTS.includes(segment as Segment) ? (segment as Segment) : null;
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -29,7 +27,7 @@ export function StartView({ locale, track, segment }: { locale: Locale; track?: 
       </header>
 
       <main className="tz-start-main mx-auto w-full max-w-[1200px] flex-1 px-5 lg:px-10">
-        <LeadForm initialSegment={initialSegment} initialTrack={initialTrack} locale={locale} />
+        <LeadForm initialSegment={initialSegment} locale={locale} />
       </main>
     </div>
   );

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { base, type Locale } from "@/i18n/home";
 import { startCopy, type StartCopy } from "@/i18n/start";
-import { CONTACT, EMAIL, FLOW, leadMailto, parseLead, SEGMENTS, type Answers, type Question, type Segment, type TrackId } from "@/lib/lead";
+import { CONTACT, EMAIL, FLOW, leadMailto, parseLead, SEGMENTS, type Answers, type Question, type Segment } from "@/lib/lead";
 import { track } from "@/lib/track";
 import { SegmentMarks } from "./SegmentMarks";
 
@@ -39,7 +39,7 @@ function Radio({ on }: { on: boolean }) {
  * One question per screen. The first answer (the kind of business) decides the next two.
  * Choices advance on their own; typed answers and multiple choices wait for Continue.
  */
-export function LeadForm({ initialSegment = null, initialTrack = null, locale = "en" }: { initialSegment?: Segment | null; initialTrack?: TrackId | null; locale?: Locale }) {
+export function LeadForm({ initialSegment = null, locale = "en" }: { initialSegment?: Segment | null; locale?: Locale }) {
   const t = startCopy[locale];
   const [segment, setSegment] = useState<Segment | null>(initialSegment);
   // Arriving from a link that already says the kind of business skips the first question.
@@ -100,7 +100,7 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  useEffect(() => track("lead_form_view", { segment: initialSegment ?? undefined, track: initialTrack ?? undefined, locale }), [initialSegment, initialTrack, locale]);
+  useEffect(() => track("lead_form_view", { segment: initialSegment ?? undefined, locale }), [initialSegment, locale]);
 
   // After moving between steps, put focus where the next answer goes.
   useEffect(() => {
@@ -122,10 +122,6 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
     if (to > step) track(step === 0 ? "lead_form_start" : "lead_step", { step: to + 1, segment: seg ?? undefined, locale });
   };
 
-  // An offer button already chose; otherwise the ad spend says where it makes sense to start.
-  const spend = segment === "online" ? answers.spend?.[0] : undefined;
-  const offer: TrackId | null = initialTrack ?? (spend ? (spend === "s1" || spend === "s2" ? "test-batch" : "scale-engine") : null);
-
   const choose = (seg: Segment) => {
     if (seg !== segment) setAnswers({});
     setSegment(seg);
@@ -140,12 +136,12 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
   };
 
   async function send() {
-    const raw = { segment, track: offer, region: locale === "pt" ? "BR" : "US", answers, brand, website, email, note, company_fax: fax };
+    const raw = { segment, region: locale === "pt" ? "BR" : "US", answers, brand, website, email, note, company_fax: fax };
     const parsed = parseLead(raw);
     if ("field" in parsed) return setError(parsed.field);
     setState({ kind: "sending" });
     // Ids only: nothing here identifies the person.
-    const props = { segment: parsed.lead.segment, track: parsed.lead.track ?? undefined, locale, ...Object.fromEntries(Object.entries(parsed.lead.answers).map(([q, a]) => [q, a.join("|")])) };
+    const props = { segment: parsed.lead.segment, locale, ...Object.fromEntries(Object.entries(parsed.lead.answers).map(([q, a]) => [q, a.join("|")])) };
     try {
       const res = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(raw) });
       if (res.ok) {
@@ -339,7 +335,6 @@ export function LeadForm({ initialSegment = null, initialTrack = null, locale = 
       current={step}
       reached={reached}
       segment={segment}
-      offer={offer ? { label: initialTrack ? t.summary.offer : t.summary.suggestion, value: t.summary.tracks[offer] } : null}
       onJump={go}
     />
   );
@@ -407,7 +402,7 @@ interface SummaryRow {
 }
 
 /** What has been answered so far, as label and value on hairlines. An answered row jumps back to its question. */
-function Summary({ copy, rows, current, reached, segment, offer, onJump }: { copy: StartCopy["summary"]; rows: SummaryRow[]; current: number; reached: number; segment: Segment | null; offer: { label: string; value: string } | null; onJump: (step: number) => void }) {
+function Summary({ copy, rows, current, reached, segment, onJump }: { copy: StartCopy["summary"]; rows: SummaryRow[]; current: number; reached: number; segment: Segment | null; onJump: (step: number) => void }) {
   return (
     <div className="tz-co-summary">
       <dl>
@@ -432,14 +427,6 @@ function Summary({ copy, rows, current, reached, segment, offer, onJump }: { cop
             </div>
           );
         })}
-        {offer && (
-          <div className="tz-co-row" data-offer="">
-            <dt>{offer.label}</dt>
-            <dd>
-              <span>{offer.value}</span>
-            </dd>
-          </div>
-        )}
       </dl>
       <ul className="tz-co-notes">
         {copy.notes.map((n) => (
