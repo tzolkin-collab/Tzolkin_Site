@@ -1,6 +1,6 @@
 /**
  * What a request is, shared by the form and the endpoint.
- * The first answer is the kind of business; each kind has its own two questions.
+ * The first answer is the kind of business; each kind has its own questions. A YouTube channel has none: its plan, name and link say enough.
  * Everything here is ids: the words shown to people live in src/i18n/start.ts.
  */
 
@@ -16,7 +16,7 @@ export interface Question {
   options: readonly string[];
 }
 
-/** The two questions each kind of business answers, in order. */
+/** The questions each kind of business answers, in order. */
 export const FLOW = {
   online: [
     { id: "spend", pick: "one", options: ["s1", "s2", "s3", "s4"] },
@@ -27,10 +27,7 @@ export const FLOW = {
     { id: "sells", pick: "many", options: ["launches", "ready", "rentals"] },
     { id: "listings", pick: "one", options: ["l1", "l2", "l3"] },
   ],
-  youtube: [
-    { id: "needs", pick: "many", options: ["thumbnails", "intros", "broll", "shorts"] },
-    { id: "cadence", pick: "one", options: ["c1", "c2", "c3"] },
-  ],
+  youtube: [],
   local: [
     { id: "kind", pick: "one", options: ["store", "factory", "food", "service"] },
     { id: "promote", pick: "many", options: ["products", "place", "offers", "brand"] },
@@ -89,7 +86,7 @@ export function parseLead(input: unknown): { lead: Lead } | { field: LeadField }
 const SEGMENT_LABEL: Record<Segment, string> = { online: "Sells online", realestate: "Sells real estate", youtube: "Makes YouTube videos", local: "Physical business" };
 const QUESTION_LABEL: Record<string, string> = {
   spend: "Monthly ad spend", platforms: "Ads run on", store: "Has an online store", sells: "Sells", listings: "Listings advertised per month",
-  needs: "Needs", cadence: "Videos published per month", kind: "Type of business", promote: "Wants to promote",
+  kind: "Type of business", promote: "Wants to promote",
 };
 const SPEND_LABEL = {
   US: { s1: "Under $10k", s2: "$10k–$50k", s3: "$50k–$200k", s4: "Over $200k" },
@@ -99,7 +96,6 @@ const OPTION_LABEL: Record<string, string> = {
   yes: "Yes", no: "No",
   meta: "Meta", tiktok: "TikTok", google: "Google / YouTube", other: "Other",
   launches: "New developments", ready: "Ready homes", rentals: "Rentals", l1: "1–5", l2: "6–20", l3: "More than 20",
-  thumbnails: "Thumbnails", intros: "Intros and stings", broll: "Scenes and B-roll", shorts: "Shorts", c1: "1–4", c2: "5–12", c3: "13 or more",
   store: "Store", factory: "Factory", food: "Restaurant or food", service: "Local service",
   products: "Products", place: "The place", offers: "Offers and sales", brand: "The brand",
 };

@@ -11,8 +11,12 @@ import { SegmentMarks } from "./SegmentMarks";
 import { StoreAddress, StoreQuestion, type StoreState } from "./StoreQuestion";
 
 const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL;
-/** Steps around the questions of each kind of business: the kind itself, the plan, the name, the contact. */
-const FIXED = 4;
+/** Steps around the questions of each kind of business: the kind itself, the name, the contact. The plan is a fourth, when it is asked. */
+const FIXED = 3;
+/** The plans a kind of business can pick. */
+const planChoices = (segment: Segment | null): readonly PlanChoice[] => (segment === "youtube" ? [...CREATOR_PLANS, "unsure"] : [...PLANS, "enterprise", "unsure"]);
+/** Someone who arrives from a plan's own button has already answered the plan question: it is not asked again. */
+const asksPlan = (segment: Segment | null, chosen: PlanChoice | null) => !(chosen && planChoices(segment).includes(chosen));
 /** Asked right after "I already have a store". It is not an answer of its own: the address is the lead's link. */
 const STORE_URL: Question = { id: "storeUrl", pick: "url", options: [] };
 /** The questions of a kind of business, with the address step in place when the visitor has a store. */
@@ -21,9 +25,9 @@ function flow(segment: Segment | null, answers: Answers): readonly Question[] {
   const list: readonly Question[] = FLOW[segment];
   return answers.store?.[0] === "yes" ? list.flatMap((q) => (q.id === "store" ? [q, STORE_URL] : [q])) : list;
 }
-const total = (segment: Segment | null, answers: Answers) => (segment ? flow(segment, answers).length : 2) + FIXED;
+const total = (segment: Segment | null, answers: Answers, chosen: PlanChoice | null) => (segment ? flow(segment, answers).length : 2) + FIXED + (asksPlan(segment, chosen) ? 1 : 0);
 /** Progress survives a reload in this tab. Nothing leaves the browser until the request is sent. */
-const STORE = "tz-start-v5";
+const STORE = "tz-start-v6";
 /** Mistyped e-mail domains worth a second look. */
 const DOMAIN_FIX: Record<string, string> = {
   "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gmal.com": "gmail.com", "gmail.con": "gmail.com", "gmail.co": "gmail.com", "gmail.com.br": "gmail.com",
@@ -85,8 +89,9 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
         setWebsite(saved.website ?? "");
         setEmail(saved.email ?? "");
         setNote(saved.note ?? "");
-        setStep(Math.min(saved.step ?? 0, total(saved.segment, saved.answers ?? {}) - 1));
-        setReached(Math.min(saved.reached ?? 0, total(saved.segment, saved.answers ?? {}) - 1));
+        const end = total(saved.segment, saved.answers ?? {}, initialPlan) - 1;
+        setStep(Math.min(saved.step ?? 0, end));
+        setReached(Math.min(saved.reached ?? 0, end));
       }
     } catch {
       // Unreadable or blocked storage: start from the first question.
@@ -127,10 +132,11 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
   }, [step]);
 
   const questions = flow(segment, answers);
-  const TOTAL = total(segment, answers);
-  const planStep = TOTAL - 3;
+  const TOTAL = total(segment, answers, initialPlan);
   const brandStep = TOTAL - 2;
-  const question = step >= 1 && step < planStep ? questions[step - 1] : undefined;
+  /** -1 when the plan came with the link and is not asked. */
+  const planStep = asksPlan(segment, initialPlan) ? TOTAL - 3 : -1;
+  const question = step >= 1 && step <= questions.length ? questions[step - 1] : undefined;
   const hasStore = answers.store?.[0] === "yes";
   // Only people who sell online get a suggestion: it comes from their ad spend and their store.
   const rec = segment === "online" && answers.store ? recommend(answers.spend?.[0], hasStore, store.status === "done" ? store.check : null) : null;
@@ -162,6 +168,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
 
   const choose = (seg: Segment) => {
     if (seg !== segment) setAnswers({});
+    if (plan && !planChoices(seg).includes(plan)) setPlan(null);
     setSegment(seg);
     go(1, seg);
   };
@@ -336,12 +343,12 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
   } else if (step === planStep) {
     ({ title, hint } = t.plan);
     const choices: { id: PlanChoice; sub: string; price?: string }[] = [
-      ...(segment === "youtube" ? CREATOR_PLANS : PLANS).map((id) => {
+      ...planChoices(segment).map((id) => {
+        if (id === "unsure") return { id, sub: t.plan.unsureSub };
+        if (id === "enterprise") return { id, sub: t.plan.enterprise };
         const p = PLAN[id];
         return { id, sub: p.videos ? t.plan.month(p.videos, p.statics ?? 0) : t.plan.onDemand, price: `${money(PRICE[region][id].perVideo, region)} ${t.plan.perVideo}` };
       }),
-      ...(segment === "youtube" ? [] : [{ id: "enterprise" as const, sub: t.plan.enterprise }]),
-      { id: "unsure", sub: t.plan.unsureSub },
     ];
     body = (
       <ul role="radiogroup" aria-labelledby="step-title">
@@ -364,20 +371,24 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
     );
   } else if (step === brandStep) {
     const copy = t.brand[segment ?? "online"];
-    ({ title, hint } = copy);
+    title = copy.title;
+    hint = hasStore ? "" : copy.hint;
     body = (
       <div className="flex flex-col gap-6">
         <label className="block">
           <span className="tz-step-label">{copy.brand}</span>
           <input data-step-focus="" value={brand} onChange={(e) => setBrand(e.target.value)} type="text" autoComplete="organization" className="tz-step-field" aria-invalid={error === "brand" || undefined} />
         </label>
-        <label className="block">
-          <span className="tz-step-label">
-            {copy.website}
-            {optional}
-          </span>
-          <input value={website} onChange={(e) => setWebsite(e.target.value)} type="text" inputMode="url" autoComplete="url" placeholder={copy.websitePlaceholder} className="tz-step-field" />
-        </label>
+        {/* Someone with a store was already asked for its address. */}
+        {!hasStore && (
+          <label className="block">
+            <span className="tz-step-label">
+              {copy.website}
+              {optional}
+            </span>
+            <input value={website} onChange={(e) => setWebsite(e.target.value)} type="text" inputMode="url" autoComplete="url" placeholder={copy.websitePlaceholder} className="tz-step-field" />
+          </label>
+        )}
       </div>
     );
   } else {
@@ -415,7 +426,8 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
   const rows: SummaryRow[] = [
     { step: 0, label: t.summary.business, value: segment ? t.segment.option[segment].title : "" },
     ...questions.map((q, i) => ({ step: i + 1, label: t.summary.short[q.id], value: names(q) })),
-    { step: planStep, label: t.summary.plan, value: plan ? (plan === "unsure" ? t.plan.unsure : PLAN_NAME[plan]) : "" },
+    // A plan that came with the link has no step to go back to: its row is shown, not clickable.
+    { step: planStep < 0 ? Number.MAX_SAFE_INTEGER : planStep, label: t.summary.plan, value: plan ? (plan === "unsure" ? t.plan.unsure : PLAN_NAME[plan]) : "" },
     { step: brandStep, label: t.summary.name, value: brand.trim() },
     { step: TOTAL - 1, label: t.summary.email, value: EMAIL.test(email.trim()) ? email.trim() : "" },
   ];
@@ -444,7 +456,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
         <h1 id="step-title" ref={heading} tabIndex={-1} className="tz-step-title">
           {title}
         </h1>
-        <p className="tz-step-hint">{hint}</p>
+        {hint && <p className="tz-step-hint">{hint}</p>}
         <div className="tz-step-body">{body}</div>
         {error && t.wrong[error] && (
           <p role="alert" className="tz-step-error">
@@ -473,7 +485,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
           {last ? (sending ? t.sending : t.send) : t.next}
         </button>
       </div>
-      {last ? <p className="tz-step-privacy">{t.privacy}</p> : step <= planStep && <p className="tz-step-keys">{t.summary.keys}</p>}
+      {last ? <p className="tz-step-privacy">{t.privacy}</p> : step < brandStep && <p className="tz-step-keys">{t.summary.keys}</p>}
     </form>
 
       {last && (
