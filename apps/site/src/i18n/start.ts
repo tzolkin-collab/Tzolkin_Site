@@ -24,7 +24,7 @@ export interface StartCopy {
   questions: Record<string, QuestionCopy>;
   brand: Record<Segment, { title: string; hint: string; brand: string; website: string; websitePlaceholder: string }>;
   contact: { title: string; hint: string; email: string; note: string; notePlaceholder: Record<Segment, string> };
-  /** The store question of people who sell online: its address, what we found there and the plan that follows. */
+  /** The store question of people who sell online: its address and what we found there. */
   store: {
     yesSub: string;
     noSub: string;
@@ -43,9 +43,10 @@ export interface StartCopy {
     tiktok: string;
     found: string;
     missing: string;
-    recTitle: string;
-    because: (reasons: string[]) => string;
-    reasons: Record<"spend" | "nostore" | "nopixel" | "catalog", string>;
+    /** The first tab of the preview, and the name step once the store told us the brand. */
+    home: string;
+    brandTitle: string;
+    brandHint: string;
   };
   plan: { title: string; hint: string; recommended: string; perVideo: string; month: (videos: number, statics: number) => string; onDemand: string; enterprise: string; unsure: string; unsureSub: string };
   /** Keyed by field or question id. */
@@ -158,14 +159,9 @@ const en: StartCopy = {
     tiktok: "TikTok Pixel",
     found: "Installed",
     missing: "Not found",
-    recTitle: "Suggested plan",
-    because: (reasons) => (reasons.length ? `${reasons.join("; ")}. You choose in the next step.` : "You choose in the next step."),
-    reasons: {
-      spend: "Based on what you spend on ads",
-      nostore: "it includes the website with checkout",
-      nopixel: "funnel tagging covers the pixel that is missing",
-      catalog: "your catalog is large enough for more videos",
-    },
+    home: "Home",
+    brandTitle: "Is this your brand?",
+    brandHint: "We found this name on your store. Fix it if it is different.",
   },
   plan: {
     recommended: "Suggested for you",
@@ -313,14 +309,9 @@ const pt: StartCopy = {
     tiktok: "Pixel do TikTok",
     found: "Instalado",
     missing: "Não encontrado",
-    recTitle: "Plano indicado",
-    because: (reasons) => (reasons.length ? `${reasons.join("; ")}. No próximo passo você escolhe.` : "No próximo passo você escolhe."),
-    reasons: {
-      spend: "Pelo quanto você investe em anúncio",
-      nostore: "já inclui o site com checkout",
-      nopixel: "o tagueamento do funil resolve o pixel que falta",
-      catalog: "seu catálogo é grande o bastante para mais vídeos",
-    },
+    home: "Início",
+    brandTitle: "É essa a sua marca?",
+    brandHint: "Achamos esse nome na sua loja. Se estiver diferente, é só corrigir.",
   },
   plan: {
     recommended: "Indicado para você",

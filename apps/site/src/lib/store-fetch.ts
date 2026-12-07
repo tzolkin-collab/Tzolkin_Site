@@ -6,6 +6,7 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 
+/** Enough of a page to read its head and menu. The preview asks for more, to get the whole page. */
 const MAX_BYTES = 700_000;
 export const TIMEOUT = 7000;
 
@@ -38,8 +39,8 @@ export async function publicUrl(raw: string): Promise<URL | null> {
   return url;
 }
 
-/** Follows redirects by hand so every hop is checked, and stops reading after MAX_BYTES. Null when the page cannot be read. */
-export async function readPage(start: URL): Promise<{ url: URL; html: string } | null> {
+/** Follows redirects by hand so every hop is checked, and stops reading after `max` bytes. Null when the page cannot be read. */
+export async function readPage(start: URL, max = MAX_BYTES): Promise<{ url: URL; html: string } | null> {
   try {
     let url = start;
     for (let hop = 0; hop < 4; hop++) {
@@ -58,7 +59,7 @@ export async function readPage(start: URL): Promise<{ url: URL; html: string } |
       const reader = res.body.getReader();
       const chunks: Uint8Array[] = [];
       let size = 0;
-      while (size < MAX_BYTES) {
+      while (size < max) {
         const { done, value } = await reader.read();
         if (done) break;
         chunks.push(value);

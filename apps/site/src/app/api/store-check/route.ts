@@ -29,6 +29,45 @@ async function shopifyProducts(url: URL): Promise<number | null> {
 
 const text = (s: string) => s.replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim().slice(0, 90);
 
+/** The name the store gives itself (og:site_name), which is the brand far more often than the page title is. */
+function siteName(html: string, title: string, host: string): string {
+  const tag = /<meta[^>]+(?:property|name)=["'](?:og:site_name|application-name)["'][^>]*>/i.exec(html)?.[0];
+  const stated = text((tag && /content=["']([^"']+)["']/i.exec(tag)?.[1]) || "").slice(0, 40);
+  if (stated) return stated;
+  // Otherwise the part of the title that matches the address ("Acme | Shoes for running" at acme.com), or a title short enough to be a name.
+  const parts = title.split(/\s+[|–—·-]\s+|:\s+/).map((p) => p.trim()).filter(Boolean);
+  const plain = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const word = plain(host.split(".")[0]);
+  const match = parts.find((p) => plain(p).length >= 3 && (word.includes(plain(p)) || plain(p).includes(word)));
+  return match ?? (parts.length === 1 && parts[0].length <= 30 ? parts[0] : "");
+}
+
+const NOT_A_PAGE = /cart|carrinho|sacola|login|entrar|conta|account|search|busca|checkout|wish|sign|cadastr|polic|politic|termos|terms|track|rastre|pedido|order|contato|contact|faq|ajuda|help/i;
+
+/** Two links from the store's own menu that lead to other pages of the same site. */
+function menuPages(html: string, home: URL): { label: string; url: string }[] {
+  const found: { label: string; url: string }[] = [];
+  for (const scope of [/<header\b[\s\S]*?<\/header>/i.exec(html)?.[0], /<nav\b[\s\S]*?<\/nav>/i.exec(html)?.[0], html]) {
+    if (!scope) continue;
+    for (const m of scope.matchAll(/<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
+      const label = text(m[2].replace(/<[^>]+>/g, " "));
+      let url: URL;
+      try {
+        url = new URL(m[1].replace(/&amp;/g, "&"), home);
+      } catch {
+        continue;
+      }
+      if (url.protocol !== "https:" || url.hostname !== home.hostname || url.pathname === "/" || url.pathname === home.pathname) continue;
+      if (label.length < 2 || label.length > 22 || NOT_A_PAGE.test(url.pathname) || NOT_A_PAGE.test(label)) continue;
+      if (found.some((f) => f.url === url.href || f.label.toLowerCase() === label.toLowerCase())) continue;
+      found.push({ label, url: url.href });
+      if (found.length === 2) return found;
+    }
+    if (found.length > 0) return found;
+  }
+  return found;
+}
+
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as { url?: unknown } | null;
   const raw = typeof body?.url === "string" ? body.url.trim().slice(0, 300) : "";
@@ -40,10 +79,14 @@ export async function POST(request: Request) {
 
   const { html, url } = page;
   const platform = PLATFORMS.find(([, sign]) => sign.test(html))?.[0] ?? null;
+  const host = url.hostname.replace(/^www\./, "");
+  const title = text(/<title[^>]*>([^<]{1,200})/i.exec(html)?.[1] ?? "");
   const check: StoreCheck = {
-    host: url.hostname.replace(/^www\./, ""),
+    host,
     url: url.href,
-    title: text(/<title[^>]*>([^<]{1,200})/i.exec(html)?.[1] ?? ""),
+    name: siteName(html, title, host),
+    pages: menuPages(html, url),
+    title,
     platform,
     products: platform === "Shopify" ? await shopifyProducts(url) : null,
     meta: /connect\.facebook\.net|fbq\(|facebook-pixel/i.test(html),

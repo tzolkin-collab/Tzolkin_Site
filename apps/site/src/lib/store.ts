@@ -10,6 +10,10 @@ export interface StoreCheck {
   /** The page the address ended on, shown back to its owner in the preview. */
   url: string;
   title: string;
+  /** The brand's name, when the page states it. */
+  name: string;
+  /** Up to two other pages from the store's own menu, for the preview to tour. */
+  pages: { label: string; url: string }[];
   /** Store platform, when its fingerprints are on the page. */
   platform: string | null;
   /** Products in the catalog, when the platform exposes the count. */

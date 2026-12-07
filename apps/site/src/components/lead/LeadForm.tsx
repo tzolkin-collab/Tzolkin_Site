@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { base, type Locale } from "@/i18n/home";
 import { startCopy, type StartCopy } from "@/i18n/start";
 import { CREATOR_PLANS, money, PLAN, PLAN_CHOICES, PLAN_NAME, PLANS, PRICE, type PlanChoice, type Region } from "@/lib/plans";
-import { recommend } from "@/lib/store";
+import { recommend, type StoreCheck } from "@/lib/store";
 import { CONTACT, EMAIL, FLOW, leadMailto, parseLead, SEGMENTS, type Answers, type Question, type Segment } from "@/lib/lead";
 import { track } from "@/lib/track";
 import { SegmentMarks } from "./SegmentMarks";
@@ -71,6 +71,8 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
   const [error, setError] = useState<string | null>(null);
   const [state, setState] = useState<State>({ kind: "form" });
   const [store, setStore] = useState<StoreState>({ status: "idle" });
+  /** The name in the brand field came from the store, not from the visitor. */
+  const [foundBrand, setFoundBrand] = useState(false);
   // The furthest step seen, so the summary only offers jumps to questions already shown.
   const [reached, setReached] = useState(initialSegment ? 1 : 0);
   const [ready, setReady] = useState(false);
@@ -150,7 +152,13 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
         new Promise((done) => setTimeout(done, 2400)),
       ]);
       if (!res.ok) throw new Error(String(res.status));
-      setStore({ status: "done", check: await res.json() });
+      const found = (await res.json()) as StoreCheck;
+      setStore({ status: "done", check: found });
+      // The store says whose it is: the name step then only asks to confirm it.
+      if (found.name && !brand.trim()) {
+        setBrand(found.name);
+        setFoundBrand(true);
+      }
       track("store_check", { locale });
     } catch {
       setStore({ status: "error" });
@@ -310,7 +318,6 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
           copy={t.store}
           url={website}
           state={store}
-          rec={rec ?? recommend(answers.spend?.[0], true, null)}
           onUrl={(v) => {
             setWebsite(v);
             if (store.status !== "idle") setStore({ status: "idle" });
@@ -371,8 +378,8 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
     );
   } else if (step === brandStep) {
     const copy = t.brand[segment ?? "online"];
-    title = copy.title;
-    hint = hasStore ? "" : copy.hint;
+    title = foundBrand ? t.store.brandTitle : copy.title;
+    hint = foundBrand ? t.store.brandHint : hasStore ? "" : copy.hint;
     body = (
       <div className="flex flex-col gap-6">
         <label className="block">

@@ -3,20 +3,26 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import type { StartCopy } from "@/i18n/start";
-import { PLAN_NAME, type PlanId } from "@/lib/plans";
-import type { Reason, StoreCheck } from "@/lib/store";
+import type { StoreCheck } from "@/lib/store";
 
 /** The beam is WebGL: its code is loaded only on the address step. */
 const LaserFlow = dynamic(() => import("@/components/effects/LaserFlow"), { ssr: false });
 
 export type StoreState = { status: "idle" } | { status: "loading" } | { status: "error" } | { status: "done"; check: StoreCheck };
 
-/** The screen is filled one line at a time: five findings, the plan, then the preview of the store. */
+/** The screen is filled one line at a time: five findings, then the preview of the store. */
 const FACTS = 5;
-const STEPS = FACTS + 2;
+const STEPS = FACTS + 1;
 const STEP_MS = 520;
-/** Width the store is laid out at inside the preview, before it is scaled down to fit. */
-const PREVIEW_W = 1280;
+/** Size the store is laid out at inside the preview, before it is scaled down to fit: a desktop, or a phone when the box is narrow. */
+const WIDE = { width: 1280, height: 800 };
+const NARROW = { width: 390, height: 520 };
+/** Below this box width the store is shown the way a phone sees it. */
+const NARROW_BOX = 420;
+/** How long the preview stays on each page of the store while it tours them. */
+const DWELL_MS = 11000;
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function Mark({ on }: { on: boolean }) {
   return (
@@ -48,16 +54,30 @@ export function StoreQuestion({ copy, option, value, onPick }: { copy: StartCopy
 }
 
 /**
- * The store itself, scaled down. It comes through /api/store-preview, because stores forbid being framed directly.
- * That response sandboxes itself by header, so the frame carries no `sandbox` attribute (some embedded browsers refuse those).
+ * The store itself, scaled down, touring its own pages: each one scrolls by, then the next tab opens.
+ * Pages come through /api/store-preview, because stores forbid being framed directly. That response sandboxes
+ * itself by header, so the frame carries no `sandbox` attribute (some embedded browsers refuse those).
  */
-function Preview({ check, show }: { check: StoreCheck | null; show: boolean }) {
+function Preview({ check, show, home }: { check: StoreCheck | null; show: boolean; home: string }) {
   const box = useRef<HTMLDivElement>(null);
+  const [narrow, setNarrow] = useState(false);
   const [scale, setScale] = useState(0.4);
+  const [page, setPage] = useState(0);
+  /** The tour runs once; after it, or after the visitor picks a tab, the pages stay put. */
+  const [touring, setTouring] = useState(true);
+  /** Whether the page on show scrolls by itself. The page the tour comes back to rests at its top. */
+  const [scrolls, setScrolls] = useState(true);
+  const pages = check ? [{ label: home, url: check.url }, ...check.pages] : [];
+  const layout = narrow ? NARROW : WIDE;
+
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const fit = () => setScale(el.clientWidth / PREVIEW_W);
+    const fit = () => {
+      const small = el.clientWidth < NARROW_BOX;
+      setNarrow(small);
+      setScale(el.clientWidth / (small ? NARROW : WIDE).width);
+    };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
@@ -66,20 +86,57 @@ function Preview({ check, show }: { check: StoreCheck | null; show: boolean }) {
 
   // The preview is the last thing to arrive: bring it into view if it landed below the fold.
   useEffect(() => {
-    if (show && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) box.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (show && !reducedMotion()) box.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [show]);
 
+  // Open the next tab after a while; after the last one, come back to the first and stop.
+  const count = pages.length;
+  useEffect(() => {
+    if (!show || !touring || count < 2 || reducedMotion()) return;
+    const timer = setTimeout(() => {
+      if (page + 1 < count) return setPage(page + 1);
+      setTouring(false);
+      setScrolls(false);
+      setPage(0);
+    }, DWELL_MS);
+    return () => clearTimeout(timer);
+  }, [show, touring, count, page]);
+
+  const current = pages[page];
   return (
-    <div ref={box} className="tz-laser-preview" data-on={show || undefined} aria-hidden="true">
-      {show && check && (
-        <iframe
-          src={`/api/store-preview?url=${encodeURIComponent(check.url)}`}
-          title={check.host}
-          referrerPolicy="no-referrer"
-          tabIndex={-1}
-          style={{ inlineSize: PREVIEW_W, blockSize: PREVIEW_W * 0.625, transform: `scale(${scale})` }}
-        />
+    <div className="tz-laser-view" data-on={show || undefined}>
+      {count > 1 && (
+        <div className="tz-laser-tabs" role="tablist">
+          {pages.map((p, i) => (
+            <button
+              key={p.url}
+              type="button"
+              role="tab"
+              aria-selected={i === page}
+              tabIndex={show ? 0 : -1}
+              onClick={() => {
+                setTouring(false);
+                setScrolls(true);
+                setPage(i);
+              }}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
       )}
+      <div ref={box} className="tz-laser-preview" data-narrow={narrow || undefined}>
+        {show && current && (
+          <iframe
+            key={current.url}
+            src={`/api/store-preview?url=${encodeURIComponent(current.url)}${scrolls ? "&tour=1" : ""}`}
+            title={current.label}
+            referrerPolicy="no-referrer"
+            tabIndex={-1}
+            style={{ inlineSize: layout.width, blockSize: layout.height, transform: `scale(${scale})` }}
+          />
+        )}
+      </div>
     </div>
   );
 }
@@ -88,21 +145,7 @@ function Preview({ check, show }: { check: StoreCheck | null; show: boolean }) {
  * The store's address, optional. With an address, a beam of light falls and builds a screen;
  * the screen then fills in one finding at a time and ends on a preview of the store.
  */
-export function StoreAddress({
-  copy,
-  url,
-  state,
-  rec,
-  onUrl,
-  onAnalyze,
-}: {
-  copy: StartCopy["store"];
-  url: string;
-  state: StoreState;
-  rec: { plan: PlanId; reasons: Reason[] };
-  onUrl: (url: string) => void;
-  onAnalyze: () => void;
-}) {
+export function StoreAddress({ copy, url, state, onUrl, onAnalyze }: { copy: StartCopy["store"]; url: string; state: StoreState; onUrl: (url: string) => void; onAnalyze: () => void }) {
   const screen = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const loading = state.status === "loading";
@@ -119,7 +162,7 @@ export function StoreAddress({
   // Once the store has been read, write the screen one line at a time.
   useEffect(() => {
     if (!check) return setFilled(0);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setFilled(STEPS);
+    if (reducedMotion()) return setFilled(STEPS);
     setFilled(0);
     const timer = setInterval(() => setFilled((n) => (n >= STEPS ? (clearInterval(timer), n) : n + 1)), STEP_MS);
     return () => clearInterval(timer);
@@ -188,7 +231,7 @@ export function StoreAddress({
             </div>
             <div className="tz-laser-body">
               <h2 className="tz-store-host" data-on={check ? "" : undefined}>
-                {check ? check.title || check.host : copy.analyzing}
+                {check ? check.name || check.title || check.host : copy.analyzing}
               </h2>
               <dl>
                 {facts.map(([label, text, on], i) => (
@@ -207,18 +250,7 @@ export function StoreAddress({
                   </div>
                 ))}
               </dl>
-              <div className="tz-store-rec" data-filled={filled > FACTS || undefined}>
-                <span className="tz-step-label">{copy.recTitle}</span>
-                {filled > FACTS ? (
-                  <>
-                    <strong>{PLAN_NAME[rec.plan]}</strong>
-                    <p>{copy.because(rec.reasons.map((r) => copy.reasons[r]))}</p>
-                  </>
-                ) : (
-                  <i />
-                )}
-              </div>
-              <Preview check={check} show={filled >= STEPS} />
+              <Preview check={check} show={filled >= STEPS} home={copy.home} />
             </div>
           </div>
         </div>
