@@ -42,7 +42,8 @@ export interface HomeCopy {
     videos: string;
     statics: string;
     extra: string;
-    extraNote: string;
+    extraNote: (step: string) => string;
+    extraDown: (floor: string) => string;
     onDemandCell: string;
     choose: (name: string) => string;
     show: string;
@@ -119,7 +120,8 @@ const en: HomeCopy = {
     videos: "Videos a month",
     statics: "Static images a month",
     extra: "Extra video",
-    extraNote: "Beyond the plan, ordered on demand",
+    extraNote: (step) => `Beyond the plan. ${step} less per video for every 2 you order`,
+    extraDown: (floor) => `down to ${floor}`,
     onDemandCell: "On demand",
     choose: (name) => `Choose ${name}`,
     show: "See plan",
@@ -242,7 +244,8 @@ const pt: HomeCopy = {
     videos: "Vídeos por mês",
     statics: "Imagens estáticas por mês",
     extra: "Vídeo adicional",
-    extraNote: "Fora do plano, pedido sob demanda",
+    extraNote: (step) => `Fora do plano. ${step} a menos por vídeo a cada 2 que você pedir`,
+    extraDown: (floor) => `cai até ${floor}`,
     onDemandCell: "Sob demanda",
     choose: (name) => `Quero o ${name}`,
     show: "Ver plano",

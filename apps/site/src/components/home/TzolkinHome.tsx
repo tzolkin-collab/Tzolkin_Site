@@ -2,7 +2,7 @@
 
 import { SegmentMarks } from "@/components/lead/SegmentMarks";
 import { SEGMENTS } from "@/lib/lead";
-import { FEATURES, money, monthly, PLAN, PLAN_NAME, PLANS, PRICE, type PlanId, type Region } from "@/lib/plans";
+import { EXTRA_STEP, FEATURES, money, monthly, PLAN, PLAN_NAME, PLANS, PRICE, type PlanId, type Region } from "@/lib/plans";
 import { useEffect, useRef, useState } from "react";
 import {
   FRAMES_MANIFEST,
@@ -605,11 +605,14 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                   <tr>
                     <th scope="row">
                       {t.plans.extra}
-                      <span className="plan-row-note">{t.plans.extraNote}</span>
+                      <span className="plan-row-note">{t.plans.extraNote(money(EXTRA_STEP[region], region))}</span>
                     </th>
                     {PLANS.map((id) => (
                       <td key={id} data-plan={id} className="plan-count">
                         {money(PRICE[region][id].extra, region)}
+                        {PRICE[region][id].extraFloor < PRICE[region][id].extra && (
+                          <span className="plan-row-note">{t.plans.extraDown(money(PRICE[region][id].extraFloor, region))}</span>
+                        )}
                       </td>
                     ))}
                   </tr>
