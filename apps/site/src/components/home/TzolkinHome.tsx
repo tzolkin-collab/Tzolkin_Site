@@ -3,7 +3,7 @@
 import { SegmentMarks } from "@/components/lead/SegmentMarks";
 import { SEGMENTS } from "@/lib/lead";
 import { MODES, type Mode } from "@/lib/plans";
-import { ModeSwitch, PlansTable } from "./PlansTable";
+import { PlansTable } from "./PlansTable";
 import { useEffect, useRef, useState } from "react";
 import {
   FRAMES_MANIFEST,
@@ -330,7 +330,6 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
           </nav>
 
           <div className="nav-actions">
-            <ModeSwitch mode={mode} onChange={changeMode} locale={locale} className="mode-switch-nav" />
             <RegionMenu locale={locale} />
             <a href={startHref} className="btn-nav tz-focus" data-cta="nav">
               {t.nav.cta}
@@ -401,7 +400,6 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
           </nav>
 
           <div className="drawer-footer">
-            <ModeSwitch mode={mode} onChange={changeMode} locale={locale} />
             <a
               className="btn drawer-cta tz-focus"
               href={startHref}

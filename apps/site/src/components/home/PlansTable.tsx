@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { base, homeCopy, type Locale } from "@/i18n/home";
 import { EXTRA_STEP, MODES, money, monthly, PLAN, PLAN_NAME, PRICE, TABLE, type Mode, type PlanId, type Region } from "@/lib/plans";
 
-/** Business or Creator. The same control sits in the header, in the phone menu and above the table. */
+/** Business or Creator. It sits above the plans table only: that is where the choice changes what is on screen. */
 export function ModeSwitch({ mode, onChange, locale, className = "" }: { mode: Mode; onChange: (mode: Mode) => void; locale: Locale; className?: string }) {
   const t = homeCopy[locale].plans;
   return (
