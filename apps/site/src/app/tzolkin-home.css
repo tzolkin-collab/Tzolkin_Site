@@ -1403,14 +1403,12 @@
   }
 
   /* ---- FOLD 3: Scroll-Driven Manifesto ---- */
-  /* It starts rising while the last phone is still leaving, and its top edge is soft:
-     the water and the light behind dissolve into it instead of meeting a black screen. */
+  /* No background of its own: the water from the phones stays on behind these lines. */
   .tz-home .section-manifesto {
     position: relative;
     z-index: 4;
     min-block-size: 260svh;
-    margin-block-start: -45svh;
-    background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.86) 12svh, var(--surface-0) 20svh);
+    background: transparent;
   }
 
   .tz-home .manifesto-sticky {
@@ -2704,8 +2702,6 @@
   /* Nothing moves, so the section is not pinned and the three examples sit side by side. */
   .tz-home .section-manifesto {
     min-block-size: 0;
-    margin-block-start: 0;
-    background: var(--surface-0);
   }
 
   .tz-home .manifesto-sticky {

@@ -12,7 +12,8 @@ interface BgEngine {
     scrollProgress: number,
     rigY?: number,
     camZoom?: number,
-    panX?: number
+    panX?: number,
+    exit?: number
   ) => void;
   destroy: () => void;
 }
@@ -192,6 +193,8 @@ export function mountTzolkinEngine(
     tunnelCurrent: 0,
     manifestoTarget: 0,
     manifestoCurrent: 0,
+    /** 0 while the section after the phones is on screen, 1 once its end has gone up past the middle of the screen. */
+    manifestoLeave: 0,
     engageGlowTarget: 0,
     engageGlowCurrent: 0,
     rigTiltTargetX: 2.5,
@@ -556,6 +559,7 @@ export function mountTzolkinEngine(
       const rect = manifestoSection.getBoundingClientRect();
       const travel = Math.max(1, rect.height - window.innerHeight);
       state.manifestoTarget = clamp01(-rect.top / travel);
+      state.manifestoLeave = clamp01((window.innerHeight * 0.85 - rect.bottom) / (window.innerHeight * 0.5));
     }
     if (engageSection) {
       const rect = engageSection.getBoundingClientRect();
@@ -1547,6 +1551,7 @@ export function mountTzolkinEngine(
       uniform float u_rig_y;
       uniform float u_cam_zoom;
       uniform float u_pan_x;
+      uniform float u_exit;
 
       void main() {
         float minDim = min(u_resolution.x, u_resolution.y);
@@ -1652,7 +1657,7 @@ export function mountTzolkinEngine(
           float theatreMode = smoothstep(0.75, 0.95, u_scroll);
           float screenXNorm = gl_FragCoord.x / max(1.0, u_resolution.x);
           float cornerMask = 1.0 - smoothstep(0.08, 0.34, screenXNorm);
-          float theatreEnvelope = mix(1.0, cornerMask * 0.72, theatreMode);
+          float theatreEnvelope = mix(1.0, cornerMask * 0.72, theatreMode * (1.0 - u_exit));
 
           vec2 ringPos = vec2(0.0, u_rig_y);
           bool moonOnScreen = u_scroll < 0.965;
@@ -1766,7 +1771,7 @@ export function mountTzolkinEngine(
           }
 
           /* Glowing Studio Ring Light rising from BEHIND the dark foreground Moon (perspective depth) */
-          float rigVis = smoothstep(0.45, 0.52, u_scroll);
+          float rigVis = smoothstep(0.45, 0.52, u_scroll) * (1.0 - u_exit);
           if (rigVis > 0.001) {
             float curRingR = ringRadius;
             float ringTube = mix(0.015, 0.021, isPortrait);
@@ -1902,6 +1907,7 @@ export function mountTzolkinEngine(
     const uRigY = gl.getUniformLocation(program, "u_rig_y");
     const uCamZoom = gl.getUniformLocation(program, "u_cam_zoom");
     const uPanX = gl.getUniformLocation(program, "u_pan_x");
+    const uExit = gl.getUniformLocation(program, "u_exit");
 
     state.usingWebGL = true;
 
@@ -1928,7 +1934,8 @@ export function mountTzolkinEngine(
       scrollProgress: number,
       rigY = 0.04,
       camZoom = 1.0,
-      panX = 0.0
+      panX = 0.0,
+      exit = 0.0
     ): void {
       if (!gl) {
         return;
@@ -1951,6 +1958,7 @@ export function mountTzolkinEngine(
       gl.uniform1f(uRigY, rigY);
       gl.uniform1f(uCamZoom, camZoom);
       gl.uniform1f(uPanX, panX);
+      gl.uniform1f(uExit, exit);
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
@@ -2202,8 +2210,8 @@ export function mountTzolkinEngine(
     updateHeroStates(state.heroCurrent);
     const portalProgress =
       state.heroCurrent * 0.88 + clamp01(state.tunnelCurrent / 0.14) * 0.12;
-    // The backdrop stays lit to the end of the phones. It is switched off only once the next section, which is opaque, covers the screen.
-    const heroPortalBgOp = state.manifestoTarget > 0.001 ? 0 : 1;
+    // The water stays on behind the next section's text, and fades out only as that section ends.
+    const heroPortalBgOp = 1 - easeBezierSmooth(state.manifestoLeave);
     const engageBgOp = state.engageGlowCurrent * 0.44;
     const combinedBgOp = clamp01(Math.max(heroPortalBgOp, engageBgOp));
     if (bgStage && !root.classList.contains("is-intro-active")) {
@@ -2221,17 +2229,18 @@ export function mountTzolkinEngine(
       isPhoneStageActive,
       dt
     );
+    const phoneExit = easeBezierSmooth(clamp01((state.tunnelCurrent - 0.88) / 0.11));
     if (bgEngine && combinedBgOp > 0.005) {
       if (isPortalActive) {
         bgEngine.onRender(
           (now - state.startTime) * 0.001,
-          // As the phone leaves, the scene goes back to the moment before the phones: the eclipse over the water, with the ring lit.
-          portalProgress +
-            (0.72 - portalProgress) *
-              easeBezierSmooth(clamp01((state.tunnelCurrent - 0.88) / 0.11)),
+          // As the phone leaves, the scene slides back to the water under the eclipse, as it was before the phones...
+          portalProgress + (0.72 - portalProgress) * phoneExit,
           rigY,
           camZoom,
-          panX
+          panX,
+          // ...but the ring light stays out.
+          phoneExit
         );
       } else {
         bgEngine.onRender(
