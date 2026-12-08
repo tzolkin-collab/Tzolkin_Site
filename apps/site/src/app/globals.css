@@ -1146,6 +1146,146 @@ form[data-step="plan"] .tz-step-row {
   color: var(--ink);
 }
 
+/* The free sample: two pieces of our own work side by side. The picked one keeps its light, the other steps back. */
+.tz-sample-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.tz-sample-tile {
+  position: relative;
+  display: block;
+  block-size: clamp(11rem, 36svh, 21rem);
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background-color: var(--surface-1);
+  overflow: hidden;
+  cursor: pointer;
+  outline: 1px solid var(--border-strong);
+  outline-offset: -1px;
+  transition:
+    opacity 200ms ease,
+    outline-color 150ms ease;
+}
+
+.tz-sample-tile > video,
+.tz-sample-tile > img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: transform 500ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.tz-sample-tile:hover > video,
+.tz-sample-tile:hover > img {
+  transform: scale(1.03);
+}
+
+.tz-sample-tile::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.82), transparent);
+  pointer-events: none;
+}
+
+.tz-sample-tile:focus-visible,
+.tz-sample-tile[aria-checked="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.tz-sample-pair[data-picked] .tz-sample-tile[aria-checked="false"] {
+  opacity: 0.45;
+}
+
+.tz-sample-pair[data-picked] .tz-sample-tile[aria-checked="false"]:hover {
+  opacity: 0.8;
+}
+
+.tz-sample-caption {
+  position: absolute;
+  inset: auto 1rem 0.875rem;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  text-align: start;
+  color: #fff;
+}
+
+.tz-sample-name {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.tz-sample-free {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  color: rgb(255 255 255 / 0.72);
+}
+
+.tz-sample-mark {
+  position: absolute;
+  inset: 0.75rem 0.75rem auto auto;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
+  border-radius: 50%;
+  background-color: #fff;
+  color: #000;
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 150ms ease,
+    transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.tz-sample-tile[aria-checked="true"] .tz-sample-mark {
+  opacity: 1;
+  transform: none;
+}
+
+.tz-sample-field {
+  margin-block-start: 1.5rem;
+  animation: tz-step-in 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.tz-sample-blank {
+  display: block;
+  margin-block-start: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--ink-subtle);
+}
+
+.tz-sample-skip {
+  margin-block-start: 1.25rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.tz-sample-skip:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
 .tz-step-tag {
   display: inline-block;
   margin-inline-start: 0.625rem;

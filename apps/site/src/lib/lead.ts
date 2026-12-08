@@ -1,6 +1,8 @@
 /**
  * What a request is, shared by the form and the endpoint.
- * The first answer is the kind of business; each kind has its own questions. A YouTube channel has none: its plan, name and link say enough.
+ * The first answer is the kind of business; each kind has its own questions. A YouTube channel has none: its name and link say enough.
+ * The plan is not asked: it comes with the link of a plan's own button, or stays "unsure" for the reply to suggest one.
+ * Instead, the form offers a free sample (a video or a photo) made before anything is signed.
  * Everything here is ids: the words shown to people live in src/i18n/start.ts.
  */
 
@@ -36,6 +38,10 @@ export const FLOW = {
 
 export type Answers = Record<string, string[]>;
 
+/** The free sample the visitor asked the team to make before the presentation, if any. */
+export const SAMPLES = ["video", "photo", "none"] as const;
+export type Sample = (typeof SAMPLES)[number];
+
 export interface Lead {
   segment: Segment;
   /** Which version of the site the request came from. It also says the currency of the spend range. */
@@ -45,11 +51,14 @@ export interface Lead {
   plan: PlanChoice;
   brand: string;
   website: string;
+  sample: Sample;
+  /** What the sample should show (a product, a property, a video of the channel). Empty: the team picks. */
+  sampleAbout: string;
   email: string;
   note: string;
 }
 
-export type LeadField = "segment" | "plan" | "brand" | "email" | (string & {});
+export type LeadField = "segment" | "sample" | "brand" | "email" | (string & {});
 
 export const CONTACT = "hello@tzolkin.studio";
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -70,15 +79,18 @@ export function parseLead(input: unknown): { lead: Lead } | { field: LeadField }
     answers[q.id] = picked;
   }
 
-  const plan = s(d.plan, 20) as PlanChoice;
-  if (!PLAN_CHOICES.includes(plan)) return { field: "plan" };
+  // No plan picked is a valid request: the reply suggests one.
+  const given_plan = s(d.plan, 20) as PlanChoice;
+  const plan: PlanChoice = PLAN_CHOICES.includes(given_plan) ? given_plan : "unsure";
+  const sample = s(d.sample, 10) as Sample;
+  if (!SAMPLES.includes(sample)) return { field: "sample" };
 
   const brand = s(d.brand, 120);
   const email = s(d.email, 200).toLowerCase();
   if (brand.length < 2) return { field: "brand" };
   if (!EMAIL.test(email)) return { field: "email" };
   return {
-    lead: { segment, region: d.region === "BR" ? "BR" : "US", answers, plan, brand, website: s(d.website, 200), email, note: s(d.note, 1500) },
+    lead: { segment, region: d.region === "BR" ? "BR" : "US", answers, plan, brand, website: s(d.website, 200), sample, sampleAbout: sample === "none" ? "" : s(d.sampleAbout, 300), email, note: s(d.note, 1500) },
   };
 }
 
@@ -116,6 +128,7 @@ export function describeLead(l: Lead): string[] {
     `Plan: ${planLabel(l.plan, l.region)}`,
     `Brand: ${l.brand}`,
     `Link: ${l.website || "-"}`,
+    `Free sample: ${l.sample === "none" ? "Not now" : `${l.sample === "video" ? "Video" : "Photo"}${l.sampleAbout ? ` (${l.sampleAbout})` : " (team picks what to show)"}`}`,
     `Reply to: ${l.email}`,
   ];
 }

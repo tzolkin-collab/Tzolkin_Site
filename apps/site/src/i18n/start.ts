@@ -48,7 +48,19 @@ export interface StartCopy {
     brandTitle: string;
     brandHint: string;
   };
-  plan: { title: string; hint: string; recommended: string; perVideo: string; month: (videos: number, statics: number) => string; onDemand: string; enterprise: string; unsure: string; unsureSub: string };
+  /** The offer that takes the place of the plan question: a free sample made before anything is signed. */
+  sample: {
+    title: string;
+    /** `base` is what the sample is made from: the store, the channel, the properties. */
+    hint: Record<Segment, string>;
+    free: string;
+    option: { video: { title: string }; photo: { title: string }; none: { title: string } };
+    /** The field each kind of sample opens, per kind of business. */
+    field: Record<Segment, { video: string; photo: string; placeholder: string }>;
+    blank: string;
+    short: { video: string; photo: string; none: string };
+  };
+  plan: { unsure: string };
   /** Keyed by field or question id. */
   wrong: Record<string, string>;
   /** The side panel that fills in as the visitor answers. `short` is keyed by question id. */
@@ -57,6 +69,7 @@ export interface StartCopy {
     answered: (done: number, total: number) => string;
     business: string;
     plan: string;
+    sample: string;
     name: string;
     email: string;
     short: Record<string, string>;
@@ -65,7 +78,7 @@ export interface StartCopy {
     keys: string;
   };
   didYouMean: (email: string) => string;
-  sent: { title: string; body: string; nextTitle: string; next: [string, string][]; booking: string; home: string };
+  sent: { title: string; body: string; sample: string; nextTitle: string; next: [string, string][]; booking: string; home: string };
   mail: { title: string; body: (address: string) => string; again: string; back: string };
 }
 
@@ -92,12 +105,12 @@ const en: StartCopy = {
   questions: {
     store: {
       title: "Do you already have an online store?",
-      hint: "If you do, we look at it right now and suggest a plan.",
+      hint: "If you do, we look at it right now.",
       option: { yes: "I already have a store", no: "Not yet" },
     },
     storeUrl: {
       title: "What is your store's address?",
-      hint: "Optional. Paste it and we look at your store right now, then suggest a plan.",
+      hint: "Optional. Paste it and we look at your store right now.",
       option: {},
     },
     spend: {
@@ -163,19 +176,32 @@ const en: StartCopy = {
     brandTitle: "Is this your brand?",
     brandHint: "We found this name on your store. Fix it if it is different.",
   },
-  plan: {
-    recommended: "Suggested for you",
-    title: "Which plan fits best?",
-    hint: "You can change it later. Not sure? We help you choose when we reply.",
-    perVideo: "per video",
-    month: (videos, statics) => `${videos} videos + ${statics} statics a month`,
-    onDemand: "On demand",
-    enterprise: "More volume, custom quote",
-    unsure: "Not sure yet",
-    unsureSub: "We suggest one from your answers",
+  sample: {
+    title: "Want our team to make you a free sample?",
+    hint: {
+      online: "Our team makes a real creative from your store and brings it to the presentation. It costs nothing, and you get to judge our work before you sign anything.",
+      realestate: "Our team makes a real creative from your listings and brings it to the presentation. It costs nothing, and you get to judge our work before you sign anything.",
+      youtube: "Our team makes a real sample from your channel and brings it to the presentation. It costs nothing, and you get to judge our work before you sign anything.",
+      local: "Our team makes a real creative for your business and brings it to the presentation. It costs nothing, and you get to judge our work before you sign anything.",
+    },
+    free: "Free of charge",
+    option: {
+      video: { title: "A video" },
+      photo: { title: "A photo" },
+      none: { title: "Not now, just send me the proposal" },
+    },
+    field: {
+      online: { video: "Which product should the video show?", photo: "Which product should the photo show?", placeholder: "Paste the product link, or write its name" },
+      realestate: { video: "Which property should the video show?", photo: "Which property should the photo show?", placeholder: "Paste the listing link, or write its name" },
+      youtube: { video: "Which video of the channel do we start from?", photo: "Which video is the thumbnail for?", placeholder: "Paste the video link, or write its title" },
+      local: { video: "What should the video show?", photo: "What should the photo show?", placeholder: "A product, a dish, the place" },
+    },
+    blank: "Leave it blank and we choose for you.",
+    short: { video: "Video", photo: "Photo", none: "Not now" },
   },
+  plan: { unsure: "Not sure yet" },
   wrong: {
-    plan: "Pick a plan, or Not sure yet.",
+    sample: "Pick a video, a photo, or Not now.",
     store: "Tell us whether you already have a store.",
     segment: "Pick the option closest to what you do.",
     email: "Enter an e-mail we can reply to.",
@@ -192,17 +218,19 @@ const en: StartCopy = {
     answered: (done, total) => `${done} of ${total} answered`,
     business: "Business",
     plan: "Plan",
+    sample: "Free sample",
     name: "Name",
     email: "Reply to",
     short: { store: "Store", storeUrl: "Address", spend: "Ad spend", platforms: "Platforms", sells: "Sells", listings: "Properties a month", kind: "Type", promote: "Shows" },
     edit: (label) => `Change: ${label}`,
-    notes: ["No payment now.", "We reply by e-mail with the scope and the price.", "You approve before anything starts."],
+    notes: ["No payment now.", "The sample is free.", "We reply by e-mail with the scope and the price.", "You approve before anything starts."],
     keys: "Number keys choose an answer. Enter continues.",
   },
   didYouMean: (email) => `Did you mean ${email}?`,
   sent: {
     title: "Request received.",
     body: "We reply by e-mail with the scope and the price.",
+    sample: "Your free sample comes with it, so you can judge our work before you sign anything.",
     nextTitle: "What happens next",
     next: [
       ["We reply with scope and price", "Written for your business and what you told us. You approve before anything is charged."],
@@ -242,12 +270,12 @@ const pt: StartCopy = {
   questions: {
     store: {
       title: "Você já tem loja online?",
-      hint: "Se tiver, a gente olha a sua loja agora e já te indica um plano.",
+      hint: "Se tiver, a gente olha a sua loja agora.",
       option: { yes: "Já tenho loja", no: "Ainda não tenho" },
     },
     storeUrl: {
       title: "Qual o endereço da sua loja?",
-      hint: "É opcional. Se você colar, a gente olha a sua loja agora e já te indica um plano.",
+      hint: "É opcional. Se você colar, a gente olha a sua loja agora.",
       option: {},
     },
     spend: {
@@ -313,19 +341,32 @@ const pt: StartCopy = {
     brandTitle: "É essa a sua marca?",
     brandHint: "Achamos esse nome na sua loja. Se estiver diferente, é só corrigir.",
   },
-  plan: {
-    recommended: "Indicado para você",
-    title: "Qual plano faz mais sentido?",
-    hint: "Dá para trocar depois. Se não souber, a gente te ajuda a escolher na resposta.",
-    perVideo: "por vídeo",
-    month: (videos, statics) => `${videos} vídeos + ${statics} estáticos por mês`,
-    onDemand: "Sob demanda",
-    enterprise: "Mais volume, sob orçamento",
-    unsure: "Ainda não sei",
-    unsureSub: "A gente sugere um pelas suas respostas",
+  sample: {
+    title: "Quer que a nossa equipe já monte um exemplo gratuito para você?",
+    hint: {
+      online: "A nossa equipe monta um criativo de verdade com base na sua loja e leva pronto para a apresentação. É de graça, e você avalia o nosso trabalho antes de assinar qualquer coisa.",
+      realestate: "A nossa equipe monta um criativo de verdade com base nos seus imóveis e leva pronto para a apresentação. É de graça, e você avalia o nosso trabalho antes de assinar qualquer coisa.",
+      youtube: "A nossa equipe monta um exemplo de verdade com base no seu canal e leva pronto para a apresentação. É de graça, e você avalia o nosso trabalho antes de assinar qualquer coisa.",
+      local: "A nossa equipe monta um criativo de verdade para o seu negócio e leva pronto para a apresentação. É de graça, e você avalia o nosso trabalho antes de assinar qualquer coisa.",
+    },
+    free: "De graça",
+    option: {
+      video: { title: "Um vídeo" },
+      photo: { title: "Uma foto" },
+      none: { title: "Agora não, quero só a proposta" },
+    },
+    field: {
+      online: { video: "Qual produto o vídeo deve mostrar?", photo: "Qual produto a foto deve mostrar?", placeholder: "Cole o link do produto ou escreva o nome" },
+      realestate: { video: "Qual imóvel o vídeo deve mostrar?", photo: "Qual imóvel a foto deve mostrar?", placeholder: "Cole o link do imóvel ou escreva o nome" },
+      youtube: { video: "De qual vídeo do canal a gente parte?", photo: "Para qual vídeo é a thumbnail?", placeholder: "Cole o link do vídeo ou escreva o título" },
+      local: { video: "O que o vídeo deve mostrar?", photo: "O que a foto deve mostrar?", placeholder: "Um produto, um prato, o espaço" },
+    },
+    blank: "Se deixar em branco, a gente escolhe por você.",
+    short: { video: "Vídeo", photo: "Foto", none: "Agora não" },
   },
+  plan: { unsure: "Ainda não sei" },
   wrong: {
-    plan: "Escolha um plano, ou Ainda não sei.",
+    sample: "Escolha vídeo, foto ou Agora não.",
     store: "Conte se você já tem loja.",
     segment: "Escolha a opção mais próxima do que você faz.",
     email: "Informe um e-mail para a resposta.",
@@ -342,17 +383,19 @@ const pt: StartCopy = {
     answered: (done, total) => `${done} de ${total} respondidas`,
     business: "Negócio",
     plan: "Plano",
+    sample: "Exemplo grátis",
     name: "Nome",
     email: "Resposta para",
     short: { store: "Loja", storeUrl: "Endereço", spend: "Investimento", platforms: "Plataformas", sells: "Vende", listings: "Imóveis por mês", kind: "Tipo", promote: "Mostra" },
     edit: (label) => `Alterar: ${label}`,
-    notes: ["Sem pagamento agora.", "Respondemos por e-mail com o escopo e o preço.", "Você aprova antes de qualquer coisa começar."],
+    notes: ["Sem pagamento agora.", "O exemplo é de graça.", "Respondemos por e-mail com o escopo e o preço.", "Você aprova antes de qualquer coisa começar."],
     keys: "As teclas de número escolhem a resposta. Enter continua.",
   },
   didYouMean: (email) => `Você quis dizer ${email}?`,
   sent: {
     title: "Pedido recebido.",
     body: "Respondemos por e-mail com o escopo e o preço.",
+    sample: "O seu exemplo gratuito vai junto, para você avaliar o nosso trabalho antes de assinar qualquer coisa.",
     nextTitle: "O que acontece agora",
     next: [
       ["Respondemos com escopo e preço", "Escritos para o seu negócio e para o que você contou. Você aprova antes de qualquer cobrança."],
