@@ -772,7 +772,9 @@ export function mountTzolkinEngine(
     const theatreExit = easeBezierSmooth(clamp01((tunnelP - 0.88) / 0.11));
     const camZoom = 1.0;
     const halfAspect = (window.innerWidth / cssMinDim) * 0.5;
-    const panX = (halfAspect + ringRadiusP * 0.28) * theatreEase;
+    // When the phone leaves, the camera comes back to the centre: the water and the light fill the screen again
+    // instead of going dark, and the next section rises over them.
+    const panX = (halfAspect + ringRadiusP * 0.28) * theatreEase * (1 - theatreExit);
 
     if (!portalPhoneStage || !portalPhoneFrame) {
       return { rigY, camZoom, panX };
@@ -2200,8 +2202,8 @@ export function mountTzolkinEngine(
     updateHeroStates(state.heroCurrent);
     const portalProgress =
       state.heroCurrent * 0.88 + clamp01(state.tunnelCurrent / 0.14) * 0.12;
-    const heroPortalBgOp =
-      1 - easeBezierSmooth(clamp01((state.tunnelCurrent - 0.88) / 0.11));
+    // The backdrop stays lit to the end of the phones. It is switched off only once the next section, which is opaque, covers the screen.
+    const heroPortalBgOp = state.manifestoTarget > 0.001 ? 0 : 1;
     const engageBgOp = state.engageGlowCurrent * 0.44;
     const combinedBgOp = clamp01(Math.max(heroPortalBgOp, engageBgOp));
     if (bgStage && !root.classList.contains("is-intro-active")) {
@@ -2223,7 +2225,10 @@ export function mountTzolkinEngine(
       if (isPortalActive) {
         bgEngine.onRender(
           (now - state.startTime) * 0.001,
-          portalProgress,
+          // As the phone leaves, the scene goes back to the moment before the phones: the eclipse over the water, with the ring lit.
+          portalProgress +
+            (0.72 - portalProgress) *
+              easeBezierSmooth(clamp01((state.tunnelCurrent - 0.88) / 0.11)),
           rigY,
           camZoom,
           panX

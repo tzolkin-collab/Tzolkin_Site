@@ -651,14 +651,13 @@
     content: "";
     inline-size: 1px;
     block-size: 1rem;
-    margin-inline-end: 0.5rem;
     background-color: rgba(255, 255, 255, 0.12);
   }
 
   .tz-home .nav-actions {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.75rem;
   }
 
   /* ---- Buttons (measured from linear.app): 44px pill, light grey fill, weight ~510.
@@ -1404,10 +1403,14 @@
   }
 
   /* ---- FOLD 3: Scroll-Driven Manifesto ---- */
+  /* It starts rising while the last phone is still leaving, and its top edge is soft:
+     the water and the light behind dissolve into it instead of meeting a black screen. */
   .tz-home .section-manifesto {
     position: relative;
+    z-index: 4;
     min-block-size: 260svh;
-    background-color: var(--surface-0);
+    margin-block-start: -45svh;
+    background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.86) 12svh, var(--surface-0) 20svh);
   }
 
   .tz-home .manifesto-sticky {
@@ -2701,6 +2704,8 @@
   /* Nothing moves, so the section is not pinned and the three examples sit side by side. */
   .tz-home .section-manifesto {
     min-block-size: 0;
+    margin-block-start: 0;
+    background: var(--surface-0);
   }
 
   .tz-home .manifesto-sticky {
