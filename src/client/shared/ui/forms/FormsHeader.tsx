@@ -19,7 +19,7 @@ function LogoMark({ size = 26 }: { size?: number }) {
  */
 export function FormsHeader() {
   return (
-    <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-5 md:px-10">
+    <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between border-b border-border bg-background px-6 py-5 max-lg:pointer-events-auto md:px-10 lg:pointer-events-none lg:border-transparent lg:bg-transparent">
       <Link href="/" aria-label="TZOLKIN, página inicial" className="pointer-events-auto flex select-none items-center gap-2.5 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:text-white">
         <LogoMark />
         <span style={{ fontFamily: 'var(--font-brand)' }} className="text-[17px] font-semibold uppercase leading-none tracking-[0.5px]">TZOLKIN</span>

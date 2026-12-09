@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function FormsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex h-[100dvh] flex-col overflow-hidden bg-background font-sans text-foreground">
+    <div className="fixed inset-0 flex flex-col overflow-hidden bg-background font-sans text-foreground">
       <FormsHeader />
       <main className="flex min-h-0 flex-1 flex-col">{children}</main>
     </div>

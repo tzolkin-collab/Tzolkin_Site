@@ -14,6 +14,18 @@
       "port": 3203
     },
     {
+      "name": "core-local",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "D:\\Códigos\\Tzolkin\\Interno\\tzolkin-core-site\\tzolkin-core",
+        "run",
+        "start"
+      ],
+      "port": 3100,
+      "url": "http://127.0.0.1:3100"
+    },
+    {
       "name": "kalidash-lp",
       "runtimeExecutable": "node",
       "runtimeArgs": [
