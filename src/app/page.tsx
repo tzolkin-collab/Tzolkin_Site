@@ -6,21 +6,21 @@ const description = "Software house que desenha, cria e evolui produtos digitais
 export const metadata: Metadata = {
   title: { absolute: "TZOLKIN | Software house de produtos digitais com IA" },
   description,
-  alternates: { canonical: "https://tzolkin.cloud/" },
+  alternates: { canonical: "https://sites.tzolkin.cloud/" },
   openGraph: {
     title: "TZOLKIN | Software house de produtos digitais com IA",
     description,
-    url: "https://tzolkin.cloud/",
+    url: "https://sites.tzolkin.cloud/",
     siteName: "TZOLKIN",
     locale: "pt_BR",
     type: "website",
-    images: [{ url: "https://tzolkin.cloud/og-image.jpg", width: 1200, height: 630, alt: "TZOLKIN" }],
+    images: [{ url: "https://sites.tzolkin.cloud/og-image.jpg", width: 1200, height: 630, alt: "TZOLKIN" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "TZOLKIN | Software house de produtos digitais com IA",
     description,
-    images: ["https://tzolkin.cloud/og-image.jpg"],
+    images: ["https://sites.tzolkin.cloud/og-image.jpg"],
   },
 };
 

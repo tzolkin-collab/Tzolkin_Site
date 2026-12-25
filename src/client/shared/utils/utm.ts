@@ -49,7 +49,7 @@ export function appendTzolkinUtm(
   }
 }
 
-export const AGENCY_URL = 'https://sites.tzolkin.cloud';
+export const AGENCY_URL = 'https://tzolkin.cloud';
 /**
  * UTM própria deste link. O Core exige `<espaço>.<nicho>` com o espaço da chave que recebe o lead (aqui, `sites`) e usa o
  * nicho para escolher o funil de mesmo slug; sem funil `agencia`, o lead cai no funil padrão de Sites.
@@ -64,7 +64,7 @@ const FORWARD: Record<string, string> = {
 };
 
 /**
- * Link do menu para a agência (sites.tzolkin.cloud). Leva a origem de marketing do visitante (UTMs, IDs do anúncio e
+ * Link do menu para a agência (tzolkin.cloud). Leva a origem de marketing do visitante (UTMs, IDs do anúncio e
  * cliques de campanha) e a UTM própria da TZOLKIN deste link, com os nomes que o Sites espera. Sem origem, só a UTM
  * própria e o `utm_source=tzolkinhome` padrão do ecossistema.
  */

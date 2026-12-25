@@ -4,7 +4,7 @@ import { Header } from '@/client/shared/ui/Header';
 import { ProductsShowcase } from '@/client/pages/produtos/ProductsShowcase';
 
 export const metadata: Metadata = {
-  title: 'Serviços & Soluções | TZOLKIN — tzolkin.cloud',
+  title: 'Serviços & Soluções | TZOLKIN — sites.tzolkin.cloud',
   description:
     'Conheça os serviços e soluções de software da TZOLKIN: Landing Pages de alta conversão, E-commerce Global Headless, Tagueamento de Fluxo & CAPI, Pagamentos e Sistemas de Mensalidade.',
   openGraph: {
