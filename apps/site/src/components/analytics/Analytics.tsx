@@ -2,7 +2,7 @@
 
 import Script from "next/script";
 import { useEffect } from "react";
-import { track } from "@/lib/track";
+import { rememberSource, track } from "@/lib/track";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
@@ -13,6 +13,8 @@ const safe = (id: string) => /^[A-Za-z0-9-]+$/.test(id);
  * `cta_click` for any element carrying `data-cta="<where>"`.
  */
 export function Analytics() {
+  useEffect(rememberSource, []);
+
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const el = (e.target as Element | null)?.closest<HTMLElement>("[data-cta]");

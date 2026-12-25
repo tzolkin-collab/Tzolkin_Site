@@ -1,6 +1,7 @@
 "use client";
 
 import { SegmentMarks } from "@/components/lead/SegmentMarks";
+import { EMAIL_CONTACT, SOCIAL } from "@/data/contact";
 import { SEGMENTS } from "@/lib/lead";
 import { MODES, type Mode } from "@/lib/plans";
 import { PlansTable } from "./PlansTable";
@@ -326,6 +327,13 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                   {t.nav.plans}
                 </a>
               </li>
+              {locale === "pt" && (
+                <li>
+                  <a className="lnk tz-focus" href="/pt/cases">
+                    Cases
+                  </a>
+                </li>
+              )}
             </ul>
           </nav>
 
@@ -397,6 +405,11 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
             >
               {t.nav.plans}
             </a>
+            {locale === "pt" && (
+              <a className="drawer-lnk tz-focus" href="/pt/cases" tabIndex={menuOpen ? undefined : -1} onClick={closeDrawer}>
+                Cases
+              </a>
+            )}
           </nav>
 
           <div className="drawer-footer">
@@ -411,11 +424,11 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
             </a>
             <a
               className="drawer-mail tz-focus"
-              href="mailto:hello@tzolkin.studio"
+              href={`mailto:${EMAIL_CONTACT}`}
               tabIndex={menuOpen ? undefined : -1}
               onClick={closeDrawer}
             >
-              hello@tzolkin.studio
+              {EMAIL_CONTACT}
             </a>
           </div>
         </div>
@@ -578,7 +591,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
               <a className="btn tz-focus" href={startHref} data-cta="footer">
                 {t.footer.start}
               </a>
-              <a className="btn2 tz-focus" href="mailto:hello@tzolkin.studio" data-cta="footer-mail">
+              <a className="btn2 tz-focus" href={`mailto:${EMAIL_CONTACT}`} data-cta="footer-mail">
                 {t.footer.talk}
               </a>
             </div>
@@ -601,6 +614,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                   <li><a className="tz-focus" href="#thesis">{t.nav.thesis}</a></li>
                   <li><a className="tz-focus" href="#segments">{t.nav.engage}</a></li>
                   <li><a className="tz-focus" href="#plans">{t.nav.plans}</a></li>
+                  {locale === "pt" && <li><a className="tz-focus" href="/pt/cases" data-cta="footer-cases">Cases</a></li>}
                 </ul>
               </nav>
               <nav className="foot-col" aria-label={t.footer.audiences}>
@@ -618,8 +632,11 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
               <div className="foot-col">
                 <h3>{t.footer.contact}</h3>
                 <ul>
-                  <li><a className="tz-focus" href="mailto:hello@tzolkin.studio">hello@tzolkin.studio</a></li>
+                  <li><a className="tz-focus" href={`mailto:${EMAIL_CONTACT}`}>{EMAIL_CONTACT}</a></li>
                   <li><a className="tz-focus" href={`${base[locale]}/start`} data-cta="footer-link">{t.footer.start}</a></li>
+                  {SOCIAL.map((n) => (
+                    <li key={n.id}><a className="tz-focus" href={n.url} target="_blank" rel="noreferrer">{n.name}</a></li>
+                  ))}
                 </ul>
               </div>
             </div>

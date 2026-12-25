@@ -5,7 +5,7 @@ import { startCopy } from "@/i18n/start";
 
 export const metadata: Metadata = { ...startCopy.pt.meta, alternates: alternates("pt", "/start") };
 
-export default async function StartPage({ searchParams }: { searchParams: Promise<{ for?: string; plan?: string }> }) {
-  const { for: segment, plan } = await searchParams;
-  return <StartView locale="pt" segment={segment} plan={plan} />;
+export default async function StartPage({ searchParams }: { searchParams: Promise<{ for?: string; plan?: string; need?: string }> }) {
+  const { for: segment, plan, need } = await searchParams;
+  return <StartView locale="pt" segment={segment} plan={plan} need={need} />;
 }

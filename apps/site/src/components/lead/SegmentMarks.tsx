@@ -5,6 +5,7 @@ const paths = {
   house: "M3.5 11 12 4l8.5 7M5.5 9.5V20h13V9.5M10 20v-5.5h4V20",
   factory: "M3 20V9.5l5.5 3.5V9.5L14 13V4.5h3.5L19 20H3Zm4-3.5h2m3 0h2",
   store: "M4 9.5 5.5 4h13L20 9.5M4 9.5c0 1.4 1.2 2.5 2.7 2.5s2.6-1.1 2.6-2.5c0 1.4 1.2 2.5 2.7 2.5s2.7-1.1 2.7-2.5c0 1.4 1.1 2.5 2.6 2.5S20 10.900 20 9.5M5.500 12v8h13v-8M9.500 20v-4.500h5V20",
+  chat: "M4 5h16v11.500H10.500L6 20v-3.500H4zM8.500 9.500h7M8.500 12.500h4.500",
 } as const;
 
 function Line({ d }: { d: string }) {
@@ -33,6 +34,7 @@ export function SegmentMarks({ segment }: { segment: Segment }) {
       )}
       {segment === "realestate" && <Line d={paths.house} />}
       {segment === "youtube" && <Mark name="youtube" />}
+      {segment === "system" && <Line d={paths.chat} />}
       {segment === "local" && (
         <>
           <Line d={paths.factory} />

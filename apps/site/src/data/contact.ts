@@ -1,0 +1,17 @@
+/**
+ * Every address people can reach us at. Change it here only.
+ * An empty value hides its link everywhere, so nothing on the site points to a dead address.
+ */
+export const EMAIL_CONTACT = "contato@tzolkin.cloud";
+
+/** Digits only, with country and area code (5531999999999). Empty: no WhatsApp button. */
+export const WHATSAPP = "";
+
+export const SOCIAL: { id: string; name: string; url: string }[] = [
+  { id: "instagram", name: "Instagram", url: "" },
+  { id: "youtube", name: "YouTube", url: "" },
+  { id: "tiktok", name: "TikTok", url: "" },
+  { id: "linkedin", name: "LinkedIn", url: "" },
+].filter((s) => s.url !== "");
+
+export const whatsappLink = (text: string) => (WHATSAPP ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}` : null);

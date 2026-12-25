@@ -5,14 +5,16 @@ import { base, type Locale } from "@/i18n/home";
 import { startCopy, type StartCopy } from "@/i18n/start";
 import { CREATOR_PLANS, PLAN_NAME, PLANS, type PlanChoice, type Region } from "@/lib/plans";
 import type { StoreCheck } from "@/lib/store";
-import { CONTACT, EMAIL, FLOW, leadMailto, parseLead, SAMPLES, SEGMENTS, type Answers, type Question, type Sample, type Segment } from "@/lib/lead";
-import { track } from "@/lib/track";
+import { CONTACT, EMAIL, FLOW, leadMailto, parseLead, SAMPLES, SEGMENTS, type Answers, type Question, type Sample, type SampleSegment, type Segment } from "@/lib/lead";
+import { readSource, track } from "@/lib/track";
 import { SegmentMarks } from "./SegmentMarks";
 import { StoreAddress, StoreQuestion, type StoreState } from "./StoreQuestion";
 
 const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL;
 /** Steps around the questions of each kind of business: the kind itself, the name, the free sample, the contact. */
 const FIXED = 4;
+/** A system has no free creative to offer, so that step is left out. */
+const hasSample = (segment: Segment | null) => segment !== "system";
 /** The plans a kind of business can have. The form never asks for one: it only keeps the plan of the button the visitor came from. */
 const planChoices = (segment: Segment | null): readonly PlanChoice[] => (segment === "youtube" ? [...CREATOR_PLANS, "unsure"] : [...PLANS, "enterprise", "unsure"]);
 /** Asked right after "I already have a store". It is not an answer of its own: the address is the lead's link. */
@@ -23,9 +25,9 @@ function flow(segment: Segment | null, answers: Answers): readonly Question[] {
   const list: readonly Question[] = FLOW[segment];
   return answers.store?.[0] === "yes" ? list.flatMap((q) => (q.id === "store" ? [q, STORE_URL] : [q])) : list;
 }
-const total = (segment: Segment | null, answers: Answers) => (segment ? flow(segment, answers).length : 2) + FIXED;
+const total = (segment: Segment | null, answers: Answers) => (segment ? flow(segment, answers).length : 2) + (hasSample(segment) ? FIXED : FIXED - 1);
 /** Progress survives a reload in this tab. Nothing leaves the browser until the request is sent. */
-const STORE = "tz-start-v7";
+const STORE = "tz-start-v8";
 /** Mistyped e-mail domains worth a second look. */
 const DOMAIN_FIX: Record<string, string> = {
   "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gmal.com": "gmail.com", "gmail.con": "gmail.com", "gmail.co": "gmail.com", "gmail.com.br": "gmail.com",
@@ -53,19 +55,20 @@ function Radio({ on }: { on: boolean }) {
  * One question per screen. The first answer (the kind of business) decides the next two.
  * Choices advance on their own; typed answers and multiple choices wait for Continue.
  */
-export function LeadForm({ initialSegment = null, initialPlan = null, locale = "en" }: { initialSegment?: Segment | null; initialPlan?: PlanChoice | null; locale?: Locale }) {
+export function LeadForm({ initialSegment = null, initialPlan = null, initialNeed, locale = "en" }: { initialNeed?: string; initialSegment?: Segment | null; initialPlan?: PlanChoice | null; locale?: Locale }) {
   const t = startCopy[locale];
   const region: Region = locale === "pt" ? "BR" : "US";
   const [segment, setSegment] = useState<Segment | null>(initialSegment);
   // Arriving from a link that already says the kind of business skips the first question.
   const [step, setStep] = useState(initialSegment ? 1 : 0);
-  const [answers, setAnswers] = useState<Answers>({});
+  const [answers, setAnswers] = useState<Answers>(initialNeed ? { need: [initialNeed] } : {});
   const [plan, setPlan] = useState<PlanChoice | null>(initialPlan);
   const [brand, setBrand] = useState("");
   const [website, setWebsite] = useState("");
   const [sample, setSample] = useState<Sample | null>(null);
   const [sampleAbout, setSampleAbout] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
   const [fax, setFax] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -82,15 +85,16 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
   // Pick up where this tab left off, unless the link asks for another kind of business.
   useEffect(() => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem(STORE) ?? "null") as { segment?: Segment; step?: number; reached?: number; answers?: Answers; brand?: string; website?: string; sample?: Sample; sampleAbout?: string; email?: string; note?: string } | null;
+      const saved = JSON.parse(sessionStorage.getItem(STORE) ?? "null") as { segment?: Segment; step?: number; reached?: number; answers?: Answers; brand?: string; website?: string; sample?: Sample; sampleAbout?: string; email?: string; phone?: string; note?: string } | null;
       if (saved?.segment && SEGMENTS.includes(saved.segment) && (!initialSegment || initialSegment === saved.segment)) {
         setSegment(saved.segment);
-        setAnswers(saved.answers ?? {});
+        setAnswers({ ...saved.answers, ...(initialNeed ? { need: [initialNeed] } : {}) });
         setBrand(saved.brand ?? "");
         setWebsite(saved.website ?? "");
         if (saved.sample && SAMPLES.includes(saved.sample)) setSample(saved.sample);
         setSampleAbout(saved.sampleAbout ?? "");
         setEmail(saved.email ?? "");
+        setPhone(saved.phone ?? "");
         setNote(saved.note ?? "");
         const end = total(saved.segment, saved.answers ?? {}) - 1;
         setStep(Math.min(saved.step ?? 0, end));
@@ -100,17 +104,17 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
       // Unreadable or blocked storage: start from the first question.
     }
     setReady(true);
-  }, [initialSegment]);
+  }, [initialSegment, initialNeed]);
 
   useEffect(() => {
     if (!ready) return;
     try {
       if (state.kind === "sent") sessionStorage.removeItem(STORE);
-      else if (segment) sessionStorage.setItem(STORE, JSON.stringify({ segment, step, reached, answers, brand, website, sample, sampleAbout, email, note }));
+      else if (segment) sessionStorage.setItem(STORE, JSON.stringify({ segment, step, reached, answers, brand, website, sample, sampleAbout, email, phone, note }));
     } catch {
       // Storage is a convenience; the form works without it.
     }
-  }, [ready, state.kind, segment, step, reached, answers, brand, website, sample, sampleAbout, email, note]);
+  }, [ready, state.kind, segment, step, reached, answers, brand, website, sample, sampleAbout, email, phone, note]);
 
   // Number keys choose an answer, the way the rows are numbered top to bottom.
   useEffect(() => {
@@ -136,9 +140,10 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
 
   const questions = flow(segment, answers);
   const TOTAL = total(segment, answers);
-  const brandStep = TOTAL - 3;
+  const brandStep = TOTAL - (hasSample(segment) ? 3 : 2);
   /** Asked once we know whose business it is and where to look: the sample is made from that. */
-  const sampleStep = TOTAL - 2;
+  const sampleStep = hasSample(segment) ? TOTAL - 2 : -1;
+  const sampleSegment: SampleSegment = segment && segment !== "system" ? segment : "online";
   const question = step >= 1 && step <= questions.length ? questions[step - 1] : undefined;
   const hasStore = answers.store?.[0] === "yes";
 
@@ -189,7 +194,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
   };
 
   async function send() {
-    const raw = { segment, region, answers, plan: plan ?? "unsure", brand, website, sample, sampleAbout, email, note, company_fax: fax };
+    const raw = { segment, region, answers, plan: plan ?? "unsure", brand, website, sample, sampleAbout, email, phone, source: readSource(), note, company_fax: fax };
     const parsed = parseLead(raw);
     if ("field" in parsed) return setError(parsed.field);
     setState({ kind: "sending" });
@@ -374,11 +379,11 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
     );
   } else if (step === sampleStep) {
     title = t.sample.title;
-    hint = t.sample.hint[segment ?? "online"];
+    hint = t.sample.hint[sampleSegment];
     body = (
       <SampleOffer
         copy={t.sample}
-        segment={segment ?? "online"}
+        segment={sampleSegment}
         optional={optional}
         value={sample}
         about={sampleAbout}
@@ -406,6 +411,13 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
         </label>
         <label className="block">
           <span className="tz-step-label">
+            {t.contact.phone}
+            {optional}
+          </span>
+          <input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" autoComplete="tel" className="tz-step-field" aria-invalid={error === "phone" || undefined} />
+        </label>
+        <label className="block">
+          <span className="tz-step-label">
             {t.contact.note}
             {optional}
           </span>
@@ -430,7 +442,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
     // A plan only shows when it came with the link. It has no step to go back to: the row is not clickable.
     ...(plan ? [{ step: Number.MAX_SAFE_INTEGER, label: t.summary.plan, value: plan === "unsure" ? t.plan.unsure : PLAN_NAME[plan] }] : []),
     { step: brandStep, label: t.summary.name, value: brand.trim() },
-    { step: sampleStep, label: t.summary.sample, value: sample ? t.sample.short[sample] : "" },
+    ...(sampleStep > 0 ? [{ step: sampleStep, label: t.summary.sample, value: sample ? t.sample.short[sample] : "" }] : []),
     { step: TOTAL - 1, label: t.summary.email, value: EMAIL.test(email.trim()) ? email.trim() : "" },
   ];
   const summary = (
@@ -501,7 +513,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
 }
 
 /** A piece of our own work for each kind of sample, close to what each kind of business would get. */
-const SAMPLE_MEDIA: Record<Segment, { video: { src: string; poster: string }; photo: string }> = {
+const SAMPLE_MEDIA: Record<SampleSegment, { video: { src: string; poster: string }; photo: string }> = {
   online: { video: { src: "/reels/reel-01.mp4", poster: "/reels/reel-01.webp" }, photo: "/reels/hero/hero-photo-02.jpg" },
   realestate: { video: { src: "/reels/hero/hero-04.mp4", poster: "/reels/hero/hero-04.webp" }, photo: "/reels/hero/hero-03.webp" },
   youtube: { video: { src: "/reels/hero/hero-05.mp4", poster: "/reels/hero/hero-05.webp" }, photo: "/examples/youtube.jpg" },
@@ -512,7 +524,7 @@ const SAMPLE_MEDIA: Record<Segment, { video: { src: string; poster: string }; ph
  * The free sample, offered with two pieces of our own work: a video that plays and a photo.
  * Picking one opens the field that says what it should show. Saying no is a quiet line under them.
  */
-function SampleOffer({ copy, segment, optional, value, about, onAbout, onPick }: { copy: StartCopy["sample"]; segment: Segment; optional: ReactNode; value: Sample | null; about: string; onAbout: (v: string) => void; onPick: (v: Sample) => void }) {
+function SampleOffer({ copy, segment, optional, value, about, onAbout, onPick }: { copy: StartCopy["sample"]; segment: SampleSegment; optional: ReactNode; value: Sample | null; about: string; onAbout: (v: string) => void; onPick: (v: Sample) => void }) {
   const media = SAMPLE_MEDIA[segment];
   const field = copy.field[segment];
   const video = useRef<HTMLVideoElement>(null);
@@ -595,7 +607,7 @@ function Summary({ copy, rows, current, reached, segment, onJump }: { copy: Star
         })}
       </dl>
       <ul className="tz-co-notes">
-        {copy.notes.map((n) => (
+        {copy.notes.filter((_, i) => i !== 1 || hasSample(segment)).map((n) => (
           <li key={n}>{n}</li>
         ))}
       </ul>

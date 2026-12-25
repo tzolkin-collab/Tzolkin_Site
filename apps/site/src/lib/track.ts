@@ -22,3 +22,24 @@ export function track(event: TrackEvent, props: Props = {}) {
   if (event === "lead_submit") window.fbq?.("track", "Lead", props);
   else window.fbq?.("trackCustom", event, props);
 }
+
+const SOURCE = "tz-source";
+
+/** Remembers, for this tab, which network or campaign brought the visit: ?utm_source=instagram, or the short ?de=instagram. */
+export function rememberSource() {
+  const q = new URLSearchParams(window.location.search);
+  const value = [q.get("utm_source") ?? q.get("de"), q.get("utm_medium"), q.get("utm_campaign")].filter(Boolean).join(" / ").slice(0, 120);
+  try {
+    if (value) sessionStorage.setItem(SOURCE, value);
+  } catch {
+    // Without storage the lead simply arrives with no origin.
+  }
+}
+
+export function readSource() {
+  try {
+    return sessionStorage.getItem(SOURCE) ?? "";
+  } catch {
+    return "";
+  }
+}

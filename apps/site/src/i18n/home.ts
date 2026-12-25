@@ -110,6 +110,7 @@ const en: HomeCopy = {
       realestate: { name: "You sell real estate", line: "Videos and images for new developments and ready homes, without a film crew." },
       youtube: { name: "You make YouTube videos", line: "Intros, scenes and thumbnails so the channel publishes more often." },
       local: { name: "You run a physical business", line: "Videos of the store, the factory and the products to advertise in your area." },
+      system: { name: "You need a system", line: "An AI agent on WhatsApp, a CRM or a website that brings the contact in and follows it up." },
     },
   },
   plans: {
@@ -256,6 +257,7 @@ const pt: HomeCopy = {
       realestate: { name: "Você vende imóveis", line: "Vídeos e imagens de lançamento e de imóvel pronto, sem equipe de filmagem." },
       youtube: { name: "Você faz vídeo para o YouTube", line: "Aberturas, cenas e thumbnails para o canal publicar mais." },
       local: { name: "Você tem um negócio físico", line: "Vídeos da loja, da fábrica e dos produtos para anunciar na sua região." },
+      system: { name: "Você precisa de um sistema", line: "Atendente com IA no WhatsApp, CRM ou site que traz o contato e acompanha até a venda." },
     },
   },
   plans: {

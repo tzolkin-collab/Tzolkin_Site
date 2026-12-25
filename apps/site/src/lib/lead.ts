@@ -6,10 +6,13 @@
  * Everything here is ids: the words shown to people live in src/i18n/start.ts.
  */
 
+import { EMAIL_CONTACT } from "../data/contact";
 import { PLAN, PLAN_CHOICES, PLAN_NAME, PRICE, money, type PlanChoice, type PlanId, type Region } from "./plans";
 
-export const SEGMENTS = ["online", "realestate", "youtube", "local"] as const;
+export const SEGMENTS = ["online", "realestate", "youtube", "local", "system"] as const;
 export type Segment = (typeof SEGMENTS)[number];
+/** The kinds of business that get a free creative made. A system (WhatsApp, CRM, site) has no sample to offer. */
+export type SampleSegment = Exclude<Segment, "system">;
 
 export interface Question {
   id: string;
@@ -34,6 +37,11 @@ export const FLOW = {
     { id: "kind", pick: "one", options: ["store", "factory", "food", "service"] },
     { id: "promote", pick: "many", options: ["products", "place", "offers", "brand"] },
   ],
+  system: [
+    { id: "need", pick: "many", options: ["whatsapp", "crm", "website", "custom"] },
+    { id: "contacts", pick: "one", options: ["c1", "c2", "c3"] },
+    { id: "when", pick: "one", options: ["now", "soon", "later"] },
+  ],
 } as const satisfies Record<Segment, readonly Question[]>;
 
 export type Answers = Record<string, string[]>;
@@ -55,12 +63,16 @@ export interface Lead {
   /** What the sample should show (a product, a property, a video of the channel). Empty: the team picks. */
   sampleAbout: string;
   email: string;
+  /** Optional. Digits, with "+" when the visitor typed it. */
+  phone: string;
+  /** Where the visit came from ("instagram", "google / cpc / janeiro"), or empty. */
+  source: string;
   note: string;
 }
 
 export type LeadField = "segment" | "sample" | "brand" | "email" | (string & {});
 
-export const CONTACT = "hello@tzolkin.studio";
+export const CONTACT = EMAIL_CONTACT;
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /** Returns the cleaned lead, or the name of the first thing that is wrong (a field or a question id). */
@@ -82,23 +94,26 @@ export function parseLead(input: unknown): { lead: Lead } | { field: LeadField }
   // No plan picked is a valid request: the reply suggests one.
   const given_plan = s(d.plan, 20) as PlanChoice;
   const plan: PlanChoice = PLAN_CHOICES.includes(given_plan) ? given_plan : "unsure";
-  const sample = s(d.sample, 10) as Sample;
+  const sample = (segment === "system" ? "none" : s(d.sample, 10)) as Sample;
   if (!SAMPLES.includes(sample)) return { field: "sample" };
 
   const brand = s(d.brand, 120);
   const email = s(d.email, 200).toLowerCase();
   if (brand.length < 2) return { field: "brand" };
   if (!EMAIL.test(email)) return { field: "email" };
+  const phone = s(d.phone, 30).replace(/[^\d+]/g, "");
+  if (phone && phone.replace(/\D/g, "").length < 8) return { field: "phone" };
   return {
-    lead: { segment, region: d.region === "BR" ? "BR" : "US", answers, plan, brand, website: s(d.website, 200), sample, sampleAbout: sample === "none" ? "" : s(d.sampleAbout, 300), email, note: s(d.note, 1500) },
+    lead: { segment, region: d.region === "BR" ? "BR" : "US", answers, plan, brand, website: s(d.website, 200), sample, sampleAbout: sample === "none" ? "" : s(d.sampleAbout, 300), email, phone, source: s(d.source, 120).replace(/[^\w ./-]/g, ""), note: s(d.note, 1500) },
   };
 }
 
 /* Plain-English labels for whoever reads the lead (the webhook message and the fallback e-mail). */
-const SEGMENT_LABEL: Record<Segment, string> = { online: "Sells online", realestate: "Sells real estate", youtube: "Makes YouTube videos", local: "Physical business" };
+const SEGMENT_LABEL: Record<Segment, string> = { online: "Sells online", realestate: "Sells real estate", youtube: "Makes YouTube videos", local: "Physical business", system: "Wants a system" };
 const QUESTION_LABEL: Record<string, string> = {
   spend: "Monthly ad spend", platforms: "Ads run on", store: "Has an online store", sells: "Sells", listings: "Listings advertised per month",
   kind: "Type of business", promote: "Wants to promote",
+  need: "Needs", contacts: "New contacts a day", when: "Wants to start",
 };
 const SPEND_LABEL = {
   US: { s1: "Under $10k", s2: "$10k–$50k", s3: "$50k–$200k", s4: "Over $200k" },
@@ -110,6 +125,8 @@ const OPTION_LABEL: Record<string, string> = {
   launches: "New developments", ready: "Ready homes", rentals: "Rentals", l1: "1–5", l2: "6–20", l3: "More than 20",
   store: "Store", factory: "Factory", food: "Restaurant or food", service: "Local service",
   products: "Products", place: "The place", offers: "Offers and sales", brand: "The brand",
+  whatsapp: "AI on WhatsApp", crm: "CRM", website: "Website", custom: "Something custom",
+  c1: "Up to 10", c2: "10–50", c3: "More than 50", now: "This month", soon: "In 1–3 months", later: "Just researching",
 };
 
 function planLabel(p: PlanChoice, region: Region): string {
@@ -130,6 +147,8 @@ export function describeLead(l: Lead): string[] {
     `Link: ${l.website || "-"}`,
     `Free sample: ${l.sample === "none" ? "Not now" : `${l.sample === "video" ? "Video" : "Photo"}${l.sampleAbout ? ` (${l.sampleAbout})` : " (team picks what to show)"}`}`,
     `Reply to: ${l.email}`,
+    `Phone: ${l.phone || "-"}`,
+    `Came from: ${l.source || "-"}`,
   ];
 }
 
