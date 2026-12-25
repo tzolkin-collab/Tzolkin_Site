@@ -27,7 +27,7 @@ export interface StoreCheck {
 export type Reason = "spend" | "nostore" | "nopixel" | "catalog";
 
 const BY_SPEND: Record<string, PlanId> = { s1: "starter", s2: "pro", s3: "master", s4: "master" };
-/** From this many products on, a store has enough to show that Starter's 8 videos run short. */
+/** From this many products on, a store has enough to show that Starter's 10 videos run short. */
 const BIG_CATALOG = 50;
 
 /**

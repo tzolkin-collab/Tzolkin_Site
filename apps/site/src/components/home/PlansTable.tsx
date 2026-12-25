@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { base, homeCopy, type Locale } from "@/i18n/home";
-import { EXTRA_STEP, MODES, money, monthly, PLAN, PLAN_NAME, PRICE, TABLE, type Mode, type PlanId, type Region } from "@/lib/plans";
+import { EXTRA_PERCENT, EXTRA_PERCENT_MAX, EXTRA_STEP, MODES, money, monthly, PLAN, PLAN_NAME, PRICE, TABLE, type Mode, type PlanId, type Region } from "@/lib/plans";
 
 /** Business or Creator. It sits above the plans table only: that is where the choice changes what is on screen. */
 export function ModeSwitch({ mode, onChange, locale, className = "" }: { mode: Mode; onChange: (mode: Mode) => void; locale: Locale; className?: string }) {
@@ -90,7 +90,11 @@ export function PlansTable({ locale, mode, onMode }: { locale: Locale; mode: Mod
               <tr>
                 <th scope="row">
                   {t.extra}
-                  <span className="plan-row-note">{t.extraNote(money(EXTRA_STEP[region], region))}</span>
+                  <span className="plan-row-note">
+                    {mode === "business"
+                      ? t.extraNoteBusiness(EXTRA_PERCENT, EXTRA_PERCENT_MAX, money(EXTRA_STEP[region], region))
+                      : t.extraNote(money(EXTRA_STEP[region], region))}
+                  </span>
                 </th>
                 {plans.map((id) => (
                   <td key={id} data-plan={id} className="plan-count">

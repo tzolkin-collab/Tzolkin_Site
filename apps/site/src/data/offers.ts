@@ -22,7 +22,7 @@ export const OFFERS: Offer[] = [
   {
     id: "videos",
     name: "Vídeos e fotos para anúncio",
-    outcome: "Oito vídeos e doze imagens por mês, para sempre ter anúncio novo rodando.",
+    outcome: "Dez vídeos e doze imagens por mês, para sempre ter anúncio novo rodando.",
     includes: ["Um exemplo grátis antes de assinar", "Alterações sem custo", "Volume maior baixa o preço por vídeo"],
     price: `${money(monthly("starter", "BR") ?? 0, "BR")} por mês`,
     priceNote: "plano Starter",
