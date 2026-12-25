@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "../cases/cases.css";
 import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
-import { EMAIL_CONTACT, SOCIAL, whatsappLink } from "@/data/contact";
+import { EMAIL_CONTACT, SOCIAL, TECH_URL, whatsappLink } from "@/data/contact";
 
 /** The link for every bio: tzolkin.cloud/pt/links?de=instagram. The origin follows the visit into the request. */
 export const metadata: Metadata = {
@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 
 const ITEMS = [
   { href: "/pt/start", id: "sample", title: "Pedir um exemplo grátis", line: "Um vídeo ou uma foto feitos para o seu negócio" },
-  { href: "/pt/start?for=system&need=whatsapp", id: "whatsapp", title: "Atendente com IA no WhatsApp", line: "Responde, qualifica e marca a reunião" },
-  { href: "/pt/cases", id: "cases", title: "Ver os cases", line: "O que a gente já construiu, com preço e prazo" },
+  { href: TECH_URL, id: "tech", title: "IA, CRM e tecnologia", line: "Atendente no WhatsApp, sistemas e aplicativos" },
+  { href: "/pt/cases", id: "cases", title: "Ver os cases", line: "O que a gente já construiu" },
 ];
 
 export default function LinksPage() {

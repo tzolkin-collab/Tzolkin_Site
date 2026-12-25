@@ -6,13 +6,15 @@
  * Everything here is ids: the words shown to people live in src/i18n/start.ts.
  */
 
-import { EMAIL_CONTACT } from "../data/contact";
+import { EMAIL_CONTACT, TECH_URL } from "../data/contact";
 import { PLAN, PLAN_CHOICES, PLAN_NAME, PRICE, money, type PlanChoice, type PlanId, type Region } from "./plans";
 
-export const SEGMENTS = ["online", "realestate", "youtube", "local", "system"] as const;
+export const SEGMENTS = ["online", "realestate", "youtube", "local"] as const;
 export type Segment = (typeof SEGMENTS)[number];
-/** The kinds of business that get a free creative made. A system (WhatsApp, CRM, site) has no sample to offer. */
-export type SampleSegment = Exclude<Segment, "system">;
+/** What a visitor can pick: the kinds of business the request form covers, plus systems (AI, CRM, apps), which have a site of their own. */
+export const ENTRIES = [...SEGMENTS, "system"] as const;
+export type Entry = (typeof ENTRIES)[number];
+export const entryHref = (id: Entry, base: string) => (id === "system" ? TECH_URL : `${base}/start?for=${id}`);
 
 export interface Question {
   id: string;
@@ -36,11 +38,6 @@ export const FLOW = {
   local: [
     { id: "kind", pick: "one", options: ["store", "factory", "food", "service"] },
     { id: "promote", pick: "many", options: ["products", "place", "offers", "brand"] },
-  ],
-  system: [
-    { id: "need", pick: "many", options: ["whatsapp", "crm", "website", "custom"] },
-    { id: "contacts", pick: "one", options: ["c1", "c2", "c3"] },
-    { id: "when", pick: "one", options: ["now", "soon", "later"] },
   ],
 } as const satisfies Record<Segment, readonly Question[]>;
 
@@ -94,7 +91,7 @@ export function parseLead(input: unknown): { lead: Lead } | { field: LeadField }
   // No plan picked is a valid request: the reply suggests one.
   const given_plan = s(d.plan, 20) as PlanChoice;
   const plan: PlanChoice = PLAN_CHOICES.includes(given_plan) ? given_plan : "unsure";
-  const sample = (segment === "system" ? "none" : s(d.sample, 10)) as Sample;
+  const sample = s(d.sample, 10) as Sample;
   if (!SAMPLES.includes(sample)) return { field: "sample" };
 
   const brand = s(d.brand, 120);
@@ -109,11 +106,10 @@ export function parseLead(input: unknown): { lead: Lead } | { field: LeadField }
 }
 
 /* Plain-English labels for whoever reads the lead (the webhook message and the fallback e-mail). */
-const SEGMENT_LABEL: Record<Segment, string> = { online: "Sells online", realestate: "Sells real estate", youtube: "Makes YouTube videos", local: "Physical business", system: "Wants a system" };
+const SEGMENT_LABEL: Record<Segment, string> = { online: "Sells online", realestate: "Sells real estate", youtube: "Makes YouTube videos", local: "Physical business" };
 const QUESTION_LABEL: Record<string, string> = {
   spend: "Monthly ad spend", platforms: "Ads run on", store: "Has an online store", sells: "Sells", listings: "Listings advertised per month",
   kind: "Type of business", promote: "Wants to promote",
-  need: "Needs", contacts: "New contacts a day", when: "Wants to start",
 };
 const SPEND_LABEL = {
   US: { s1: "Under $10k", s2: "$10k–$50k", s3: "$50k–$200k", s4: "Over $200k" },
@@ -125,8 +121,6 @@ const OPTION_LABEL: Record<string, string> = {
   launches: "New developments", ready: "Ready homes", rentals: "Rentals", l1: "1–5", l2: "6–20", l3: "More than 20",
   store: "Store", factory: "Factory", food: "Restaurant or food", service: "Local service",
   products: "Products", place: "The place", offers: "Offers and sales", brand: "The brand",
-  whatsapp: "AI on WhatsApp", crm: "CRM", website: "Website", custom: "Something custom",
-  c1: "Up to 10", c2: "10–50", c3: "More than 50", now: "This month", soon: "In 1–3 months", later: "Just researching",
 };
 
 function planLabel(p: PlanChoice, region: Region): string {

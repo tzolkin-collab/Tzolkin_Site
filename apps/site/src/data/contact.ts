@@ -4,6 +4,9 @@
  */
 export const EMAIL_CONTACT = "contato@tzolkin.cloud";
 
+/** The site that explains and sells AI, CRM, apps and infrastructure. In Portuguese only. */
+export const TECH_URL = "https://sites.tzolkin.cloud";
+
 /** Digits only, with country and area code (5531999999999). Empty: no WhatsApp button. */
 export const WHATSAPP = "";
 

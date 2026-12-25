@@ -1,4 +1,4 @@
-import type { SampleSegment, Segment } from "@/lib/lead";
+import type { Entry, Segment } from "@/lib/lead";
 import type { Locale } from "./home";
 
 interface QuestionCopy {
@@ -19,7 +19,7 @@ export interface StartCopy {
   sending: string;
   optional: string;
   privacy: string;
-  segment: { title: string; hint: string; option: Record<Segment, { title: string; sub: string }> };
+  segment: { title: string; hint: string; option: Record<Entry, { title: string; sub: string }> };
   /** Keyed by question id. */
   questions: Record<string, QuestionCopy>;
   brand: Record<Segment, { title: string; hint: string; brand: string; website: string; websitePlaceholder: string }>;
@@ -52,11 +52,11 @@ export interface StartCopy {
   sample: {
     title: string;
     /** `base` is what the sample is made from: the store, the channel, the properties. */
-    hint: Record<SampleSegment, string>;
+    hint: Record<Segment, string>;
     free: string;
     option: { video: { title: string }; photo: { title: string }; none: { title: string } };
     /** The field each kind of sample opens, per kind of business. */
-    field: Record<SampleSegment, { video: string; photo: string; placeholder: string }>;
+    field: Record<Segment, { video: string; photo: string; placeholder: string }>;
     blank: string;
     short: { video: string; photo: string; none: string };
   };
@@ -100,13 +100,10 @@ const en: StartCopy = {
       realestate: { title: "I sell real estate", sub: "Developments, homes and rentals" },
       youtube: { title: "I make YouTube videos", sub: "A channel that needs to publish more" },
       local: { title: "I run a physical business", sub: "A store, a factory, a restaurant" },
-      system: { title: "I need a system", sub: "AI on WhatsApp, a CRM or a website" },
+      system: { title: "I need a system", sub: "AI, CRM and apps. Opens our technology site" },
     },
   },
   questions: {
-    need: { title: "What do you need?", hint: "Pick all that apply.", option: { whatsapp: "An AI agent on WhatsApp", crm: "A CRM", website: "A website", custom: "Something custom" } },
-    contacts: { title: "How many new contacts arrive per day?", hint: "A range is enough. It tells us the size of the project.", option: { c1: "Up to 10", c2: "10 to 50", c3: "More than 50" } },
-    when: { title: "When do you want to start?", hint: "It helps us tell you a real delivery date.", option: { now: "This month", soon: "In the next three months", later: "I am still researching" } },
     store: {
       title: "Do you already have an online store?",
       hint: "If you do, we look at it right now.",
@@ -145,7 +142,6 @@ const en: StartCopy = {
     realestate: { title: "Which company is this for?", hint: "The link helps us see the properties before we reply.", brand: "Agency, developer or your name", website: "Site or listings link", websitePlaceholder: "youragency.com" },
     youtube: { title: "Which channel is this for?", hint: "The link lets us watch a few videos before we reply.", brand: "Channel name", website: "Channel link", websitePlaceholder: "youtube.com/@yourchannel" },
     local: { title: "Which business is this for?", hint: "A site or a social profile helps us see the place before we reply.", brand: "Business name", website: "Site or Instagram", websitePlaceholder: "instagram.com/yourbusiness" },
-    system: { title: "Which company is this for?", hint: "The link helps us see what you already have.", brand: "Company", website: "Site or Instagram", websitePlaceholder: "yourcompany.com" },
   },
   contact: {
     title: "Where do we send the scope and the price?",
@@ -158,7 +154,6 @@ const en: StartCopy = {
       realestate: "The development, the city, a launch date.",
       youtube: "The subject of the channel, a reference you like, a deadline.",
       local: "What you sell, the city, a date you are working towards.",
-      system: "What happens today when a contact arrives, and the tools you already use.",
     },
   },
   store: {
@@ -213,9 +208,6 @@ const en: StartCopy = {
     segment: "Pick the option closest to what you do.",
     email: "Enter an e-mail we can reply to.",
     phone: "Check the number, with the area code.",
-    need: "Pick at least one option.",
-    contacts: "Pick the closest range.",
-    when: "Pick the closest option.",
     brand: "Tell us the name.",
     spend: "Pick the range closest to your monthly ad spend.",
     platforms: "Pick at least one platform.",
@@ -232,7 +224,7 @@ const en: StartCopy = {
     sample: "Free sample",
     name: "Name",
     email: "Reply to",
-    short: { store: "Store", storeUrl: "Address", spend: "Ad spend", platforms: "Platforms", sells: "Sells", listings: "Properties a month", kind: "Type", promote: "Shows", need: "Needs", contacts: "Contacts a day", when: "Start" },
+    short: { store: "Store", storeUrl: "Address", spend: "Ad spend", platforms: "Platforms", sells: "Sells", listings: "Properties a month", kind: "Type", promote: "Shows" },
     edit: (label) => `Change: ${label}`,
     notes: ["No payment now.", "The sample is free.", "We reply by e-mail with the scope and the price.", "You approve before anything starts."],
     keys: "Number keys choose an answer. Enter continues.",
@@ -276,13 +268,10 @@ const pt: StartCopy = {
       realestate: { title: "Vendo imóveis", sub: "Lançamentos, imóveis prontos e locação" },
       youtube: { title: "Faço vídeo para o YouTube", sub: "Um canal que precisa publicar mais" },
       local: { title: "Tenho um negócio físico", sub: "Loja, fábrica, restaurante" },
-      system: { title: "Preciso de um sistema", sub: "Atendente no WhatsApp, CRM ou site" },
+      system: { title: "Preciso de um sistema", sub: "IA, CRM e aplicativos. Abre o nosso site de tecnologia" },
     },
   },
   questions: {
-    need: { title: "Do que você precisa?", hint: "Marque todos que valerem.", option: { whatsapp: "Atendente com IA no WhatsApp", crm: "CRM", website: "Site", custom: "Algo sob medida" } },
-    contacts: { title: "Quantos contatos novos chegam por dia?", hint: "Uma faixa basta. Ela indica o tamanho do projeto.", option: { c1: "Até 10", c2: "De 10 a 50", c3: "Mais de 50" } },
-    when: { title: "Quando você quer começar?", hint: "Assim a gente já responde com uma data de entrega.", option: { now: "Neste mês", soon: "Nos próximos três meses", later: "Ainda estou pesquisando" } },
     store: {
       title: "Você já tem loja online?",
       hint: "Se tiver, a gente olha a sua loja agora.",
@@ -321,7 +310,6 @@ const pt: StartCopy = {
     realestate: { title: "Para qual empresa é o pedido?", hint: "O link ajuda a ver os imóveis antes de responder.", brand: "Imobiliária, incorporadora ou seu nome", website: "Site ou link dos imóveis", websitePlaceholder: "suaimobiliaria.com.br" },
     youtube: { title: "Para qual canal é o pedido?", hint: "Com o link, assistimos a alguns vídeos antes de responder.", brand: "Nome do canal", website: "Link do canal", websitePlaceholder: "youtube.com/@seucanal" },
     local: { title: "Para qual negócio é o pedido?", hint: "Um site ou perfil ajuda a ver o lugar antes de responder.", brand: "Nome do negócio", website: "Site ou Instagram", websitePlaceholder: "instagram.com/seunegocio" },
-    system: { title: "Para qual empresa é o pedido?", hint: "O link ajuda a ver o que você já tem antes de responder.", brand: "Empresa", website: "Site ou Instagram", websitePlaceholder: "suaempresa.com.br" },
   },
   contact: {
     title: "Para onde enviamos o escopo e o preço?",
@@ -334,7 +322,6 @@ const pt: StartCopy = {
       realestate: "O empreendimento, a cidade, a data do lançamento.",
       youtube: "O assunto do canal, uma referência de que você gosta, um prazo.",
       local: "O que você vende, a cidade, uma data importante.",
-      system: "O que acontece hoje quando chega um contato, e as ferramentas que você já usa.",
     },
   },
   store: {
@@ -389,9 +376,6 @@ const pt: StartCopy = {
     segment: "Escolha a opção mais próxima do que você faz.",
     email: "Informe um e-mail para a resposta.",
     phone: "Confira o número, com DDD.",
-    need: "Escolha pelo menos uma opção.",
-    contacts: "Escolha a faixa mais próxima.",
-    when: "Escolha a opção mais próxima.",
     brand: "Informe o nome.",
     spend: "Escolha a faixa mais próxima do seu investimento mensal.",
     platforms: "Escolha pelo menos uma plataforma.",
@@ -408,7 +392,7 @@ const pt: StartCopy = {
     sample: "Exemplo grátis",
     name: "Nome",
     email: "Resposta para",
-    short: { store: "Loja", storeUrl: "Endereço", spend: "Investimento", platforms: "Plataformas", sells: "Vende", listings: "Imóveis por mês", kind: "Tipo", promote: "Mostra", need: "Precisa de", contacts: "Contatos por dia", when: "Início" },
+    short: { store: "Loja", storeUrl: "Endereço", spend: "Investimento", platforms: "Plataformas", sells: "Vende", listings: "Imóveis por mês", kind: "Tipo", promote: "Mostra" },
     edit: (label) => `Alterar: ${label}`,
     notes: ["Sem pagamento agora.", "O exemplo é de graça.", "Respondemos por e-mail com o escopo e o preço.", "Você aprova antes de qualquer coisa começar."],
     keys: "As teclas de número escolhem a resposta. Enter continua.",

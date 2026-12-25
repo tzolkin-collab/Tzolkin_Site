@@ -26,7 +26,7 @@ export type PlanId = (typeof PLANS)[number] | "creator";
 export const PLAN_CHOICES = [...PLANS, "creator", "enterprise", "unsure"] as const;
 export type PlanChoice = (typeof PLAN_CHOICES)[number];
 
-export const FEATURES = ["changes", "app", "site", "seo", "tagging", "checkout", "notify", "weekend", "sla"] as const;
+export const FEATURES = ["changes", "app", "page", "seo", "tagging", "checkout", "notify", "automation", "weekend", "site", "sla"] as const;
 export const CREATOR_FEATURES = ["changes", "app", "shorts", "intros", "clone", "autopost", "spy"] as const;
 export type Feature = (typeof FEATURES)[number] | (typeof CREATOR_FEATURES)[number];
 
@@ -44,14 +44,15 @@ export interface Plan {
   includes: readonly Feature[];
 }
 
-const STARTER: readonly Feature[] = ["changes", "app", "site", "seo", "tagging", "checkout", "notify"];
-const PRO: readonly Feature[] = [...STARTER, "weekend"];
+/** The conversion page is free on every monthly plan, simple automations start on Pro and the full website on Master (Gustavo, 25 Dec 2026). */
+const STARTER: readonly Feature[] = ["changes", "app", "page", "seo", "tagging", "checkout", "notify"];
+const PRO: readonly Feature[] = [...STARTER, "automation", "weekend"];
 
 export const PLAN: Record<PlanId, Plan> = {
   free: { videos: null, statics: null, includes: ["changes", "app"] },
   starter: { videos: 10, statics: 12, includes: STARTER },
   pro: { videos: 20, statics: 31, includes: PRO },
-  master: { videos: 30, statics: 31, includes: [...PRO, "sla"] },
+  master: { videos: 30, statics: 31, includes: [...PRO, "site", "sla"] },
   creator: { videos: 12, statics: 12, includes: CREATOR_FEATURES },
 };
 

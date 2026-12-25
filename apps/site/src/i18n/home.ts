@@ -1,4 +1,4 @@
-import type { Segment } from "@/lib/lead";
+import type { Entry } from "@/lib/lead";
 import type { Feature, Mode, PlanId } from "@/lib/plans";
 import type { EngagementTrackId } from "@/data/tzolkin-experience";
 
@@ -32,7 +32,7 @@ export interface HomeCopy {
   /** The text beside the phone: one promise per reel in HERO_PHONE_REELS, same order. */
   perks: { slides: { title: string; body: string }[] };
   /** Who the studio works for. Each row opens the request form already on that path. */
-  segments: { title: string; lead: string; go: string; rows: Record<Segment, { name: string; line: string }> };
+  segments: { title: string; lead: string; go: string; rows: Record<Entry, { name: string; line: string }> };
   plans: {
     /** Per audience: the switch label, the heading and the two volume rows of its table. */
     mode: Record<Mode, { name: string; title: string; lead: string; videos: string; statics: string }>;
@@ -112,7 +112,7 @@ const en: HomeCopy = {
       realestate: { name: "You sell real estate", line: "Videos and images for new developments and ready homes, without a film crew." },
       youtube: { name: "You make YouTube videos", line: "Intros, scenes and thumbnails so the channel publishes more often." },
       local: { name: "You run a physical business", line: "Videos of the store, the factory and the products to advertise in your area." },
-      system: { name: "You need a system", line: "An AI agent on WhatsApp, a CRM or a website that brings the contact in and follows it up." },
+      system: { name: "You need a system", line: "AI agents, CRM, apps and infrastructure, explained on our technology site." },
     },
   },
   plans: {
@@ -156,7 +156,9 @@ const en: HomeCopy = {
     feature: {
       changes: "Change anything you want",
       app: "App with metrics tracking (Instagram, Meta, Google and others)",
-      site: "Professional website on your own domain",
+      page: "Simple conversion page on your own domain",
+      automation: "Simple automations",
+      site: "Full website",
       seo: "Full SEO",
       tagging: "Funnel tagging",
       checkout: "Checkout or form",
@@ -258,7 +260,7 @@ const pt: HomeCopy = {
       realestate: { name: "Você vende imóveis", line: "Vídeos e imagens de lançamento e de imóvel pronto, sem equipe de filmagem." },
       youtube: { name: "Você faz vídeo para o YouTube", line: "Aberturas, cenas e thumbnails para o canal publicar mais." },
       local: { name: "Você tem um negócio físico", line: "Vídeos da loja, da fábrica e dos produtos para anunciar na sua região." },
-      system: { name: "Você precisa de um sistema", line: "Atendente com IA no WhatsApp, CRM ou site que traz o contato e acompanha até a venda." },
+      system: { name: "Você precisa de um sistema", line: "Implantação de IA, CRM, aplicativos e infraestrutura, explicados no nosso site de tecnologia." },
     },
   },
   plans: {
@@ -302,7 +304,9 @@ const pt: HomeCopy = {
     feature: {
       changes: "Alterar o que quiser",
       app: "App com marcação das métricas (Instagram, Meta, Google e outras)",
-      site: "Site profissional com domínio próprio",
+      page: "Página de conversão simples com domínio próprio",
+      automation: "Automações simples",
+      site: "Site completo",
       seo: "SEO completo",
       tagging: "Tagueamento do funil",
       checkout: "Checkout ou formulário",

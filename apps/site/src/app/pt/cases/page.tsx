@@ -8,7 +8,7 @@ import { OFFERS } from "@/data/offers";
 
 export const metadata: Metadata = {
   title: "Cases — TZOLKIN",
-  description: "Sites, CRMs, sistemas com IA e criativos que a Tzolkin construiu, com o que foi entregue em cada um e quanto custa fazer o seu.",
+  description: "Sites, CRMs, sistemas com IA e criativos que a Tzolkin construiu, com o que foi entregue em cada um.",
   alternates: { canonical: "/pt/cases" },
 };
 
@@ -37,7 +37,7 @@ export default function CasesPage() {
       <main>
         <section className="cs-open">
           <h1>O que a gente construiu e está em uso.</h1>
-          <p>Veja o que foi entregue para cada cliente. No fim da página estão o preço e o prazo para fazer o seu.</p>
+          <p>Veja o que foi entregue para cada cliente. No fim da página está por onde começar o seu.</p>
         </section>
 
         <section id="trabalhos" className="cs-case" aria-labelledby="case-kalidash">
@@ -91,7 +91,7 @@ export default function CasesPage() {
         <section id="janeiro" className="cs-case" aria-labelledby="ofertas">
           <div className="cs-head">
             <h2 id="ofertas">Para começar em janeiro</h2>
-            <p>Escopo fechado, com preço e prazo antes de começar. Se o seu caso for outro, conte no pedido e a gente responde com o valor.</p>
+            <p>Vídeos e fotos você pede aqui. IA, CRM e sistemas têm um site só para eles.</p>
           </div>
           <ul className="cs-offers">
             {OFFERS.map((o) => (
@@ -104,9 +104,9 @@ export default function CasesPage() {
                   {o.includes.map((i) => <li key={i}>{i}</li>)}
                 </ul>
                 <div className="cs-price">
-                  <p className="tz-tabular">{o.price}</p>
-                  <p>{o.priceNote}</p>
-                  <p>{o.deadline}</p>
+                  {o.price && <p className="tz-tabular">{o.price}</p>}
+                  {o.priceNote && <p>{o.priceNote}</p>}
+                  {o.deadline && <p>{o.deadline}</p>}
                   <Link href={o.href} className="cs-btn" data-cta={`offer-${o.id}`}>{o.cta}</Link>
                 </div>
               </li>

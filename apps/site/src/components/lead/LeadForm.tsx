@@ -5,7 +5,8 @@ import { base, type Locale } from "@/i18n/home";
 import { startCopy, type StartCopy } from "@/i18n/start";
 import { CREATOR_PLANS, PLAN_NAME, PLANS, type PlanChoice, type Region } from "@/lib/plans";
 import type { StoreCheck } from "@/lib/store";
-import { CONTACT, EMAIL, FLOW, leadMailto, parseLead, SAMPLES, SEGMENTS, type Answers, type Question, type Sample, type SampleSegment, type Segment } from "@/lib/lead";
+import { CONTACT, EMAIL, FLOW, leadMailto, parseLead, SAMPLES, SEGMENTS, type Answers, type Question, type Sample, type Segment } from "@/lib/lead";
+import { TECH_URL } from "@/data/contact";
 import { readSource, track } from "@/lib/track";
 import { SegmentMarks } from "./SegmentMarks";
 import { StoreAddress, StoreQuestion, type StoreState } from "./StoreQuestion";
@@ -13,8 +14,6 @@ import { StoreAddress, StoreQuestion, type StoreState } from "./StoreQuestion";
 const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL;
 /** Steps around the questions of each kind of business: the kind itself, the name, the free sample, the contact. */
 const FIXED = 4;
-/** A system has no free creative to offer, so that step is left out. */
-const hasSample = (segment: Segment | null) => segment !== "system";
 /** The plans a kind of business can have. The form never asks for one: it only keeps the plan of the button the visitor came from. */
 const planChoices = (segment: Segment | null): readonly PlanChoice[] => (segment === "youtube" ? [...CREATOR_PLANS, "unsure"] : [...PLANS, "enterprise", "unsure"]);
 /** Asked right after "I already have a store". It is not an answer of its own: the address is the lead's link. */
@@ -25,7 +24,7 @@ function flow(segment: Segment | null, answers: Answers): readonly Question[] {
   const list: readonly Question[] = FLOW[segment];
   return answers.store?.[0] === "yes" ? list.flatMap((q) => (q.id === "store" ? [q, STORE_URL] : [q])) : list;
 }
-const total = (segment: Segment | null, answers: Answers) => (segment ? flow(segment, answers).length : 2) + (hasSample(segment) ? FIXED : FIXED - 1);
+const total = (segment: Segment | null, answers: Answers) => (segment ? flow(segment, answers).length : 2) + FIXED;
 /** Progress survives a reload in this tab. Nothing leaves the browser until the request is sent. */
 const STORE = "tz-start-v8";
 /** Mistyped e-mail domains worth a second look. */
@@ -55,13 +54,13 @@ function Radio({ on }: { on: boolean }) {
  * One question per screen. The first answer (the kind of business) decides the next two.
  * Choices advance on their own; typed answers and multiple choices wait for Continue.
  */
-export function LeadForm({ initialSegment = null, initialPlan = null, initialNeed, locale = "en" }: { initialNeed?: string; initialSegment?: Segment | null; initialPlan?: PlanChoice | null; locale?: Locale }) {
+export function LeadForm({ initialSegment = null, initialPlan = null, locale = "en" }: { initialSegment?: Segment | null; initialPlan?: PlanChoice | null; locale?: Locale }) {
   const t = startCopy[locale];
   const region: Region = locale === "pt" ? "BR" : "US";
   const [segment, setSegment] = useState<Segment | null>(initialSegment);
   // Arriving from a link that already says the kind of business skips the first question.
   const [step, setStep] = useState(initialSegment ? 1 : 0);
-  const [answers, setAnswers] = useState<Answers>(initialNeed ? { need: [initialNeed] } : {});
+  const [answers, setAnswers] = useState<Answers>({});
   const [plan, setPlan] = useState<PlanChoice | null>(initialPlan);
   const [brand, setBrand] = useState("");
   const [website, setWebsite] = useState("");
@@ -88,7 +87,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, initialNee
       const saved = JSON.parse(sessionStorage.getItem(STORE) ?? "null") as { segment?: Segment; step?: number; reached?: number; answers?: Answers; brand?: string; website?: string; sample?: Sample; sampleAbout?: string; email?: string; phone?: string; note?: string } | null;
       if (saved?.segment && SEGMENTS.includes(saved.segment) && (!initialSegment || initialSegment === saved.segment)) {
         setSegment(saved.segment);
-        setAnswers({ ...saved.answers, ...(initialNeed ? { need: [initialNeed] } : {}) });
+        setAnswers(saved.answers ?? {});
         setBrand(saved.brand ?? "");
         setWebsite(saved.website ?? "");
         if (saved.sample && SAMPLES.includes(saved.sample)) setSample(saved.sample);
@@ -104,7 +103,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, initialNee
       // Unreadable or blocked storage: start from the first question.
     }
     setReady(true);
-  }, [initialSegment, initialNeed]);
+  }, [initialSegment]);
 
   useEffect(() => {
     if (!ready) return;
@@ -140,10 +139,10 @@ export function LeadForm({ initialSegment = null, initialPlan = null, initialNee
 
   const questions = flow(segment, answers);
   const TOTAL = total(segment, answers);
-  const brandStep = TOTAL - (hasSample(segment) ? 3 : 2);
+  const brandStep = TOTAL - 3;
   /** Asked once we know whose business it is and where to look: the sample is made from that. */
-  const sampleStep = hasSample(segment) ? TOTAL - 2 : -1;
-  const sampleSegment: SampleSegment = segment && segment !== "system" ? segment : "online";
+  const sampleStep = TOTAL - 2;
+  const sampleSegment: Segment = segment ?? "online";
   const question = step >= 1 && step <= questions.length ? questions[step - 1] : undefined;
   const hasStore = answers.store?.[0] === "yes";
 
@@ -290,6 +289,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, initialNee
   if (step === 0) {
     ({ title, hint } = t.segment);
     body = (
+      <>
       <ul role="radiogroup" aria-labelledby="step-title">
         {SEGMENTS.map((id, i) => (
           <li key={id}>
@@ -304,6 +304,15 @@ export function LeadForm({ initialSegment = null, initialPlan = null, initialNee
           </li>
         ))}
       </ul>
+      {/* Not an answer: systems are explained and sold on their own site. */}
+      <a href={TECH_URL} className="tz-step-row" data-cta="start-system">
+        <span className="min-w-0 flex-1">
+          <span className="tz-step-row-title">{t.segment.option.system.title}</span>
+          <span className="tz-step-row-sub">{t.segment.option.system.sub}</span>
+        </span>
+        <SegmentMarks segment="system" />
+      </a>
+      </>
     );
   } else if (question) {
     const copy = t.questions[question.id];
@@ -513,7 +522,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, initialNee
 }
 
 /** A piece of our own work for each kind of sample, close to what each kind of business would get. */
-const SAMPLE_MEDIA: Record<SampleSegment, { video: { src: string; poster: string }; photo: string }> = {
+const SAMPLE_MEDIA: Record<Segment, { video: { src: string; poster: string }; photo: string }> = {
   online: { video: { src: "/reels/reel-01.mp4", poster: "/reels/reel-01.webp" }, photo: "/reels/hero/hero-photo-02.jpg" },
   realestate: { video: { src: "/reels/hero/hero-04.mp4", poster: "/reels/hero/hero-04.webp" }, photo: "/reels/hero/hero-03.webp" },
   youtube: { video: { src: "/reels/hero/hero-05.mp4", poster: "/reels/hero/hero-05.webp" }, photo: "/examples/youtube.jpg" },
@@ -524,7 +533,7 @@ const SAMPLE_MEDIA: Record<SampleSegment, { video: { src: string; poster: string
  * The free sample, offered with two pieces of our own work: a video that plays and a photo.
  * Picking one opens the field that says what it should show. Saying no is a quiet line under them.
  */
-function SampleOffer({ copy, segment, optional, value, about, onAbout, onPick }: { copy: StartCopy["sample"]; segment: SampleSegment; optional: ReactNode; value: Sample | null; about: string; onAbout: (v: string) => void; onPick: (v: Sample) => void }) {
+function SampleOffer({ copy, segment, optional, value, about, onAbout, onPick }: { copy: StartCopy["sample"]; segment: Segment; optional: ReactNode; value: Sample | null; about: string; onAbout: (v: string) => void; onPick: (v: Sample) => void }) {
   const media = SAMPLE_MEDIA[segment];
   const field = copy.field[segment];
   const video = useRef<HTMLVideoElement>(null);
@@ -607,7 +616,7 @@ function Summary({ copy, rows, current, reached, segment, onJump }: { copy: Star
         })}
       </dl>
       <ul className="tz-co-notes">
-        {copy.notes.filter((_, i) => i !== 1 || hasSample(segment)).map((n) => (
+        {copy.notes.map((n) => (
           <li key={n}>{n}</li>
         ))}
       </ul>

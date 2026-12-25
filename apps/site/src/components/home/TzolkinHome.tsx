@@ -2,7 +2,7 @@
 
 import { SegmentMarks } from "@/components/lead/SegmentMarks";
 import { EMAIL_CONTACT, SOCIAL } from "@/data/contact";
-import { SEGMENTS } from "@/lib/lead";
+import { ENTRIES, entryHref } from "@/lib/lead";
 import { MODES, type Mode } from "@/lib/plans";
 import { PlansTable } from "./PlansTable";
 import { useEffect, useRef, useState } from "react";
@@ -561,9 +561,9 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
               <p className="t1">{t.segments.lead}</p>
             </div>
             <ul className="segments-list">
-              {SEGMENTS.map((id) => (
+              {ENTRIES.map((id) => (
                 <li key={id}>
-                  <a href={`${base[locale]}/start?for=${id}`} className="segment-row tz-focus" data-cta={`segment-${id}`}>
+                  <a href={entryHref(id, base[locale])} className="segment-row tz-focus" data-cta={`segment-${id}`}>
                     <SegmentMarks segment={id} />
                     <span className="segment-name">{t.segments.rows[id].name}</span>
                     <span className="t2 segment-line">{t.segments.rows[id].line}</span>
@@ -620,9 +620,9 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
               <nav className="foot-col" aria-label={t.footer.audiences}>
                 <h3>{t.footer.audiences}</h3>
                 <ul>
-                  {SEGMENTS.map((id) => (
+                  {ENTRIES.map((id) => (
                     <li key={id}>
-                      <a className="tz-focus" href={`${base[locale]}/start?for=${id}`} data-cta={`footer-${id}`}>
+                      <a className="tz-focus" href={entryHref(id, base[locale])} data-cta={`footer-${id}`}>
                         {t.segments.rows[id].name}
                       </a>
                     </li>

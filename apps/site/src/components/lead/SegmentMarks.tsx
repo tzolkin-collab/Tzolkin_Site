@@ -1,4 +1,4 @@
-import type { Segment } from "@/lib/lead";
+import type { Entry } from "@/lib/lead";
 
 /** Line icons drawn here; brand marks come from public/brand/marks (see SOURCE.md there). */
 const paths = {
@@ -22,7 +22,7 @@ function Mark({ name }: { name: "meta" | "tiktok" | "shopify" | "youtube" }) {
 }
 
 /** The grey icons that say who a segment is for. Decorative: the row's text already says it. */
-export function SegmentMarks({ segment }: { segment: Segment }) {
+export function SegmentMarks({ segment }: { segment: Entry }) {
   return (
     <span className="tz-marks" aria-hidden="true">
       {segment === "online" && (
