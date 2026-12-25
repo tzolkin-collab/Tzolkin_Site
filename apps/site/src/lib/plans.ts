@@ -5,7 +5,8 @@
  * Prices are per video and differ by region: dollars on the English site, reais on /pt
  * (the reais prices are Gustavo's own numbers, not a conversion). The monthly total is videos × price.
  * A video beyond the plan's monthly volume starts at `extra` and gets cheaper the more are ordered.
- * Starter, Pro and Master: EXTRA_PERCENT off each extra video for every 4 ordered, up to EXTRA_PERCENT_MAX.
+ * Starter, Pro and Master: in bands of EXTRA_BAND videos. The first band costs `extra`, each next one
+ * EXTRA_PERCENT less, up to EXTRA_PERCENT_MAX. A band never lowers the price of the videos before it.
  * Free and Creator: EXTRA_STEP off each video for every 2 ordered. Never below `extraFloor`.
  * Social media and paid traffic management are sold apart from the plans (approved by Gustavo, 25 Dec 2026).
  * Change numbers here only: the home tables, the request form and the lead message all read this file.
@@ -90,21 +91,26 @@ export const PRICE: Record<Region, Record<PlanId, Price>> = {
   },
 };
 
-/** Percent off each extra video for every 4 ordered on Starter, Pro and Master, and its limit (Gustavo's rule, 25 Dec 2026). */
+/** Starter, Pro and Master: videos per band, percent off added by each band, and the limit (approved by Gustavo, 25 Dec 2026). */
+export const EXTRA_BAND = 4;
 export const EXTRA_PERCENT = 5;
 export const EXTRA_PERCENT_MAX = 20;
 
 /** Free and Creator: taken off each extra video for every 2 ordered. R$ 5 is Gustavo's rule; 🟡 the dollar step is a stand-in. */
 export const EXTRA_STEP: Record<Region, number> = { US: 1, BR: 5 };
 
-/** Price of each video when `count` extra videos are ordered together. */
-export const extraPrice = (id: PlanId, region: Region, count: number) => {
+/** What `count` extra videos ordered in the same month cost together. */
+export const extraTotal = (id: PlanId, region: Region, count: number) => {
   const { extra, extraFloor } = PRICE[region][id];
-  if (id !== "free" && id !== "creator") {
-    const off = Math.min(EXTRA_PERCENT_MAX, EXTRA_PERCENT * Math.floor(Math.max(0, count) / 4));
-    return Math.round(extra * (100 - off)) / 100;
+  if (id === "free" || id === "creator") {
+    return count * Math.max(extraFloor, extra - EXTRA_STEP[region] * Math.floor(count / 2));
   }
-  return Math.max(extraFloor, extra - EXTRA_STEP[region] * Math.floor(Math.max(0, count) / 2));
+  let cents = 0;
+  for (let i = 0; i < count; i++) {
+    const off = Math.min(EXTRA_PERCENT_MAX, EXTRA_PERCENT * Math.floor(i / EXTRA_BAND));
+    cents += Math.round(extra * (100 - off));
+  }
+  return cents / 100;
 };
 
 /** Cents show only when there are any: R$ 80, R$ 63,20. */

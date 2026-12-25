@@ -44,8 +44,8 @@ export interface HomeCopy {
     onDemand: string;
     extra: string;
     extraNote: (step: string) => string;
-    /** Business table: percent and limit for the paid plans, step for Free. */
-    extraNoteBusiness: (percent: number, max: number, step: string) => string;
+    /** Business table: band, percent and limit for the paid plans, step for Free. */
+    extraNoteBusiness: (band: number, percent: number, max: number, step: string) => string;
     extraDown: (floor: string) => string;
     onDemandCell: string;
     choose: (name: string) => string;
@@ -140,7 +140,7 @@ const en: HomeCopy = {
     onDemand: "No monthly fee",
     extra: "Extra video",
     extraNote: (step) => `Beyond the plan. ${step} less per video for every 2 you order`,
-    extraNoteBusiness: (percent, max, step) => `Beyond the plan. ${percent}% less per extra video for every 4 you order, up to ${max}%. On Free, ${step} less for every 2`,
+    extraNoteBusiness: (band, percent, max, step) => `Beyond the plan. The first ${band} at the plan's price, then each next ${band} cost ${percent}% less, up to ${max}%. On Free, ${step} less for every 2`,
     extraDown: (floor) => `down to ${floor}`,
     onDemandCell: "On demand",
     choose: (name) => `Choose ${name}`,
@@ -286,7 +286,7 @@ const pt: HomeCopy = {
     onDemand: "Sem mensalidade",
     extra: "Vídeo adicional",
     extraNote: (step) => `Fora do plano. ${step} a menos por vídeo a cada 2 que você pedir`,
-    extraNoteBusiness: (percent, max, step) => `Fora do plano. ${percent}% a menos por vídeo adicional a cada 4 que você pedir, até ${max}%. No Free, ${step} a menos a cada 2`,
+    extraNoteBusiness: (band, percent, max, step) => `Fora do plano. Os ${band} primeiros pelo preço do plano; depois, cada ${band} seguintes com mais ${percent}% de desconto, até ${max}%. No Free, ${step} a menos a cada 2`,
     extraDown: (floor) => `cai até ${floor}`,
     onDemandCell: "Sob demanda",
     choose: (name) => `Quero o ${name}`,
