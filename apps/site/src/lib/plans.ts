@@ -6,6 +6,7 @@
  * (the reais prices are Gustavo's own numbers, not a conversion). The monthly total is videos × price.
  * A video beyond the plan's monthly volume starts at `extra` and gets cheaper the more are ordered:
  * EXTRA_STEP off each video for every 2 videos, never below `extraFloor`.
+ * Social media and paid traffic management are sold apart from the plans (approved by Gustavo, 25 Dec 2026).
  * Change numbers here only: the home tables, the request form and the lead message all read this file.
  * Words shown to people live in src/i18n (home.ts and start.ts).
  */
@@ -23,7 +24,7 @@ export type PlanId = (typeof PLANS)[number] | "creator";
 export const PLAN_CHOICES = [...PLANS, "creator", "enterprise", "unsure"] as const;
 export type PlanChoice = (typeof PLAN_CHOICES)[number];
 
-export const FEATURES = ["changes", "app", "site", "seo", "tagging", "checkout", "notify", "weekend", "social", "sla", "ads"] as const;
+export const FEATURES = ["changes", "app", "site", "seo", "tagging", "checkout", "notify", "weekend", "sla"] as const;
 export const CREATOR_FEATURES = ["changes", "app", "shorts", "intros", "clone", "autopost", "spy"] as const;
 export type Feature = (typeof FEATURES)[number] | (typeof CREATOR_FEATURES)[number];
 
@@ -42,13 +43,13 @@ export interface Plan {
 }
 
 const STARTER: readonly Feature[] = ["changes", "app", "site", "seo", "tagging", "checkout", "notify"];
-const PRO: readonly Feature[] = [...STARTER, "weekend", "social"];
+const PRO: readonly Feature[] = [...STARTER, "weekend"];
 
 export const PLAN: Record<PlanId, Plan> = {
   free: { videos: null, statics: null, includes: ["changes", "app"] },
   starter: { videos: 8, statics: 12, includes: STARTER },
   pro: { videos: 16, statics: 31, includes: PRO },
-  master: { videos: 31, statics: 31, includes: [...PRO, "sla", "ads"] },
+  master: { videos: 31, statics: 31, includes: [...PRO, "sla"] },
   creator: { videos: 12, statics: 12, includes: CREATOR_FEATURES },
 };
 
