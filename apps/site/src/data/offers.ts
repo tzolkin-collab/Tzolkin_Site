@@ -2,7 +2,8 @@ import { money, monthly } from "@/lib/plans";
 
 /**
  * The January 2027 offers on /pt/cases.
- * 🟡 HIPÓTESE: the prices and deadlines of the two systems are proposals waiting for Gustavo.
+ * Prices and deadlines of the two systems: approved by Gustavo for the preview on 25 Dec 2026.
+ * After the first 3 clients, the WhatsApp agent goes to R$ 3.900 + R$ 690 a month.
  * The video price is his own and comes from lib/plans.ts.
  */
 export interface Offer {
@@ -45,9 +46,9 @@ export const OFFERS: Offer[] = [
     name: "Site com CRM",
     outcome: "O contato preenche o formulário do site e já aparece no funil, com dono, tarefa e origem.",
     includes: ["Site de até cinco páginas", "Funil, contatos e tarefas", "Medição de campanha até a venda"],
-    price: "R$ 4.900",
-    priceNote: "mais R$ 390 por mês",
-    deadline: "Entrega em 15 dias úteis",
+    price: "A partir de R$ 7.900",
+    priceNote: "mais R$ 590 por mês",
+    deadline: "Entrega em 30 dias úteis",
     cta: "Quero o site com CRM",
     href: "/pt/start?for=system&need=crm",
   },

@@ -68,7 +68,8 @@ export interface Price {
 
 /**
  * `extra` equals the plan's own price per video (confirmed by Gustavo, Dec 2026).
- * 🟡 Creator in dollars mirrors Pro, the plan with the same price in reais; only the reais price was given.
+ * Pro in reais went from R$ 60 to R$ 80 per video (approved by Gustavo, 25 Dec 2026).
+ * 🟡 Creator in dollars mirrors Pro in dollars; only the reais price was given.
  */
 export const PRICE: Record<Region, Record<PlanId, Price>> = {
   US: {
@@ -80,8 +81,8 @@ export const PRICE: Record<Region, Record<PlanId, Price>> = {
   },
   BR: {
     free: { perVideo: 150, extra: 150, extraFloor: 100 },
-    starter: { perVideo: 100, extra: 100, extraFloor: 60 },
-    pro: { perVideo: 60, extra: 60, extraFloor: 50 },
+    starter: { perVideo: 100, extra: 100, extraFloor: 80 },
+    pro: { perVideo: 80, extra: 80, extraFloor: 50 },
     master: { perVideo: 50, extra: 50, extraFloor: 50 },
     creator: { perVideo: 60, extra: 60, extraFloor: 50 },
   },
