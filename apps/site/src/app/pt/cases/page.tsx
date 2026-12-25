@@ -12,6 +12,21 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pt/cases" },
 };
 
+/** Who uses what we built, and our part in it. Roles as confirmed on the previous site. */
+const CLIENTS = [
+  { name: "Kalidash", role: "Site, CRM e painéis", href: "https://www.kalidash.com" },
+  { name: "Powerhouse Brasil", role: "Infraestrutura", href: "https://powerhousebrasil.com.br" },
+  { name: "NovoDash", role: "Desenvolvimento da plataforma", href: "https://novodash.com" },
+  { name: "Assinatura Marca Própria", role: "Arquitetura de software", href: "https://assinaturamarcapropria.com.br" },
+];
+
+/** The CRM screen redrawn with the example data of its training video, so it is sharp at any size. */
+const FUNNEL = [
+  { stage: "Qualificação", total: "R$ 50.500", deals: [["Implantação de IA Comercial", "Acme Corp", "R$ 28.500"], ["Mariana Costa", "Contato novo", "R$ 22.000"]] },
+  { stage: "Proposta", total: "R$ 16.000", deals: [["Diagnóstico de Eficiência", "Lopes Consultoria", "R$ 16.000"]] },
+  { stage: "Negociação", total: "R$ 61.500", deals: [["Treinamento AI Culture", "Grupo Vértice", "R$ 42.000"], ["Estruturação de Funil", "Clínica Bem Viver", "R$ 19.500"]] },
+];
+
 const PIECES = [
   { src: "/reels/hero/hero-photo-01.jpg", alt: "Frasco de sérum âmbar com gotas suspensas no ar" },
   { src: "/reels/hero/hero-photo-02.jpg", alt: "Tênis de corrida preto e vermelho espirrando água" },
@@ -36,8 +51,21 @@ export default function CasesPage() {
 
       <main>
         <section className="cs-open">
-          <h1>O que a gente construiu e está em uso.</h1>
-          <p>Veja o que foi entregue para cada cliente. No fim da página está por onde começar o seu.</p>
+          <div>
+            <h1>Está no ar. Pode abrir e conferir.</h1>
+            <p>Quatro empresas para quem a gente já construiu, e o que fizemos em cada uma.</p>
+          </div>
+          <ul className="cs-clients">
+            {CLIENTS.map((c) => (
+              <li key={c.name}>
+                <a href={c.href} target="_blank" rel="noreferrer" className="tz-focus-ring" data-cta={`client-${c.name}`}>
+                  <strong>{c.name}</strong>
+                  <span className="cs-role">{c.role}</span>
+                  <span className="cs-visit">Abrir</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section id="trabalhos" className="cs-case" aria-labelledby="case-kalidash">
@@ -45,35 +73,50 @@ export default function CasesPage() {
             <h2 id="case-kalidash">Kalidash</h2>
             <p>A consultoria de IA precisava de um site que vendesse e de um lugar para cuidar de cada contato que ele trouxesse. Fizemos os dois, ligados um no outro.</p>
           </div>
-          <div className="cs-stage">
-            <Image className="cs-site" src="/cases/kalidash-site.webp" alt="Página inicial do site da Kalidash" width={1920} height={1013} sizes="(max-width: 900px) 100vw, 1240px" priority />
-            <figure className="cs-crm">
-              <Image src="/cases/kalidash-crm.webp" alt="Funil do CRM da Kalidash, com oportunidades em qualificação, proposta e negociação" width={816} height={300} sizes="(max-width: 900px) 100vw, 816px" />
-              <figcaption>O funil que recebe os contatos do site. Dados de exemplo.</figcaption>
+          <Image className="cs-site" src="/cases/kalidash-site.webp" alt="Página inicial do site da Kalidash" width={1920} height={1013} sizes="(max-width: 900px) 100vw, 1264px" priority />
+          <div className="cs-pair">
+            <div>
+              <h3>O contato sai do site e entra no funil</h3>
+              <p>A equipe vê em que etapa cada oportunidade está e quanto ela vale. O painel separa o que administração, gerência e vendas podem fazer, e vem com vídeos que ensinam a usar cada parte.</p>
+              <a className="cs-link tz-focus-ring" href="https://www.kalidash.com" target="_blank" rel="noreferrer" data-cta="case-kalidash">Abrir kalidash.com</a>
+            </div>
+            <figure>
+              <div className="cs-funnel">
+                {FUNNEL.map((f) => (
+                  <div key={f.stage}>
+                    <p className="cs-stage-name"><span>{f.stage}</span><span className="tz-tabular">{f.total}</span></p>
+                    <ul>
+                      {f.deals.map(([title, who, value]) => (
+                        <li key={title}><strong>{title}</strong><span>{who}</span><span className="tz-tabular">{value}</span></li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+              <figcaption>Tela do CRM redesenhada para leitura, com dados de exemplo.</figcaption>
             </figure>
           </div>
-          <dl className="cs-facts">
-            <div><dt>Site</dt><dd>Páginas de serviço, blog e formulários que a própria equipe edita.</dd></div>
-            <div><dt>CRM</dt><dd>Funil, tarefas, pessoas e empresas, com permissão para administração, gerência e vendas.</dd></div>
-            <div><dt>Treinamento</dt><dd>Séries em vídeo que ensinam a equipe a usar cada parte do painel.</dd></div>
-          </dl>
-          <a className="cs-link tz-focus-ring" href="https://www.kalidash.com" target="_blank" rel="noreferrer" data-cta="case-kalidash">Abrir kalidash.com</a>
         </section>
 
-        <section className="cs-case cs-split" aria-labelledby="case-designer">
+        <section className="cs-case" aria-labelledby="case-designer">
           <div className="cs-head">
             <h2 id="case-designer">Assinatura Marca Própria</h2>
-            <p>Uma ferramenta interna que transforma um briefing em apresentação pronta, com a cara de cada marca. O difícil não era gerar slides. Era impedir a IA de inventar.</p>
+            <p>Uma ferramenta interna que transforma um briefing em apresentação pronta. O difícil era impedir a IA de inventar, então cada palavra do slide é comparada com o texto aprovado.</p>
           </div>
-          <div>
-            <h3 className="cs-rules-title">O que a IA é obrigada a respeitar</h3>
-            <ol className="cs-rules">
-              <li><strong>O texto aprovado</strong><span>É conferido palavra por palavra depois da geração.</span></li>
-              <li><strong>A foto real</strong><span>Entra como arquivo. Nenhum rosto passa pela IA.</span></li>
-              <li><strong>Logo, cores e fontes</strong><span>Vêm da ficha da marca, e de nenhum outro lugar.</span></li>
-              <li><strong>A revisão</strong><span>Com pendência aberta, a peça não publica nem exporta.</span></li>
-            </ol>
-          </div>
+          <figure className="cs-check">
+            <div className="cs-check-body">
+              <div className="cs-approved">
+                <p>Texto aprovado</p>
+                <blockquote>Café de torra <mark>clara</mark>, embalado no dia do pedido.</blockquote>
+              </div>
+              <div className="cs-slide">
+                <p>Café de torra <mark>escura</mark>, embalado no dia do pedido.</p>
+                <Image src="/reels/hero/hero-photo-07.jpg" alt="" width={900} height={1600} sizes="(max-width: 900px) 40vw, 300px" />
+              </div>
+            </div>
+            <p className="cs-verdict"><strong>Uma palavra diferente.</strong> O slide não publica nem exporta até alguém corrigir.</p>
+            <figcaption>Demonstração do funcionamento, com marca fictícia.</figcaption>
+          </figure>
         </section>
 
         <section className="cs-case" aria-labelledby="case-pecas">
