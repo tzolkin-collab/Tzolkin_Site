@@ -1,6 +1,6 @@
 /* /pt/cases and /pt/links. Same tokens, hairlines and pill buttons as the home. */
 .cs { --cs-pad: clamp(1.25rem, 4vw, 3rem); }
-.cs-bar, .cs main > section, .cs-foot { max-inline-size: 85rem; margin-inline: auto; padding-inline: var(--cs-pad); }
+.cs-bar, .cs main > section:where(:not(.br)), .cs-foot { max-inline-size: 85rem; margin-inline: auto; padding-inline: var(--cs-pad); }
 .cs-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 4rem; }
 .cs-brand { display: inline-flex; align-items: center; gap: 0.625rem; font-size: 0.875rem; }
 .cs-nav { display: flex; align-items: center; gap: 1.5rem; font-size: 0.9375rem; color: var(--ink-muted); }
@@ -40,15 +40,6 @@
 .cs-fan .dv-phone:nth-child(2) { z-index: 1; }
 .cs-fan .dv-phone:nth-child(3) { transform: translateX(-9%) rotateY(-18deg) scale(0.88); }
 
-.cs-brands { padding-block: 2rem 1rem; }
-.cs-brands .cr-track { gap: clamp(1.25rem, 2.5vw, 2.25rem); padding-block: 0.5rem; }
-.cs-brands .cr-track > li { inline-size: clamp(9.5rem, 15vw, 13.5rem); }
-.cs-brand-item { display: grid; font-family: var(--font-body); font-size: 1rem; line-height: 1.4; color: var(--ink-muted); }
-.cs-brand-item strong { margin-block-start: 1rem; font-family: var(--font-sans); font-weight: 400; font-size: 1.125rem; color: var(--ink); }
-.cs-disc { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid var(--border); border-radius: 50%; background: #fff; transition: border-color 200ms ease; }
-.cs-disc > span { position: relative; }
-.cs-disc img { object-fit: contain; }
-.cs-ink { filter: brightness(0); }
 
 .cs-works, .cs-reels { margin-block-start: 3rem; }
 .cs-works .cr-track { gap: 1.25rem; }
@@ -112,7 +103,7 @@
   .cs-btn:hover { background: var(--pill-hover); }
   .cs-link:hover { text-decoration-color: currentColor; }
   .cs-nav > a:not(.cs-btn):hover { color: var(--ink); }
-  a.cs-brand-item:hover .cs-disc, .cr-arrows button:not(:disabled):hover { border-color: var(--ink); }
+  .cr-arrows button:not(:disabled):hover { border-color: var(--ink); }
   .cs-work .cs-btn:hover { opacity: 0.88; }
   .cs-links-list a:hover svg { color: var(--ink); }
 }

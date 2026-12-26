@@ -1,14 +1,16 @@
 import type { PhoneShot } from "@/components/cases/Devices";
+import type { Locale } from "@/i18n/home";
 
-/** Who we have worked with. `case` jumps to that client's slide; the others open the client's own site. */
+/** Who we have worked with, for the logo row. `case` is that client's slide on /pt/cases. */
 export interface Brand {
   name: string;
-  line: string;
+  /** What the company is, as its own logo or site says. */
+  line: Record<Locale, string>;
   logo: string;
   /** Width ÷ height of the logo file, so every logo gets the same visual weight in its circle. */
   aspect: number;
-  /** The file is white: print it black. */
-  white?: boolean;
+  /** A white logo: "print" turns it black, "dark" gives it a dark circle and keeps its colors. */
+  white?: "print" | "dark";
   case?: CaseId;
   href?: string;
 }
@@ -16,13 +18,21 @@ export interface Brand {
 export type CaseId = "kalidash" | "powerhouse" | "novodash" | "assinatura";
 
 export const BRANDS: Brand[] = [
-  { name: "Kalidash", line: "Consultoria de IA", logo: "/cases/logo-kalidash.svg", aspect: 174 / 27, white: true, case: "kalidash" },
-  { name: "Powerhouse Brasil", line: "Equipe de ciclismo", logo: "/cases/marca-powerhouse.webp", aspect: 480 / 278, case: "powerhouse" },
-  { name: "NovoDash", line: "Marketing para academias", logo: "/cases/marca-novodash.svg", aspect: 2124 / 348, case: "novodash" },
-  { name: "Assinatura", line: "Marca própria", logo: "/cases/marca-assinatura.webp", aspect: 240 / 244, case: "assinatura" },
-  { name: "Kid Stok", line: "Franquia de moda infantil", logo: "/cases/marca-kidstok.webp", aspect: 480 / 385, href: "https://kidstok.com.br/" },
-  { name: "Instituto Cultural Vale", line: "Parceria", logo: "/cases/marca-instituto-vale.webp", aspect: 480 / 167 },
-  { name: "Mr. Fit", line: "Parceria", logo: "/cases/marca-mr-fit.webp", aspect: 452 / 480, href: "https://www.mrfit.com.br/" },
+  { name: "Kalidash", line: { pt: "Consultoria de IA", en: "AI consultancy" }, logo: "/cases/logo-kalidash.svg", aspect: 174 / 27, white: "print", case: "kalidash", href: "https://www.kalidash.com" },
+  { name: "Powerhouse Brasil", line: { pt: "Equipe de ciclismo", en: "Cycling team" }, logo: "/cases/marca-powerhouse.webp", aspect: 480 / 278, case: "powerhouse", href: "https://www.powerhousebrasil.com.br" },
+  { name: "Embale+", line: { pt: "Embalagens", en: "Packaging" }, logo: "/cases/marca-embale.webp", aspect: 480 / 132 },
+  { name: "NovoDash", line: { pt: "Marketing para academias", en: "Marketing for gyms" }, logo: "/cases/marca-novodash.svg", aspect: 2124 / 348, case: "novodash", href: "https://novodash.com" },
+  { name: "Kid Stok", line: { pt: "Moda infantil", en: "Children's fashion" }, logo: "/cases/marca-kidstok.webp", aspect: 480 / 385, href: "https://kidstok.com.br/" },
+  { name: "Hotel Metrópole", line: { pt: "Hotel", en: "Hotel" }, logo: "/cases/marca-hotel-metropole.webp", aspect: 480 / 275, white: "dark" },
+  { name: "Assinatura", line: { pt: "Marca própria", en: "Private label" }, logo: "/cases/marca-assinatura.webp", aspect: 240 / 244, case: "assinatura", href: "https://assinaturamarcapropria.com.br" },
+  { name: "Instituto Cultural Vale", line: { pt: "Cultura", en: "Culture" }, logo: "/cases/marca-instituto-vale.webp", aspect: 480 / 167 },
+  { name: "Mr. Fit", line: { pt: "Fast-food saudável", en: "Healthy fast food" }, logo: "/cases/marca-mr-fit.webp", aspect: 452 / 480, href: "https://www.mrfit.com.br/" },
+  { name: "Haylander Martins", line: { pt: "Contabilidade", en: "Accounting" }, logo: "/cases/marca-haylander-martins.webp", aspect: 480 / 179, white: "dark" },
+  { name: "Rei da Fruta", line: { pt: "Frutas", en: "Fruit" }, logo: "/cases/marca-rei-da-fruta.webp", aspect: 480 / 324 },
+  { name: "Queen", line: { pt: "Motel", en: "Motel" }, logo: "/cases/marca-motel-queen.webp", aspect: 480 / 342 },
+  { name: "Mega Concursos", line: { pt: "Concursos", en: "Exam prep" }, logo: "/cases/marca-mega-concursos.webp", aspect: 480 / 215 },
+  { name: "Zander", line: { pt: "Etiquetas", en: "Labels" }, logo: "/cases/marca-zander.webp", aspect: 480 / 430 },
+  { name: "Butikim da Kelly", line: { pt: "Bar", en: "Bar" }, logo: "/cases/marca-butikim-da-kelly.webp", aspect: 480 / 404 },
 ];
 
 export interface Case {

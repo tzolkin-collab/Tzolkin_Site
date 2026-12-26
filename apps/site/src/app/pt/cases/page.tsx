@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import "./cases.css";
+import { BrandRow } from "@/components/brands/BrandRow";
 import { Carousel } from "@/components/cases/Carousel";
 import { Mac, PhoneScreen } from "@/components/cases/Devices";
 import { ReelPhone } from "@/components/cases/ReelPhone";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
-import { BRANDS, CASES, type Brand } from "@/data/cases";
+import { CASES } from "@/data/cases";
 import { EMAIL_CONTACT, SOCIAL, TECH_URL, whatsappLink } from "@/data/contact";
 import { OFFERS } from "@/data/offers";
 
@@ -18,30 +19,6 @@ export const metadata: Metadata = {
 };
 
 const HERO_PHONES = [CASES[1].phones[0], CASES[0].phones[0], CASES[2].phones[0]];
-
-/** Same amount of ink for every logo, square or wide, without touching the edge of the circle. */
-function inkSize(aspect: number) {
-  let w = Math.sqrt(0.3 * aspect);
-  if (w > 0.72) w = 0.72;
-  if (w / aspect > 0.6) w = 0.6 * aspect;
-  return { inlineSize: `${w * 100}%`, blockSize: `${(w / aspect) * 100}%` };
-}
-
-function BrandDisc({ brand }: { brand: Brand }) {
-  const body = (
-    <>
-      <span className="cs-disc">
-        <span style={inkSize(brand.aspect)}><Image src={brand.logo} alt="" fill unoptimized className={brand.white ? "cs-ink" : undefined} /></span>
-      </span>
-      <strong>{brand.name}</strong>
-      <span>{brand.line}</span>
-    </>
-  );
-  const cta = `client-${brand.name}`;
-  if (brand.case) return <a href={`#case-${brand.case}`} className="cs-brand-item tz-focus-ring" data-cta={cta}>{body}</a>;
-  if (brand.href) return <a href={brand.href} target="_blank" rel="noreferrer" className="cs-brand-item tz-focus-ring" data-cta={cta}>{body}</a>;
-  return <div className="cs-brand-item">{body}</div>;
-}
 
 const CLIPS = ["Sérum pingando do conta-gotas", "Tênis de corrida espirrando água", "Café servido no copo", "Cápsula verde na água", "Lente de câmera", "Casa iluminada ao anoitecer"];
 
@@ -74,11 +51,7 @@ export default function CasesPage() {
           </div>
         </section>
 
-        <section className="cs-bleed cs-brands" aria-label="Quem já trabalhou com a gente">
-          <Carousel label="Quem já trabalhou com a gente">
-            {BRANDS.map((b) => <li key={b.name}><BrandDisc brand={b} /></li>)}
-          </Carousel>
-        </section>
+        <BrandRow locale="pt" />
 
         <section id="trabalhos" className="cs-bleed cs-case" aria-labelledby="trabalhos-titulo">
           <div className="cs-head cs-edge">

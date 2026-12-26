@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandRow } from "@/components/brands/BrandRow";
 import { SegmentMarks } from "@/components/lead/SegmentMarks";
 import { EMAIL_CONTACT, SOCIAL } from "@/data/contact";
 import { ENTRIES, entryHref } from "@/lib/lead";
@@ -552,6 +553,8 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
             </div>
           </div>
         </section>
+
+        <BrandRow locale={locale} />
 
         {/* FOLD 3.5: Who it is for. Each row opens the request on its own path. */}
         <section className="section-segments" id="segments" aria-labelledby="segments-title">

@@ -1,0 +1,21 @@
+/* The logo row: two equal sets side by side, moved by exactly one set. */
+.br { position: relative; background: rgb(var(--void-rgb) / 0.94); overflow: hidden; padding-block: clamp(2.5rem, 5vw, 4.5rem); }
+.br-move { display: flex; inline-size: max-content; animation: br-move 75s linear infinite; }
+.br-move ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.br-move li { inline-size: clamp(8.5rem, 13vw, 11.5rem); margin-inline-end: clamp(1.25rem, 2.5vw, 2.25rem); }
+.br:hover .br-move, .br:focus-within .br-move { animation-play-state: paused; }
+@keyframes br-move { to { transform: translateX(-50%); } }
+
+.br-item { display: grid; font-family: var(--font-body); font-size: 1rem; line-height: 1.4; color: var(--ink-muted); }
+.br-item strong { margin-block-start: 1rem; font-family: var(--font-sans); font-weight: 400; font-size: 1.0625rem; color: var(--ink); }
+.br-disc { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid var(--border); border-radius: 50%; background: #fff; transition: border-color 200ms ease; }
+.br-disc[data-white="dark"] { background: #15151a; }
+.br-disc > span { position: relative; }
+.br-disc img { object-fit: contain; }
+.br-disc[data-white="print"] img { filter: brightness(0); }
+@media (hover: hover) { a.br-item:hover .br-disc { border-color: var(--ink); } }
+@media (prefers-reduced-motion: reduce) {
+  .br { overflow-x: auto; }
+  .br-move { animation: none; }
+  .br-move ul[aria-hidden] { display: none; }
+}
