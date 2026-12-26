@@ -169,9 +169,6 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                         >
                           <path d="M12 20.5s-7.5-4.7-9.2-9.2C1.6 8 3.6 5 6.8 5c1.9 0 3.4 1 4.2 2.4h2C13.8 6 15.3 5 17.2 5c3.2 0 5.2 3 4 6.3-1.7 4.5-9.2 9.2-9.2 9.2z" />
                         </svg>
-                        <span className="ig-rail-count tz-tabular">
-                          {reel.likes}
-                        </span>
                       </div>
                       <div className="ig-rail-action">
                         <svg
@@ -185,9 +182,6 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                         >
                           <path d="M20 11.5a8 8 0 0 1-11.5 7.2L4 20l1.3-4.2A8 8 0 1 1 20 11.5z" />
                         </svg>
-                        <span className="ig-rail-count tz-tabular">
-                          {reel.comments}
-                        </span>
                       </div>
                       <div className="ig-rail-action">
                         <svg
@@ -202,9 +196,6 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                           <path d="M21 4L10 14" />
                           <path d="M21 4l-6.5 16-3.8-6.7L4 9.5 21 4z" />
                         </svg>
-                        <span className="ig-rail-count tz-tabular">
-                          {reel.shares}
-                        </span>
                       </div>
                       <svg
                         className="ig-icon"
@@ -225,7 +216,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                           <TzolkinLogo className="ig-avatar-mark" />
                         </span>
                         <div className="ig-author-meta">
-                          <span className="ig-handle">tzolkin.studio</span>
+                          <span className="ig-handle">tzolkin.cloud</span>
                           <span className="ig-sponsored">{t.phone.sponsored}</span>
                         </div>
                       </div>
