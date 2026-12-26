@@ -1888,6 +1888,23 @@
     color: var(--ink-note);
   }
 
+  .tz-home .plan-row-link {
+    display: block;
+    inline-size: fit-content;
+    padding-block: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 0.3em;
+  }
+
+  @media (hover: hover) {
+    .tz-home .plan-row-link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
   .tz-home .plans-enterprise {
     display: flex;
     align-items: center;

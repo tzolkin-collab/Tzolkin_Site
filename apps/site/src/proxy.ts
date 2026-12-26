@@ -17,4 +17,4 @@ export function proxy(request: NextRequest) {
 }
 
 /** The pages that exist in both languages. /pt/cases and /pt/links are in Portuguese only. */
-export const config = { matcher: ["/", "/start", "/plans", "/pt", "/pt/start", "/pt/plans"] };
+export const config = { matcher: ["/", "/start", "/plans", "/faq", "/pt", "/pt/start", "/pt/plans", "/pt/faq"] };

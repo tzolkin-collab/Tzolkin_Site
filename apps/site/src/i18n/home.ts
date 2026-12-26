@@ -8,7 +8,7 @@ export const htmlLang: Record<Locale, string> = { en: "en", pt: "pt-BR" };
 
 export interface HomeCopy {
   meta: { title: string; description: string };
-  nav: { show: string; work: string; thesis: string; engage: string; plans: string; cta: string; openMenu: string; closeMenu: string; primary: string; mobile: string };
+  nav: { show: string; work: string; thesis: string; engage: string; plans: string; faq: string; cta: string; openMenu: string; closeMenu: string; primary: string; mobile: string };
   phone: { sponsored: string; learnMore: string };
   hero: { kicker: string; title: string; lead: string; cta: string; feed: string; title2: string; lead2: string };
   aria: { theatre: string; thesis: string };
@@ -27,7 +27,7 @@ export interface HomeCopy {
     mode: Record<Mode, { name: string; title: string; lead: string; videos: string; statics: string }>;
     modeLabel: string;
     included: string;
-    notIncluded: string;
+    notIncluded: string; factory: string;
     perVideo: string;
     perMonth: (total: string) => string;
     minimum: (months: number) => string;
@@ -54,7 +54,7 @@ const en: HomeCopy = {
     title: "TZOLKIN — The best way to create in 2027",
     description: "An AI agency for digital marketing and content: a video of your property, a creative for your store, a video for your YouTube channel.",
   },
-  nav: { show: "Show", work: "How it works", thesis: "What we do", engage: "Who it is for", plans: "Plans", cta: "Start a request", openMenu: "Open menu", closeMenu: "Close menu", primary: "Primary navigation", mobile: "Mobile navigation" },
+  nav: { show: "Show", work: "How it works", thesis: "What we do", engage: "Who it is for", plans: "Plans", faq: "Questions", cta: "Start a request", openMenu: "Open menu", closeMenu: "Close menu", primary: "Primary navigation", mobile: "Mobile navigation" },
   phone: { sponsored: "Sponsored", learnMore: "Learn More" },
   hero: {
     kicker: "The best way to create in 2027",
@@ -126,6 +126,7 @@ const en: HomeCopy = {
     modeLabel: "Who the plans are for",
     included: "Included",
     notIncluded: "Not included",
+    factory: "Built by our software factory (site in Portuguese)",
     perVideo: "per video",
     perMonth: (total) => `${total} a month`,
     minimum: (months) => `${months}-month minimum`,
@@ -175,7 +176,7 @@ const pt: HomeCopy = {
     title: "TZOLKIN — A melhor forma de criar em 2027",
     description: "Agência de inteligência artificial para marketing digital e conteúdo: vídeo do seu imóvel, criativo para a sua loja, vídeo para o seu canal no YouTube.",
   },
-  nav: { show: "Início", work: "Como funciona", thesis: "O que fazemos", engage: "Para quem é", plans: "Planos", cta: "Fazer um pedido", openMenu: "Abrir menu", closeMenu: "Fechar menu", primary: "Navegação principal", mobile: "Navegação no celular" },
+  nav: { show: "Início", work: "Como funciona", thesis: "O que fazemos", engage: "Para quem é", plans: "Planos", faq: "Dúvidas", cta: "Fazer um pedido", openMenu: "Abrir menu", closeMenu: "Fechar menu", primary: "Navegação principal", mobile: "Navegação no celular" },
   phone: { sponsored: "Patrocinado", learnMore: "Saiba mais" },
   hero: {
     kicker: "A melhor forma de criar em 2027",
@@ -247,6 +248,7 @@ const pt: HomeCopy = {
     modeLabel: "Para quem são os planos",
     included: "Incluído",
     notIncluded: "Não incluído",
+    factory: "Quem faz é a nossa fábrica de software",
     perVideo: "por vídeo",
     perMonth: (total) => `${total} por mês`,
     minimum: (months) => `Mínimo de ${months} meses`,

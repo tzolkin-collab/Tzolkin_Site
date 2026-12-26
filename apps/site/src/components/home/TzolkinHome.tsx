@@ -589,6 +589,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                   <li><a className="tz-focus" href="#thesis">{t.nav.thesis}</a></li>
                   <li><a className="tz-focus" href="#segments">{t.nav.engage}</a></li>
                   <li><a className="tz-focus" href={plansHref}>{t.nav.plans}</a></li>
+                  <li><a className="tz-focus" href={`${base[locale]}/faq`} data-cta="footer-faq">{t.nav.faq}</a></li>
                   {locale === "pt" && <li><a className="tz-focus" href="/pt/cases" data-cta="footer-cases">Cases</a></li>}
                 </ul>
               </nav>

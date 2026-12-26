@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FACTORY_ITEMS } from "@/data/contact";
 import { base, homeCopy, type Locale } from "@/i18n/home";
 import { EXTRA_BAND, EXTRA_PERCENT, EXTRA_PERCENT_MAX, EXTRA_STEP, MIN_MONTHS, MODES, money, monthly, PLAN, PLAN_NAME, PRICE, TABLE, type Mode, type PlanId, type Region } from "@/lib/plans";
 
@@ -108,7 +109,14 @@ export function PlansTable({ locale, mode, onMode }: { locale: Locale; mode: Mod
               </tr>
               {features.map((feature) => (
                 <tr key={feature}>
-                  <th scope="row">{t.feature[feature]}</th>
+                  <th scope="row">
+                    {t.feature[feature]}
+                    {FACTORY_ITEMS[feature] && (
+                      <a className="plan-row-link tz-focus" href={FACTORY_ITEMS[feature]} target="_blank" rel="noreferrer" data-cta={`factory-${feature}`}>
+                        {t.factory}
+                      </a>
+                    )}
+                  </th>
                   {plans.map((id) => {
                     const has = PLAN[id].includes.includes(feature);
                     return (

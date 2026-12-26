@@ -1,6 +1,6 @@
 /* /pt/cases, /pt/links and the plans page. Same tokens, hairlines and pill buttons as the home. */
 .cs { --cs-pad: clamp(1.25rem, 4vw, 3rem); }
-.cs-bar, .cs main > section:where(:not(.br)), .cs-foot { max-inline-size: 85rem; margin-inline: auto; padding-inline: var(--cs-pad); }
+.cs-bar, .cs main > section:where(:not(.br)), .cs-foot, .cs-column { max-inline-size: 85rem; margin-inline: auto; padding-inline: var(--cs-pad); }
 .cs-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 4rem; }
 .cs-brand { display: inline-flex; align-items: center; gap: 0.625rem; font-size: 0.875rem; }
 .cs-nav { display: flex; align-items: center; gap: 1.5rem; font-size: 0.9375rem; color: var(--ink-muted); }
@@ -40,6 +40,16 @@
 .cs-fan .ap:nth-child(2) { z-index: 1; }
 .cs-fan .ap:nth-child(3) { transform: translateX(-9%) rotateY(-18deg) scale(0.88); }
 
+
+/* The two services, side by side; the technology one keeps a tinted band all the way down. */
+.cs-suites { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block-start: 3rem; border-block: 1px solid var(--border); }
+.cs-suites > li { display: flex; flex-direction: column; padding-block: 2.5rem; }
+.cs-suites > li:first-child { padding-inline-end: clamp(1.5rem, 4vw, 4rem); }
+.cs-suites > li + li { padding-inline-start: clamp(1.5rem, 4vw, 4rem); border-inline-start: 1px solid var(--border); }
+.cs-suites h3 { font-weight: 300; font-size: clamp(1.75rem, 2.6vw, 2.375rem); line-height: 1.12; letter-spacing: -0.015em; }
+.cs-suites p { max-inline-size: 30rem; margin-block: 0.875rem 1.75rem; font-family: var(--font-body); font-size: 1.125rem; line-height: 1.55; color: var(--ink-muted); text-wrap: pretty; }
+.cs-suites div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-block-start: auto; }
+.cs-tech { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 
 .cs-works, .cs-reels { margin-block-start: 3rem; }
 .cs-works .cr-track { gap: 1.25rem; }
@@ -139,6 +149,9 @@
   .cs-devices { align-self: center; }
   .cs-head, .cs-open { grid-template-columns: minmax(0, 1fr); }
   .cs-offers > li { grid-template-columns: minmax(0, 1fr); }
+  .cs-suites { grid-template-columns: minmax(0, 1fr); }
+  .cs-suites > li:first-child, .cs-suites > li + li { padding-inline: 0; }
+  .cs-suites > li + li { border-inline-start: 0; border-block-start: 1px solid var(--border); }
 }
 @media (max-width: 40rem) {
   .cs-devices { grid-template-columns: 13.5rem; justify-content: center; }
@@ -154,3 +167,19 @@
 /* The plans page: header and footer on the table's column; on phones the mark alone leaves room for the region menu. */
 .cs-plans { --cs-pad: 1.5rem; }
 @media (max-width: 40rem) { .cs-plans .cs-brand span { display: none; } .cs-plans .cs-brand { min-block-size: 2.75rem; } }
+
+/* The questions page: the subject on the left, its questions on hairlines. */
+.cs-faq { padding-block: clamp(3rem, 6vw, 5rem) 3rem; }
+.cs-faq h1 { max-inline-size: 16ch; font-weight: 300; font-size: var(--text-display); line-height: 1.06; letter-spacing: -0.02em; text-wrap: balance; }
+.cs-faq > section { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1rem 3rem; margin-block-start: clamp(3rem, 6vw, 5rem); }
+.cs-faq h2 { font-weight: 300; font-size: var(--text-h2); line-height: 1.12; letter-spacing: -0.015em; }
+.cs-faq details { border-block-start: 1px solid var(--border); }
+.cs-faq details:last-child { border-block-end: 1px solid var(--border); }
+.cs-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-block-size: 4rem; padding-block: 1rem; font-size: 1.1875rem; line-height: 1.35; cursor: pointer; list-style: none; }
+.cs-faq summary::-webkit-details-marker { display: none; }
+.cs-faq summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.cs-faq summary svg { flex: none; color: var(--ink-muted); transition: transform 160ms ease; }
+.cs-faq details[open] summary svg { transform: rotate(180deg); }
+.cs-faq details p { max-inline-size: 42rem; padding-block-end: 1.5rem; font-family: var(--font-body); font-size: 1.125rem; line-height: 1.6; color: var(--ink-muted); text-wrap: pretty; }
+@media (prefers-reduced-motion: reduce) { .cs-faq summary svg { transition: none; } }
+@media (max-width: 56rem) { .cs-faq > section { grid-template-columns: minmax(0, 1fr); } }
