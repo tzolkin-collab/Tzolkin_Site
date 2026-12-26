@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { CrmIaPage } from "@/client/pages/crm-ia/CrmIaPage";
 
 const URL = "https://sites.tzolkin.cloud/crm-com-ia";
-const title = "CRM com IA para equipes comerciais | TZOLKIN";
+const title = "Site com CRM para quem vende serviço | TZOLKIN";
 const description =
-  "CRM com IA integrado: recebe a oportunidade, organiza o contexto, registra os dados e encaminha ao responsável. Suíte Integrada de dois meses, com valor apresentado na proposta.";
+  "Site e CRM para organizar contatos, orçamentos e próximos passos. A partir de R$ 7.900 + R$ 590 por mês, em 30 dias úteis.";
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -31,14 +31,14 @@ export const metadata: Metadata = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Service",
-  name: "CRM com IA (Suíte Integrada)",
+  name: "Site com CRM",
   description,
   url: URL,
   provider: { "@type": "Organization", name: "TZOLKIN", url: "https://sites.tzolkin.cloud" },
   areaServed: "BR",
   offers: {
     "@type": "Offer",
-    description: "Dois meses. Infraestrutura e serviços externos discriminados na proposta.",
+    description: "A partir de R$ 7.900 + R$ 590 por mês, em 30 dias úteis. Serviços externos aparecem separados na proposta.",
   },
 };
 

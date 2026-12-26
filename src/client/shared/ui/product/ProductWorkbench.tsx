@@ -25,7 +25,7 @@ import s from "./ProductDemo.module.css";
 const steps = ["Receber", "Entender", "Encaminhar"];
 const columns = ["Entrada", "Qualificados", "Com o time"];
 const backgroundDeals = [
-  { name: "Casa Norte", detail: "Proposta de integração", tag: "Formulário" },
+  { name: "Casa Norte", detail: "Orçamento enviado", tag: "Formulário" },
   { name: "Estúdio Lume", detail: "Nova unidade", tag: "Indicação" },
   { name: "Oficina Central", detail: "Retorno agendado", tag: "Com Paulo" },
 ];
@@ -166,7 +166,7 @@ export function ProductWorkbench({
                             style={{ flexShrink: 0, opacity: 0.45 }}
                           />
                         </div>
-                        <p>Marina · Integração</p>
+                        <p>Marina · Orçamento</p>
                         <span className={`${s.dealTag} ${s.dealTagActive}`}>
                           <span className={s.dot} aria-hidden="true" />
                           {step === 2
@@ -213,7 +213,7 @@ export function ProductWorkbench({
                 {step === 0
                   ? "WhatsApp · Marina Costa"
                   : step === 1
-                    ? "Resumo ilustrativo do agente"
+                    ? "Pedido registrado no CRM"
                     : "Encaminhamento no CRM"}
               </small>
             </div>
@@ -239,18 +239,18 @@ export function ProductWorkbench({
             >
               {step === 0 && (
                 <p className={s.quote}>
-                  “Estamos abrindo uma nova unidade. Vocês conseguem conectar o
-                  atendimento ao nosso estoque?”
+                  “Estamos abrindo uma nova unidade. Vocês fazem um orçamento
+                  para a reforma da recepção?”
                 </p>
               )}
               {step === 1 && (
                 <dl className={s.contextGrid}>
                   <dt>Necessidade</dt>
-                  <dd>Conectar atendimento e estoque</dd>
+                  <dd>Reforma da recepção</dd>
                   <dt>Momento</dt>
-                  <dd>Expansão para uma nova unidade</dd>
+                  <dd>Abrindo uma nova unidade</dd>
                   <dt>Próximo passo</dt>
-                  <dd>Validar os sistemas com o comercial</dd>
+                  <dd>Marcar uma visita</dd>
                 </dl>
               )}
               {step === 2 && (

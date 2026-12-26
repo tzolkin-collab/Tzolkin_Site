@@ -3,8 +3,6 @@ import { ArrowRight, Check, Minus } from "lucide-react";
 import { Header } from "@/client/shared/ui/Header";
 import { Footer } from "@/client/shared/ui/Footer";
 import { SectionHeader } from "@/client/shared/ui/SectionHeader";
-import { CodeBlock, tok } from "@/client/shared/ui/assets";
-import type { CodeLine } from "@/client/shared/ui/assets";
 import { CrmHeroMockup } from "./CrmHeroMockup";
 import { FlowDiagram } from "./FlowDiagram";
 import {
@@ -83,21 +81,6 @@ function Cta() {
   );
 }
 
-const ROUTING: CodeLine[] = [
-  [tok("cm", "// regras de encaminhamento (exemplo)")],
-  [tok("kw", "export const "), tok("var", "regras"), tok("punct", " = [")],
-  [tok("plain", "  { "), tok("var", "origem"), tok("punct", ": "), tok("str", '"whatsapp"'), tok("punct", ", "), tok("var", "para"), tok("punct", ": "), tok("str", '"Ana Souza"'), tok("plain", " },")],
-  [tok("plain", "  { "), tok("var", "origem"), tok("punct", ": "), tok("str", '"formulario"'), tok("punct", ", "), tok("var", "para"), tok("punct", ": "), tok("str", '"Paulo Reis"'), tok("plain", " },")],
-  [tok("plain", "  { "), tok("var", "origem"), tok("punct", ": "), tok("str", '"anuncio"'), tok("punct", ", "), tok("var", "para"), tok("punct", ": "), tok("str", '"Time comercial"'), tok("plain", " },")],
-  [tok("punct", "];")],
-  [],
-  [tok("cm", "// acesso por perfil")],
-  [tok("kw", "export const "), tok("var", "perfis"), tok("punct", " = {")],
-  [tok("plain", "  "), tok("var", "vendedor"), tok("punct", ": "), tok("str", '"somente as próprias oportunidades"'), tok("punct", ",")],
-  [tok("plain", "  "), tok("var", "gestor"), tok("punct", ": "), tok("str", '"todas as oportunidades"'), tok("punct", ",")],
-  [tok("punct", "};")],
-];
-
 export function CrmIaPage() {
   return (
     <div className="min-h-dvh overflow-x-hidden bg-background text-foreground">
@@ -106,16 +89,16 @@ export function CrmIaPage() {
         <section className="relative overflow-hidden px-6 pb-20 pt-32 md:px-12 md:pb-24 md:pt-40">
           <div className="relative mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-x-12 lg:gap-y-8">
             <div className="lg:col-span-2">
-              <p className="mb-4 text-sm font-semibold tracking-wide text-brand">Suíte Integrada · CRM com IA</p>
+              <p className="mb-4 text-sm font-semibold tracking-wide text-brand">Site com CRM · para quem vende serviço</p>
               <h1 className="text-[2.25rem] font-semibold leading-[1.08] tracking-tight text-balance md:text-5xl lg:text-[3.3rem]">
-                CRM com IA que organiza cada oportunidade{" "}
-                <span className="text-muted-foreground">e encaminha a quem atende.</span>
+                Saiba quem pediu orçamento{" "}
+                <span className="text-muted-foreground">e quem ainda espera resposta.</span>
               </h1>
             </div>
             <div className="lg:self-center">
               <p className="max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-                Em dois meses, entra em funcionamento um CRM próprio, ligado às suas origens de contato. A IA organiza o
-                contexto, os dados ficam registrados e cada oportunidade chega ao responsável certo.
+                O contato entra pelo site e aparece no CRM com nome, pedido e responsável. Sua equipe vê o próximo passo sem
+                procurar em conversa, planilha ou caderno. Se quiser, o Atendente com IA cuida da primeira conversa no WhatsApp.
               </p>
               <div className="mt-9 flex flex-col items-start">
                 <Cta />
@@ -143,7 +126,7 @@ export function CrmIaPage() {
           <FlowDiagram />
         </Section>
 
-        <Section id="incluido" eyebrow="Escopo" title="O que está incluído nos dois meses.">
+        <Section id="incluido" eyebrow="Escopo" title="O que você recebe.">
           <div className="grid gap-6 md:grid-cols-2">
             {months.map((m) => (
               <div key={m.label} className={card}>
@@ -173,25 +156,13 @@ export function CrmIaPage() {
         </Section>
 
         <Section id="como-construimos" tone="dark" eyebrow="Método" title="Como construímos.">
-          <div className="grid gap-6 lg:grid-cols-5 lg:gap-8">
-            <div className="grid content-start gap-6 sm:grid-cols-2 lg:col-span-3">
-              {howWeBuild.map((h) => (
-                <div key={h.title} className={card}>
-                  <h3 className="text-lg font-semibold tracking-tight">{h.title}</h3>
-                  <p className="mt-3 leading-relaxed text-muted-foreground">{h.text}</p>
-                </div>
-              ))}
-            </div>
-            <figure className="lg:col-span-2">
-              <CodeBlock
-                lines={ROUTING}
-                tabs={[{ name: "regras.ts", active: true }]}
-                ariaLabel="Trecho de código de exemplo com regras de encaminhamento e perfis de acesso"
-              />
-              <figcaption className="mt-3 text-sm text-muted-foreground">
-                Exemplo ilustrativo. O código real é entregue no repositório em nome do cliente.
-              </figcaption>
-            </figure>
+          <div className="grid gap-6 sm:grid-cols-2">
+            {howWeBuild.map((h) => (
+              <div key={h.title} className={card}>
+                <h3 className="text-lg font-semibold tracking-tight">{h.title}</h3>
+                <p className="mt-3 leading-relaxed text-muted-foreground">{h.text}</p>
+              </div>
+            ))}
           </div>
         </Section>
 
@@ -211,27 +182,14 @@ export function CrmIaPage() {
           </div>
         </Section>
 
-        <Section id="custo" tone="muted" eyebrow="Proposta" title="Proposta e o que acontece depois.">
+        <Section id="custo" tone="muted" eyebrow="Proposta" title="Quanto custa e o que acontece depois.">
           <div className={card}>
             <p className="text-lg font-semibold tracking-tight">{PRICE_LINE}</p>
             <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">
-              O valor da proposta cobre o desenvolvimento descrito acima. Hospedagem, mensagens e uso de IA são cobrados por quem
-              presta cada serviço, conforme o seu volume, e aparecem separados na proposta.
+              O valor inicial cobre a montagem descrita acima. A mensalidade começa conforme combinado na proposta, que também
+              lista o que ela cobre.
             </p>
           </div>
-          <h3 className="mt-14 text-xl font-semibold tracking-tight">Depois dos dois meses, você escolhe</h3>
-          <ul className="mt-6 grid gap-6 md:grid-cols-3">
-            {[
-              ["Operar sozinho", "Com repositório, documentação e handoff, a sua equipe ou outro time assume."],
-              ["Manutenção delimitada", "Correções e ajustes dentro de um escopo combinado. Valor definido na proposta."],
-              ["Sustentação", "Acompanhamento contínuo da operação. Valor definido na proposta."],
-            ].map(([t, d]) => (
-              <li key={t} className={card}>
-                <p className="font-semibold tracking-tight">{t}</p>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{d}</p>
-              </li>
-            ))}
-          </ul>
         </Section>
 
         <Section id="faq" eyebrow="Dúvidas" title="Perguntas frequentes.">
@@ -253,7 +211,7 @@ export function CrmIaPage() {
         <section aria-labelledby="cta-final" className="border-t border-border bg-muted/50 px-6 py-20 md:px-12 md:py-24">
           <div className="mx-auto max-w-[1200px]">
             <h2 id="cta-final" className="max-w-3xl text-3xl font-semibold leading-[1.1] tracking-tight text-balance md:text-5xl">
-              Quer ver se faz sentido <span className="text-muted-foreground">para a sua operação?</span>
+              Quantos orçamentos estão sem retorno hoje? <span className="text-muted-foreground">Vamos olhar juntos.</span>
             </h2>
             <div className="mt-9 flex flex-col items-start">
               <Cta />

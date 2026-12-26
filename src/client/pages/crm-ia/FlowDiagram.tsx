@@ -8,24 +8,24 @@ import m from "@/client/shared/ui/product/MiniDemos.module.css";
 
 const detail = [
   [
-    "O contato chega com uma origem.",
-    "A jornada começa no canal que faz sentido para a operação. O registro preserva de onde veio a conversa.",
+    "O pedido entra sem ninguém digitar de novo.",
+    "A pessoa preenche o formulário do site e o contato aparece no CRM.",
   ],
   [
-    "A equipe recebe o contexto.",
-    "A necessidade e o momento da pessoa ficam organizados para apoiar a continuidade do atendimento.",
+    "Você sabe quem é e o que quer.",
+    "Nome, pedido e origem ficam no mesmo registro, e não espalhados em conversas.",
   ],
   [
-    "A conversa ganha um lugar no funil.",
-    "As informações da oportunidade ficam reunidas, com o histórico disponível para quem vai atender.",
+    "Todo contato tem dono.",
+    "Quem ficou de responder recebe o aviso e aparece como responsável.",
   ],
   [
-    "O responsável sabe o próximo passo.",
-    "O encaminhamento considera as regras combinadas para a operação e acompanha o contexto recebido.",
+    "Você vê em que pé está.",
+    "Orçamento enviado, reunião marcada ou visita feita: cada contato mostra a etapa atual.",
   ],
   [
-    "A oportunidade continua visível.",
-    "A equipe acompanha o status e mantém os próximos passos registrados para dar continuidade.",
+    "Ninguém é esquecido.",
+    "O próximo passo fica anotado para a equipe retomar a conversa.",
   ],
 ];
 
@@ -34,7 +34,7 @@ export function FlowDiagram() {
   return (
     <figure
       className={s.demo}
-      aria-label="Explorar o fluxo ilustrativo do CRM com IA"
+      aria-label="Explorar o fluxo ilustrativo do Site com CRM"
     >
       <div
         className={m.flowNav}
@@ -90,14 +90,14 @@ export function FlowDiagram() {
           </span>
           <dl>
             <dt>Origem</dt>
-            <dd>WhatsApp</dd>
+            <dd>Formulário do site</dd>
             <dt>Interesse</dt>
-            <dd>Integração de estoque</dd>
+            <dd>Orçamento de reforma</dd>
             <dt>Responsável</dt>
-            <dd>{active >= 3 ? "Ana Souza" : "A definir"}</dd>
+            <dd>{active >= 2 ? "Ana Souza" : "A definir"}</dd>
             <dt>Próximo passo</dt>
             <dd>
-              {active >= 3 ? "Validar os sistemas" : "Organizar contexto"}
+              {active >= 3 ? "Retomar o orçamento" : "Responder o contato"}
             </dd>
           </dl>
         </div>
