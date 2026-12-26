@@ -87,16 +87,14 @@ export function CrmIaPage() {
       <Header />
       <main>
         <section className="relative overflow-hidden px-6 pb-20 pt-32 md:px-12 md:pb-24 md:pt-40">
-          <div className="relative mx-auto grid max-w-[1520px] gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-x-12 lg:gap-y-8">
-            <div className="lg:col-span-2">
+          <div className="relative mx-auto grid max-w-[1520px] gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:gap-x-12">
+            <div>
               <p className="mb-4 text-sm font-semibold tracking-wide text-brand">Site com CRM · para quem vende serviço</p>
-              <h1 className="text-[2.25rem] font-semibold leading-[1.08] tracking-tight text-balance md:text-5xl lg:text-[3.3rem]">
+              <h1 className="text-[2.25rem] font-extrabold leading-none tracking-[-0.04em] text-balance md:text-5xl lg:text-[3.3rem] xl:text-[4rem]">
                 Saiba quem pediu orçamento{" "}
                 <span className="text-muted-foreground">e quem ainda espera resposta.</span>
               </h1>
-            </div>
-            <div className="lg:self-center">
-              <p className="max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
+              <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
                 O contato entra pelo site e aparece no CRM com nome, pedido e responsável. Sua equipe vê o próximo passo sem
                 procurar em conversa, planilha ou caderno. Se quiser, o Atendente com IA cuida da primeira conversa no WhatsApp.
               </p>
@@ -210,7 +208,7 @@ export function CrmIaPage() {
 
         <section aria-labelledby="cta-final" className="border-t border-border bg-muted/50 px-6 py-20 md:px-12 md:py-24">
           <div className="mx-auto max-w-[1520px]">
-            <h2 id="cta-final" className="max-w-3xl text-3xl font-semibold leading-[1.1] tracking-tight text-balance md:text-5xl">
+            <h2 id="cta-final" className="max-w-3xl text-4xl font-extrabold leading-none tracking-[-0.04em] text-balance md:text-6xl">
               Quantos orçamentos estão sem retorno hoje? <span className="text-muted-foreground">Vamos olhar juntos.</span>
             </h2>
             <div className="mt-9 flex flex-col items-start">

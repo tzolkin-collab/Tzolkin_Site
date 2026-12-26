@@ -1,115 +1,81 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
-import { SectionHeader } from './SectionHeader';
+import { RedPlanes } from './RedPlanes';
 
-type Line = { from: 'cliente' | 'atendente'; text: string };
+type Line = { from: 'cliente' | 'atendente' | 'aviso'; text: string };
 
-// Conversas fictícias. O fim de cada uma mostra o que chega para a equipe.
-const AUDIENCES: Array<{
-  slug: string;
-  title: string;
-  text: string;
-  chat: Line[];
-  resultTitle: string;
-  result: Array<[string, string]>;
-  ctaText: string;
-  href: string;
-}> = [
+// Conversas fictícias. O aviso no fim mostra o que chega para a equipe.
+const CHATS: Array<{ name: string; label: string; lines: Line[] }> = [
   {
-    slug: 'servico',
-    title: 'Vendo serviço',
-    text: 'Para quem fecha por orçamento, visita ou reunião.',
-    chat: [
-      { from: 'cliente', text: 'Boa tarde! Vocês consertam ar‑condicionado? O meu parou de gelar.' },
+    name: 'Assistência técnica',
+    label: 'Exemplo de conversa de quem vende serviço',
+    lines: [
+      { from: 'cliente', text: 'Vocês consertam ar\u2011condicionado? O meu parou de gelar.' },
       { from: 'atendente', text: 'Consertamos sim. É split ou de janela? E em qual bairro?' },
       { from: 'cliente', text: 'Split, no Centro. Dá para ser esta semana?' },
+      { from: 'atendente', text: 'Vou passar para o Rafael marcar a visita com você.' },
+      { from: 'aviso', text: 'Pedido no CRM. Rafael avisado.' },
     ],
-    resultTitle: 'O que fica no seu CRM',
-    result: [
-      ['Pedido', 'Conserto de split, no Centro'],
-      ['Responsável', 'Rafael'],
-      ['Próximo passo', 'Marcar a visita'],
-    ],
-    ctaText: 'Quero organizar meu atendimento',
-    href: '/crm-com-ia',
   },
   {
-    slug: 'produto',
-    title: 'Vendo produto',
-    text: 'Para loja que vende conversando, ou quer vender também pelo próprio site.',
-    chat: [
-      { from: 'cliente', text: 'Oi! Se o vestido não servir, posso trocar?' },
+    name: 'Loja de roupas',
+    label: 'Exemplo de conversa de quem vende produto',
+    lines: [
+      { from: 'cliente', text: 'Se o vestido não servir, posso trocar?' },
       { from: 'atendente', text: 'Pode, em até 7 dias e com a etiqueta. Quer ajuda com o tamanho?' },
       { from: 'cliente', text: 'Quero. Posso falar com alguém da loja?' },
+      { from: 'atendente', text: 'Claro. A Bia já vai te responder por aqui.' },
+      { from: 'aviso', text: 'Bia avisada para continuar.' },
     ],
-    resultTitle: 'O que chega para a sua equipe',
-    result: [
-      ['Pedido', 'Ajuda com o tamanho do vestido'],
-      ['Quem assume', 'Bia'],
-      ['Próximo passo', 'Responder na mesma conversa'],
-    ],
-    ctaText: 'Quero vender melhor pelo WhatsApp',
-    href: '/forms?aplicacao=agentes-ia&suite=atendente&vende=produto',
   },
 ];
 
-/** Os dois públicos do site: a mesma dor (mensagem sem resposta), com um fim diferente para cada um. */
+const BUBBLE: Record<Line['from'], string> = {
+  cliente: 'max-w-[86%] self-start rounded-xl rounded-tl-sm bg-white px-3.5 py-2.5',
+  atendente: 'max-w-[86%] self-end rounded-xl rounded-tr-sm bg-[#d9fdd3] px-3.5 py-2.5',
+  aviso: 'self-center rounded-lg bg-[#171717] px-3.5 py-2 text-center text-sm font-semibold text-white',
+};
+
+const CTA =
+  'inline-flex h-14 items-center rounded-full px-7 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#c90000]';
+
+/** Os dois públicos do site: a mesma dor (mensagem sem resposta), com um caminho para cada um. */
 export function AudienceSection() {
   return (
-    <section id="para-quem" aria-labelledby="para-quem-title" className="bg-background pt-16 md:pt-24">
-      <div className="mx-auto max-w-[1616px] px-6 md:px-12">
-        <SectionHeader wide id="para-quem-title" title="Você vende serviço ou produto?" muted="Nos dois casos, a venda começa na conversa." />
-        {/* As linhas são compartilhadas (subgrid) para conversa, resultado e link ficarem na mesma altura. */}
-        <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-y-16 md:mt-16 md:grid-cols-2 md:grid-rows-[repeat(4,auto)] md:gap-y-0">
-          {AUDIENCES.map((a, i) => (
-            <article
-              key={a.slug}
-              className={`grid grid-cols-[minmax(0,1fr)] gap-y-7 md:row-span-4 md:grid-rows-subgrid md:gap-y-8 ${i === 0 ? 'md:pr-10 xl:pr-16' : 'md:border-l md:border-border md:pl-10 xl:pl-16'}`}
+    <section id="para-quem" aria-labelledby="para-quem-title" className="relative overflow-hidden bg-[#c90000] text-white">
+      <RedPlanes />
+      <div className="relative mx-auto grid max-w-[1616px] grid-cols-[minmax(0,1fr)] gap-12 px-6 py-16 md:px-12 lg:h-[720px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10 lg:py-0">
+        <div className="lg:pt-24">
+          <h2 id="para-quem-title" className="text-5xl font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-6xl xl:text-[5.25rem] xl:leading-[0.96]">
+            Você vende serviço ou produto?
+          </h2>
+          <p className="mt-7 max-w-md text-lg leading-relaxed md:text-xl">
+            Nos dois casos, a venda começa na conversa. A gente cuida para nenhuma ficar sem resposta.
+          </p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link href="/crm-com-ia" className={`${CTA} bg-white text-[#a30000] hover:bg-neutral-200`}>Vendo serviço</Link>
+            <Link href="/forms?aplicacao=agentes-ia&suite=atendente&vende=produto" className={`${CTA} bg-[#171717] text-white hover:bg-black`}>Vendo produto</Link>
+          </div>
+          <p className="mt-6 text-sm">Conversas de exemplo.</p>
+        </div>
+
+        {/* No desktop os aparelhos sangram pela borda de baixo; no celular aparecem inteiros, um depois do outro. */}
+        <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:justify-center lg:justify-end lg:gap-6">
+          {CHATS.map((c, i) => (
+            <div
+              key={c.name}
+              role="group"
+              aria-label={c.label}
+              className={`w-full max-w-[380px] shrink rounded-[46px] bg-[#0c0c0c] p-[10px] shadow-[0_36px_70px_rgba(40,0,0,0.4)] lg:h-[800px] ${i === 0 ? 'lg:mt-20' : 'lg:mt-28 xl:mt-36'}`}
             >
-              <div>
-                <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">{a.title}</h3>
-                <p className="mt-2 text-lg leading-relaxed text-muted-foreground">{a.text}</p>
+              <div className="flex h-full flex-col overflow-hidden rounded-[37px] bg-[#efeae2] text-[#171717]">
+                <p className="bg-[#0b4f45] px-5 pb-3.5 pt-9 text-lg font-semibold text-white">{c.name}</p>
+                <div className="flex flex-col gap-2.5 px-3.5 py-5 text-base leading-snug xl:text-lg xl:leading-snug">
+                  {c.lines.map((l) => <p key={l.text} className={BUBBLE[l.from]}>{l.text}</p>)}
+                </div>
               </div>
-
-              <div
-                role="group"
-                aria-label={`Exemplo de conversa: ${a.title.toLowerCase()}`}
-                className="flex flex-col gap-3 rounded-2xl bg-[#efeae2] p-5 text-base leading-snug text-[#171717] md:p-7 xl:text-lg xl:leading-snug"
-              >
-                {a.chat.map((l) => (
-                  <p
-                    key={l.text}
-                    className={`max-w-[84%] rounded-xl px-4 py-3 ${l.from === 'cliente' ? 'self-start rounded-tl-sm bg-white' : 'self-end rounded-tr-sm bg-[#d9fdd3]'}`}
-                  >
-                    <span className="mb-0.5 block text-sm font-semibold text-[#0b4f45]">{l.from === 'cliente' ? 'Cliente' : 'Atendente com IA'}</span>
-                    {l.text}
-                  </p>
-                ))}
-              </div>
-
-              <div>
-                <h4 className="font-semibold">{a.resultTitle}</h4>
-                <dl className="mt-3 border-t border-border">
-                  {a.result.map(([k, v]) => (
-                    <div key={k} className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-4 border-b border-border py-3 leading-snug">
-                      <dt className="text-muted-foreground">{k}</dt>
-                      <dd className="font-medium">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-
-              <Link
-                href={a.href}
-                className="inline-flex min-h-11 items-center gap-2 self-start justify-self-start font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-              >
-                {a.ctaText}
-                <ArrowRight aria-hidden="true" className="h-4 w-4" />
-              </Link>
-            </article>
+            </div>
           ))}
         </div>
-        <p className="mt-10 text-muted-foreground">Conversas de exemplo. Vende os dois? Dá para atender tudo no mesmo lugar.</p>
       </div>
     </section>
   );

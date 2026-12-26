@@ -8,17 +8,15 @@ interface SectionHeaderProps {
   description?: ReactNode;
   align?: 'left' | 'center';
   id?: string;
-  /** Título em duas linhas no desktop: a frase principal e, abaixo, a continuação. */
-  wide?: boolean;
 }
 
-export function SectionHeader({ eyebrow, title, muted, description, align = 'left', id, wide = false }: SectionHeaderProps) {
+export function SectionHeader({ eyebrow, title, muted, description, align = 'left', id }: SectionHeaderProps) {
   const centered = align === 'center';
   return (
-    <div className={`${wide ? 'max-w-5xl' : 'max-w-3xl'} ${centered ? 'mx-auto text-center' : ''}`}>
-         <h2 id={id} className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl md:leading-[1.08]">
+    <div className={`max-w-4xl ${centered ? 'mx-auto text-center' : ''}`}>
+         <h2 id={id} className="text-4xl font-extrabold leading-[1.02] tracking-[-0.04em] text-foreground md:text-6xl md:leading-none">
         {title}
-        {muted && <span className={`text-muted-foreground ${wide ? 'md:block' : ''}`}> {muted}</span>}
+        {muted && <span className="text-muted-foreground"> {muted}</span>}
       </h2>
       {description && <p className="mt-5 text-lg leading-relaxed text-muted-foreground md:text-xl">{description}</p>}
     </div>

@@ -57,7 +57,7 @@ export function LandingPage() {
             <p className="mb-6 inline-flex items-center py-1 text-xs font-medium text-muted-foreground">
               Atendimento, site e CRM para quem vende
             </p>
-            <h1 className="text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.03em] text-foreground sm:text-6xl lg:text-[4.25rem]">
+            <h1 className="text-[2.75rem] font-extrabold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-6xl lg:text-[3.5rem] xl:text-[4.25rem] 2xl:text-[4.75rem]">
               Responda quem chama e saiba em que pé está cada venda.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-foreground/85 md:text-xl">
