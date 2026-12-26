@@ -68,7 +68,7 @@ export function PlansTable({ locale, mode, onMode }: { locale: Locale; mode: Mod
                         <span className="plan-unit">{t.perVideo}</span>
                       </span>
                       <span className="plan-total">{total === null ? t.onDemand : t.perMonth(money(total, region))}</span>
-                      <span className="plan-total">{total === null ? t.noMinimum : t.minimum(MIN_MONTHS)}</span>
+                      <span className="plan-total">{total === null ? t.noMinimum : MIN_MONTHS[id] ? t.minimum(MIN_MONTHS[id]) : t.cancel}</span>
                       <a className="btn2 plan-cta tz-focus" href={start(id)} data-cta={`plan-${id}`}>
                         {t.choose(PLAN_NAME[id])}
                       </a>

@@ -22,8 +22,11 @@ export const PLANS = ["free", "starter", "pro", "master"] as const;
 export const CREATOR_PLANS = ["free", "creator"] as const;
 export type PlanId = (typeof PLANS)[number] | "creator";
 
-/** Every monthly plan is signed for at least this many months; a free sample comes first (Gustavo, 26 Dec 2026). */
-export const MIN_MONTHS = 3;
+/**
+ * Months a monthly plan is signed for; a free sample comes first. Starter can be cancelled at any time (Gustavo, 26 Dec 2026).
+ * Free has no monthly fee, so nothing to sign for.
+ */
+export const MIN_MONTHS: Record<PlanId, number> = { free: 0, starter: 0, pro: 3, master: 3, creator: 3 };
 
 /** Every answer the request form accepts for the plan question. */
 export const PLAN_CHOICES = [...PLANS, "creator", "enterprise", "unsure"] as const;
@@ -75,7 +78,8 @@ export interface Price {
 
 /**
  * `extra` equals the plan's own price per video (confirmed by Gustavo, Dec 2026).
- * Starter R$ 800, Pro R$ 1.580 and Master R$ 2.250 a month in reais (approved by Gustavo, 25 Dec 2026).
+ * Pro R$ 1.580 and Master R$ 2.250 a month in reais (approved by Gustavo, 25 Dec 2026).
+ * Starter R$ 100 per video, R$ 1.000 a month (Gustavo, 26 Dec 2026). 🟡 Its dollar price was not mentioned and stays as it was.
  * 🟡 Creator in dollars mirrors Pro in dollars; only the reais price was given.
  */
 export const PRICE: Record<Region, Record<PlanId, Price>> = {
@@ -88,7 +92,7 @@ export const PRICE: Record<Region, Record<PlanId, Price>> = {
   },
   BR: {
     free: { perVideo: 150, extra: 150, extraFloor: 100 },
-    starter: { perVideo: 80, extra: 80, extraFloor: 64 },
+    starter: { perVideo: 100, extra: 100, extraFloor: 80 },
     pro: { perVideo: 79, extra: 79, extraFloor: 63.2 },
     master: { perVideo: 75, extra: 75, extraFloor: 60 },
     creator: { perVideo: 60, extra: 60, extraFloor: 50 },

@@ -1,5 +1,5 @@
 import { TECH_URL } from "@/data/contact";
-import { MIN_MONTHS, money, monthly } from "@/lib/plans";
+import { money, monthly } from "@/lib/plans";
 
 /**
  * The January 2027 offers on /pt/cases.
@@ -25,7 +25,7 @@ export const OFFERS: Offer[] = [
     outcome: "Dez vídeos e doze imagens por mês, para sempre ter anúncio novo rodando.",
     includes: ["Um exemplo grátis antes de assinar", "Alterações sem custo", "Volume maior baixa o preço por vídeo"],
     price: `${money(monthly("starter", "BR") ?? 0, "BR")} por mês`,
-    priceNote: `plano Starter, mínimo de ${MIN_MONTHS} meses`,
+    priceNote: "plano Starter, cancele quando quiser",
     deadline: "Entregas toda semana",
     cta: "Pedir exemplo grátis",
     href: "/pt/start",
