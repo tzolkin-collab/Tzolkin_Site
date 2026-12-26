@@ -86,9 +86,9 @@ export const CASES: Case[] = [
   {
     id: "haylander", name: "Haylander Martins", tone: "#0b3a9e", ink: "#ffffff",
     about: "Contabilidade americana para brasileiros que abrem empresa nos Estados Unidos.",
-    delivered: ["Site novo", "Contato direto pelo WhatsApp"],
+    delivered: ["Site novo", "Contato direto pelo WhatsApp", "Painel com contatos, conversas e reuniões", "Consultas ao Serpro no mesmo painel"],
     href: "https://haylandermartinscontabilidade.com", address: "haylandermartinscontabilidade.com",
-    mac: { src: "/cases/haylander-site.webp", alt: "Página inicial da Haylander Martins Contabilidade no computador" },
+    mac: { src: "/cases/haylander-painel.webp", alt: "O painel da Haylander Martins no computador, com o menu aberto e dados de exemplo", address: "Painel Haylander" },
     apps: [{ name: "Haylander", icon: "/cases/icone-haylander.webp", shot: { src: "/cases/haylander-celular.webp", alt: "O site da Haylander Martins no celular", bar: "#ffffff" }, notice: { title: "Mensagem no WhatsApp", text: "Quero abrir uma LLC. Por onde começo?" } }],
   },
   {

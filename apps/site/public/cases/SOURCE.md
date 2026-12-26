@@ -11,6 +11,7 @@
 | app-crm, kalidash-crm | CRM da Kalidash rodando local com os dados de demonstração do próprio projeto; e-mail da conta trocado por "Equipe" (2026-12-26) |
 | app-designer, designer-computador | Designer rodando local contra um servidor vazio, com quatro projetos inventados; nenhum dado real (2026-12-26) |
 | app-secretaria | Recriação da conversa com a secretária, a partir das funções descritas em BRIEFING_GABI.md. Não é print real |
-| haylander-site, haylander-celular | Captura do site público em 2026-12-26 |
+| haylander-celular | Captura do site público em 2026-12-26 |
+| haylander-painel | Captura do haylanderform rodando localmente em 2026-12-26, com dados inventados e sem acesso ao banco real |
 | icone-* | Ícones dos sites e apps de cada cliente; icone-secretaria foi desenhado para esta página |
 | criativo-* | Vídeos feitos com IA pela Tzolkin (pasta _midia do projeto e oferta de Natal 2026), cortados em 540x960 sem som |
