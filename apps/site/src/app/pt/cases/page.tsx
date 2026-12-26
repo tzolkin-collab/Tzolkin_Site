@@ -10,7 +10,7 @@ import { ReelPhone } from "@/components/cases/ReelPhone";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
 import { CASES } from "@/data/cases";
-import { EMAIL_CONTACT, SOCIAL, TECH_URL, whatsappLink } from "@/data/contact";
+import { EMAIL_CONTACT, SOCIAL, TECH_ASK, TECH_URL, whatsappLink } from "@/data/contact";
 import { OFFERS } from "@/data/offers";
 
 export const metadata: Metadata = {
@@ -87,10 +87,10 @@ export default function CasesPage() {
             </li>
             <li>
               <h3>Tecnologia</h3>
-              <p>Sites, CRM, aplicativos e IA, feitos pela nossa própria fábrica de software. Ela tem um site só dela.</p>
+              <p>Sites, CRM, aplicativos e IA, feitos pela nossa própria fábrica de software. {TECH_URL ? " Ela tem um site só dela." : " São projetos separados do plano."}</p>
               <div>
                 <a href="#tecnologia" className="cs-btn">Ver os projetos</a>
-                <a href={TECH_URL} className="cs-link tz-focus-ring" data-cta="suite-tech">Abrir o site de tecnologia</a>
+                <a href={TECH_ASK} className="cs-link tz-focus-ring" data-cta="suite-tech">{TECH_URL ? "Abrir o site de tecnologia" : "Pedir por e-mail"}</a>
               </div>
             </li>
           </ul>
@@ -119,7 +119,7 @@ export default function CasesPage() {
                   <p>{c.about}</p>
                   {c.delivered.length > 0 && <ul>{c.delivered.map((d) => <li key={d}>{d}</li>)}</ul>}
                   <div className="cs-work-links">
-                    <a href={TECH_URL} className="cs-btn" style={{ background: c.ink, color: c.tone }} data-cta={`case-ask-${c.id}`}>Quero algo parecido</a>
+                    <a href={TECH_ASK} className="cs-btn" style={{ background: c.ink, color: c.tone }} data-cta={`case-ask-${c.id}`}>Quero algo parecido</a>
                     {c.href && <a className="cs-link tz-focus-ring" href={c.href} target="_blank" rel="noreferrer" data-cta={`case-${c.id}`}>Abrir {c.address}</a>}
                   </div>
                 </div>

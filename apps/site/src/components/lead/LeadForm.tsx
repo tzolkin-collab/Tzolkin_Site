@@ -6,7 +6,7 @@ import { startCopy, type StartCopy } from "@/i18n/start";
 import { CREATOR_PLANS, PLAN_NAME, PLANS, type PlanChoice, type Region } from "@/lib/plans";
 import type { StoreCheck } from "@/lib/store";
 import { CONTACT, EMAIL, FLOW, leadMailto, parseLead, SAMPLES, SEGMENTS, type Answers, type Question, type Sample, type Segment } from "@/lib/lead";
-import { TECH_URL } from "@/data/contact";
+import { TECH_INFO } from "@/data/contact";
 import { readCountry, readSource, track } from "@/lib/track";
 import { SegmentMarks } from "./SegmentMarks";
 import { StoreAddress, StoreQuestion, type StoreState } from "./StoreQuestion";
@@ -305,7 +305,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
         ))}
       </ul>
       {/* Not an answer: systems are explained and sold on their own site. */}
-      <a href={TECH_URL} className="tz-step-row" data-cta="start-system">
+      <a href={TECH_INFO} className="tz-step-row" data-cta="start-system">
         <span className="min-w-0 flex-1">
           <span className="tz-step-row-title">{t.segment.option.system.title}</span>
           <span className="tz-step-row-sub">{t.segment.option.system.sub}</span>

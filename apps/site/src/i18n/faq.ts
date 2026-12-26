@@ -1,4 +1,4 @@
-import { TECH_URL } from "@/data/contact";
+import { TECH_INFO, TECH_URL } from "@/data/contact";
 import { EXTRA_BAND, EXTRA_PERCENT, EXTRA_PERCENT_MAX, MIN_MONTHS } from "@/lib/plans";
 import type { Locale } from "./home";
 
@@ -49,9 +49,9 @@ export const faqCopy: Record<Locale, FaqCopy> = {
         id: "servicos",
         name: "Serviços",
         items: [
-          { q: "Vocês fazem só marketing?", a: "Neste site, você contrata o marketing: vídeos, fotos e animações para anúncio. Sites, CRM, aplicativos e IA são feitos pela nossa própria fábrica de software, que tem um site só dela.", link: { href: TECH_URL, label: "Abrir o site de tecnologia" } },
+          { q: "Vocês fazem só marketing?", a: `Neste site, você contrata o marketing: vídeos, fotos e animações para anúncio. Sites, CRM, aplicativos e IA são feitos pela nossa própria fábrica de software${TECH_URL ? ", que tem um site só dela" : ""}.`, link: { href: TECH_INFO, label: TECH_URL ? "Abrir o site de tecnologia" : "Ver projetos de tecnologia" } },
           { q: "O que da fábrica já vem no meu plano?", a: "A partir do Pro, automações simples. No Master, também um site completo. A página de conversão simples, com o seu domínio, vem desde o Starter." },
-          { q: "CRM e atendente com IA entram no plano?", a: "Não. São projetos separados, explicados e pedidos no site de tecnologia.", link: { href: TECH_URL, label: "Ver CRM e IA" } },
+          { q: "CRM e atendente com IA entram no plano?", a: TECH_URL ? "Não. São projetos separados, explicados e pedidos no site de tecnologia." : "Não. São projetos separados do plano.", link: { href: TECH_INFO, label: "Ver CRM e IA" } },
           { q: "Para que tipo de negócio vocês trabalham?", a: "Lojas online, imobiliárias e corretores, canais do YouTube e negócios físicos, como lojas, fábricas e restaurantes.", link: { href: "/pt/cases", label: "Ver os cases" } },
         ],
       },
@@ -87,9 +87,9 @@ export const faqCopy: Record<Locale, FaqCopy> = {
         id: "services",
         name: "Services",
         items: [
-          { q: "Do you only do marketing?", a: "On this site you hire the marketing: videos, photos and animations for ads. Websites, CRM, apps and AI are built by our own software factory, which has its own site, in Portuguese.", link: { href: TECH_URL, label: "Open the technology site" } },
+          { q: "Do you only do marketing?", a: `On this site you hire the marketing: videos, photos and animations for ads. Websites, CRM, apps and AI are built by our own software factory${TECH_URL ? ", which has its own site, in Portuguese" : ""}.`, link: { href: TECH_INFO, label: TECH_URL ? "Open the technology site" : "See technology projects (in Portuguese)" } },
           { q: "What does my plan include from the software factory?", a: "From Pro up, simple automations. On Master, a full website too. The simple conversion page, on your own domain, comes with every plan from Starter up." },
-          { q: "Are CRM and AI agents part of a plan?", a: "No. They are separate projects, explained and requested on the technology site.", link: { href: TECH_URL, label: "See CRM and AI" } },
+          { q: "Are CRM and AI agents part of a plan?", a: TECH_URL ? "No. They are separate projects, explained and requested on the technology site." : "No. They are separate projects, outside the plans.", link: { href: TECH_INFO, label: "See CRM and AI" } },
           { q: "What kinds of business do you work with?", a: "Online stores, real estate agencies and agents, YouTube channels and physical businesses such as stores, factories and restaurants." },
         ],
       },

@@ -100,7 +100,7 @@ const en: StartCopy = {
       realestate: { title: "I sell real estate", sub: "Developments, homes and rentals" },
       youtube: { title: "I make YouTube videos", sub: "A channel that needs to publish more" },
       local: { title: "I run a physical business", sub: "A store, a factory, a restaurant" },
-      system: { title: "I need a system", sub: "AI, CRM and apps. Opens our technology site" },
+      system: { title: "I need a system", sub: "AI, CRM and apps. Opens our technology projects" },
     },
   },
   questions: {
@@ -268,7 +268,7 @@ const pt: StartCopy = {
       realestate: { title: "Vendo imóveis", sub: "Lançamentos, imóveis prontos e locação" },
       youtube: { title: "Faço vídeo para o YouTube", sub: "Um canal que precisa publicar mais" },
       local: { title: "Tenho um negócio físico", sub: "Loja, fábrica, restaurante" },
-      system: { title: "Preciso de um sistema", sub: "IA, CRM e aplicativos. Abre o nosso site de tecnologia" },
+      system: { title: "Preciso de um sistema", sub: "IA, CRM e aplicativos. Abre os projetos de tecnologia" },
     },
   },
   questions: {

@@ -1,9 +1,9 @@
-import { TECH_URL } from "@/data/contact";
+import { TECH_ASK, TECH_URL } from "@/data/contact";
 import { money, monthly } from "@/lib/plans";
 
 /**
  * The January 2027 offers on /pt/cases.
- * AI, CRM and technology are explained and sold on TECH_URL, so they carry no price here (Gustavo, 25 Dec 2026).
+ * AI, CRM and technology are explained and sold apart, on TECH_URL, so they carry no price here (Gustavo, 25 Dec 2026).
  * The video price is his own and comes from lib/plans.ts.
  */
 export interface Offer {
@@ -34,8 +34,8 @@ export const OFFERS: Offer[] = [
     id: "tech",
     name: "Implantação de IA, CRM e tecnologia",
     outcome: "Atendente com IA no WhatsApp, CRM, aplicativos e a infraestrutura por trás deles.",
-    includes: ["Cada solução explicada em detalhe", "Demonstrações das telas", "Pedido feito por lá"],
-    cta: "Abrir o site de tecnologia",
-    href: TECH_URL,
+    includes: TECH_URL ? ["Cada solução explicada em detalhe", "Demonstrações das telas", "Pedido feito por lá"] : ["Feito pela nossa própria fábrica de software", "Projeto separado do plano de marketing"],
+    cta: TECH_URL ? "Abrir o site de tecnologia" : "Pedir por e-mail",
+    href: TECH_ASK,
   },
 ];
