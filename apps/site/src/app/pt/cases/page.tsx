@@ -58,7 +58,7 @@ export default function CasesPage() {
       <main>
         <section className="cs-open">
           <div className="cs-intro">
-            <h1>Site, CRM e IA trabalhando juntos.</h1>
+            <h1>Fazemos mais que apenas criativos.</h1>
             <p>Projetos que a gente fez com empresas de verdade. Toque nos aplicativos para abrir cada um.</p>
             <a href="#trabalhos" className="cs-btn">Ver os trabalhos</a>
           </div>
