@@ -22,6 +22,9 @@ export const PLANS = ["free", "starter", "pro", "master"] as const;
 export const CREATOR_PLANS = ["free", "creator"] as const;
 export type PlanId = (typeof PLANS)[number] | "creator";
 
+/** Every monthly plan is signed for at least this many months; a free sample comes first (Gustavo, 26 Dec 2026). */
+export const MIN_MONTHS = 3;
+
 /** Every answer the request form accepts for the plan question. */
 export const PLAN_CHOICES = [...PLANS, "creator", "enterprise", "unsure"] as const;
 export type PlanChoice = (typeof PLAN_CHOICES)[number];

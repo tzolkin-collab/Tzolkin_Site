@@ -41,6 +41,8 @@ export interface HomeCopy {
     notIncluded: string;
     perVideo: string;
     perMonth: (total: string) => string;
+    minimum: (months: number) => string;
+    noMinimum: string;
     onDemand: string;
     extra: string;
     extraNote: (step: string) => string;
@@ -120,7 +122,7 @@ const en: HomeCopy = {
       business: {
         name: "Business",
         title: "Plans",
-        lead: "The more videos a month, the less each one costs. On any plan you can ask us to change anything you want.",
+        lead: "The more videos a month, the less each one costs. On any plan you can ask us to change anything you want. You get a free sample before you subscribe.",
         videos: "Videos a month",
         statics: "Static images a month",
       },
@@ -137,6 +139,8 @@ const en: HomeCopy = {
     notIncluded: "Not included",
     perVideo: "per video",
     perMonth: (total) => `${total} a month`,
+    minimum: (months) => `${months}-month minimum`,
+    noMinimum: "No minimum term",
     onDemand: "No monthly fee",
     extra: "Extra video",
     extraNote: (step) => `Beyond the plan. ${step} less per video for every 2 you order`,
@@ -268,7 +272,7 @@ const pt: HomeCopy = {
       business: {
         name: "Business",
         title: "Planos",
-        lead: "Quanto mais vídeos no mês, menos custa cada um. E em qualquer plano você pode pedir para alterar o que quiser.",
+        lead: "Quanto mais vídeos no mês, menos custa cada um. E em qualquer plano você pode pedir para alterar o que quiser. Antes de assinar, você recebe um exemplo grátis.",
         videos: "Vídeos por mês",
         statics: "Imagens estáticas por mês",
       },
@@ -285,6 +289,8 @@ const pt: HomeCopy = {
     notIncluded: "Não incluído",
     perVideo: "por vídeo",
     perMonth: (total) => `${total} por mês`,
+    minimum: (months) => `Mínimo de ${months} meses`,
+    noMinimum: "Sem tempo mínimo",
     onDemand: "Sem mensalidade",
     extra: "Vídeo adicional",
     extraNote: (step) => `Fora do plano. ${step} a menos por vídeo a cada 2 que você pedir`,

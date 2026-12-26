@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { base, homeCopy, type Locale } from "@/i18n/home";
-import { EXTRA_BAND, EXTRA_PERCENT, EXTRA_PERCENT_MAX, EXTRA_STEP, MODES, money, monthly, PLAN, PLAN_NAME, PRICE, TABLE, type Mode, type PlanId, type Region } from "@/lib/plans";
+import { EXTRA_BAND, EXTRA_PERCENT, EXTRA_PERCENT_MAX, EXTRA_STEP, MIN_MONTHS, MODES, money, monthly, PLAN, PLAN_NAME, PRICE, TABLE, type Mode, type PlanId, type Region } from "@/lib/plans";
 
 /** Business or Creator. It sits above the plans table only: that is where the choice changes what is on screen. */
 export function ModeSwitch({ mode, onChange, locale, className = "" }: { mode: Mode; onChange: (mode: Mode) => void; locale: Locale; className?: string }) {
@@ -68,6 +68,7 @@ export function PlansTable({ locale, mode, onMode }: { locale: Locale; mode: Mod
                         <span className="plan-unit">{t.perVideo}</span>
                       </span>
                       <span className="plan-total">{total === null ? t.onDemand : t.perMonth(money(total, region))}</span>
+                      <span className="plan-total">{total === null ? t.noMinimum : t.minimum(MIN_MONTHS)}</span>
                       <a className="btn2 plan-cta tz-focus" href={start(id)} data-cta={`plan-${id}`}>
                         {t.choose(PLAN_NAME[id])}
                       </a>
