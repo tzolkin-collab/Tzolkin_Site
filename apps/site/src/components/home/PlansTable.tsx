@@ -36,9 +36,9 @@ export function PlansTable({ locale, mode, onMode }: { locale: Locale; mode: Mod
       <div className="plans-shell">
         <div className="plans-head">
           <div>
-            <h2 className="h2" id="plans-title">
+            <h1 className="h2" id="plans-title">
               {t.mode[mode].title}
-            </h2>
+            </h1>
             <p className="t1">{t.mode[mode].lead}</p>
           </div>
           <ModeSwitch mode={mode} onChange={onMode} locale={locale} />
@@ -134,7 +134,7 @@ export function PlansTable({ locale, mode, onMode }: { locale: Locale; mode: Mod
         {mode === "business" && (
           <div className="plans-enterprise">
             <div>
-              <h3 className="plan-name">{t.enterprise.title}</h3>
+              <h2 className="plan-name">{t.enterprise.title}</h2>
               <p className="t2">{t.enterprise.body}</p>
             </div>
             <a className="btn2 tz-focus" href={start("enterprise")} data-cta="plan-enterprise">

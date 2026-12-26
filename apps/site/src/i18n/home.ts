@@ -22,6 +22,7 @@ export interface HomeCopy {
   /** Who the studio works for. Each row opens the request form already on that path. */
   segments: { title: string; lead: string; go: string; rows: Record<Entry, { name: string; line: string }> };
   plans: {
+    meta: { title: string; description: string };
     /** Per audience: the switch label, the heading and the two volume rows of its table. */
     mode: Record<Mode, { name: string; title: string; lead: string; videos: string; statics: string }>;
     modeLabel: string;
@@ -105,6 +106,7 @@ const en: HomeCopy = {
     },
   },
   plans: {
+    meta: { title: "Plans — TZOLKIN", description: "What each video plan includes and costs, with a free sample before you subscribe." },
     mode: {
       business: {
         name: "Business",
@@ -225,6 +227,7 @@ const pt: HomeCopy = {
     },
   },
   plans: {
+    meta: { title: "Planos — TZOLKIN", description: "O que cada plano de vídeos inclui e quanto custa, com um exemplo grátis antes de assinar." },
     mode: {
       business: {
         name: "Business",

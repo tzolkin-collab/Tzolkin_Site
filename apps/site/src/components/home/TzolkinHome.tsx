@@ -4,8 +4,6 @@ import { BrandNames, BrandWall } from "@/components/brands/BrandRow";
 import { SegmentMarks } from "@/components/lead/SegmentMarks";
 import { EMAIL_CONTACT, SOCIAL } from "@/data/contact";
 import { ENTRIES, entryHref } from "@/lib/lead";
-import { MODES, type Mode } from "@/lib/plans";
-import { PlansTable } from "./PlansTable";
 import { useEffect, useRef, useState } from "react";
 import {
   FRAMES_MANIFEST,
@@ -38,26 +36,8 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<TzolkinEngineController | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  /* Business or Creator: picks the plans table and where the buttons lead. Remembered on this device. */
-  const [mode, setMode] = useState<Mode>("business");
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("tz-mode") as Mode | null;
-      if (saved && MODES.includes(saved)) setMode(saved);
-    } catch {
-      // Storage blocked: the page opens on Business.
-    }
-  }, []);
-  const changeMode = (next: Mode) => {
-    setMode(next);
-    try {
-      localStorage.setItem("tz-mode", next);
-    } catch {
-      // The choice still holds for this visit.
-    }
-  };
-  /* Creators skip the first question of the request: their path has its own questions and plan. */
-  const startHref = `${base[locale]}/start${mode === "creator" ? "?for=youtube" : ""}`;
+  const startHref = `${base[locale]}/start`;
+  const plansHref = `${base[locale]}/plans`;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -107,7 +87,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
   const closeDrawer = () => setMenuOpen(false);
 
   return (
-    <div ref={rootRef} className="tz-home is-intro-active" data-mode={mode}>
+    <div ref={rootRef} className="tz-home is-intro-active">
       {/* Persistent Dual-Mode 60FPS Background Canvas (ffmpeg frames OR WebGL) */}
       <div className="bg-stage" id="bg-stage" aria-hidden="true">
         <canvas className="bg-canvas" id="bg-canvas" />
@@ -315,7 +295,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                 </a>
               </li>
               <li>
-                <a className="lnk tz-focus" href="#plans">
+                <a className="lnk tz-focus" href={plansHref}>
                   {t.nav.plans}
                 </a>
               </li>
@@ -392,7 +372,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
             </a>
             <a
               className="drawer-lnk tz-focus"
-              href="#plans"
+              href={plansHref}
               tabIndex={menuOpen ? undefined : -1}
               onClick={closeDrawer}
             >
@@ -577,8 +557,6 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
           </div>
         </section>
 
-        <PlansTable locale={locale} mode={mode} onMode={changeMode} />
-
         {/* Footer, after Linear: one centred last call, then the map of the site. */}
         <section className="section-end">
           <div className="foot-call">
@@ -610,7 +588,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                   <li><a className="tz-focus" href="#tunnel">{t.nav.work}</a></li>
                   <li><a className="tz-focus" href="#thesis">{t.nav.thesis}</a></li>
                   <li><a className="tz-focus" href="#segments">{t.nav.engage}</a></li>
-                  <li><a className="tz-focus" href="#plans">{t.nav.plans}</a></li>
+                  <li><a className="tz-focus" href={plansHref}>{t.nav.plans}</a></li>
                   {locale === "pt" && <li><a className="tz-focus" href="/pt/cases" data-cta="footer-cases">Cases</a></li>}
                 </ul>
               </nav>

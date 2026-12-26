@@ -1754,12 +1754,6 @@
     font-size: 0.9375rem;
   }
 
-  /* Creators have one path, so the list of kinds of business steps aside. */
-  .tz-home[data-mode="creator"] .section-segments,
-  .tz-home[data-mode="creator"] a[href="#segments"] {
-    display: none;
-  }
-
   /* Two plans instead of four: the columns keep the width they have in the wider table. */
   .tz-home .plans-table[data-cols="2"] table {
     max-inline-size: 52rem;
