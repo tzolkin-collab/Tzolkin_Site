@@ -86,11 +86,6 @@
     mix-blend-mode: multiply;
   }
 
-  /* The moon's rim turns black here and runs behind the sentences: a veil keeps them readable. */
-  :root[data-theme="light"] .tz-home .section-manifesto {
-    background-image: linear-gradient(to bottom, transparent, rgb(var(--void-rgb) / 0.78) 70svh);
-  }
-
   .tz-home .bg-vignette {
     position: absolute;
     inset: 0;
@@ -1433,7 +1428,7 @@
   }
 
   /* ---- FOLD 3: Scroll-Driven Manifesto ---- */
-  /* No background of its own: the water from the phones stays on behind these lines. */
+  /* No background of its own: the scene has gone out by now, and the page is plain behind these lines. */
   .tz-home .section-manifesto {
     position: relative;
     z-index: 4;

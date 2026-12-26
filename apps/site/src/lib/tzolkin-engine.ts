@@ -194,7 +194,6 @@ export function mountTzolkinEngine(
     manifestoTarget: 0,
     manifestoCurrent: 0,
     /** 0 while the section after the phones is on screen, 1 once its end has gone up past the middle of the screen. */
-    manifestoLeave: 0,
     engageGlowTarget: 0,
     engageGlowCurrent: 0,
     rigTiltTargetX: 2.5,
@@ -559,7 +558,6 @@ export function mountTzolkinEngine(
       const rect = manifestoSection.getBoundingClientRect();
       const travel = Math.max(1, rect.height - window.innerHeight);
       state.manifestoTarget = clamp01(-rect.top / travel);
-      state.manifestoLeave = clamp01((window.innerHeight * 0.85 - rect.bottom) / (window.innerHeight * 0.5));
     }
     if (engageSection) {
       const rect = engageSection.getBoundingClientRect();
@@ -2217,8 +2215,8 @@ export function mountTzolkinEngine(
     updateHeroStates(state.heroCurrent);
     const portalProgress =
       state.heroCurrent * 0.88 + clamp01(state.tunnelCurrent / 0.14) * 0.12;
-    // The water stays on behind the next section's text, and fades out only as that section ends.
-    const heroPortalBgOp = 1 - easeBezierSmooth(state.manifestoLeave);
+    // The scene goes out as the phone leaves: the sentences after it sit on a plain background.
+    const heroPortalBgOp = 1 - easeBezierSmooth(clamp01((state.tunnelCurrent - 0.86) / 0.08));
     const engageBgOp = state.engageGlowCurrent * 0.44;
     const combinedBgOp = clamp01(Math.max(heroPortalBgOp, engageBgOp));
     if (bgStage && !root.classList.contains("is-intro-active")) {
@@ -2241,12 +2239,10 @@ export function mountTzolkinEngine(
       if (isPortalActive) {
         bgEngine.onRender(
           (now - state.startTime) * 0.001,
-          // As the phone leaves, the scene slides back to the water under the eclipse, as it was before the phones...
-          portalProgress + (0.72 - portalProgress) * phoneExit,
+          portalProgress,
           rigY,
           camZoom,
           panX,
-          // ...but the ring light stays out.
           phoneExit
         );
       } else {
