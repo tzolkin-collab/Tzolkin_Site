@@ -1,5 +1,5 @@
 export const THEME_KEY = "tz-theme";
 export const THEME_COLOR = { dark: "#000000", light: "#ffffff" } as const;
 
-/** Runs in <head> before the first paint, so a saved light theme never flashes black. Dark is the default. */
-export const themeScript = `try{if(localStorage.getItem("${THEME_KEY}")==="light"){document.documentElement.dataset.theme="light";var m=document.querySelector('meta[name="theme-color"]');m&&m.setAttribute("content","${THEME_COLOR.light}")}}catch(e){}`;
+/** Light is the default and comes in the HTML. This runs in <head> before the first paint, so a saved dark theme never flashes white. */
+export const themeScript = `try{if(localStorage.getItem("${THEME_KEY}")==="dark"){document.documentElement.dataset.theme="dark";var m=document.querySelector('meta[name="theme-color"]');m&&m.setAttribute("content","${THEME_COLOR.dark}")}}catch(e){}`;

@@ -10,4 +10,4 @@ const subscribe = (onChange: () => void) => {
 const read = (): Theme => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
 
 /** The theme on <html>, for what CSS cannot reach (WebGL). Everything else should use the tokens. */
-export const useTheme = (): Theme => useSyncExternalStore(subscribe, read, () => "dark");
+export const useTheme = (): Theme => useSyncExternalStore(subscribe, read, () => "light");
