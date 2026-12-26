@@ -32,8 +32,8 @@ export const projects: Project[] = [
     bright: false,
     invert: false,
     category: 'case',
-    description: "Aceleradora de negócios e educação corporativa.",
-    role: "Infraestrutura.",
+    description: "Equipe de ciclismo com treinos, planos e loja de produtos.",
+    role: "Site e loja.",
     website: "https://powerhousebrasil.com.br/",
     gallery: []
   },
