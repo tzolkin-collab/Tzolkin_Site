@@ -10,48 +10,56 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Tzolkin — site 2027
 
-Site institucional da Tzolkin, versão 2027 ("TZOLKIN — Synthetic Creative Engineering"), no repositório
-`tzolkin-collab/Tzolkin_Site`. Next 16 + React 19 + Tailwind 4, uma home (`src/app/page.tsx`) e uma página de design
-system (`/design-system`). Roda em Cloudflare Workers.
+Site institucional da Tzolkin, versão 2027, no repositório `tzolkin-collab/Tzolkin_Site`. Monorepo pnpm: o site fica em
+`apps/site` (Next 16, React 19, Tailwind 4), a plataforma em `apps/app` e o que é comum em `packages/ui`.
+No ar em https://tzolkin.cloud, em Cloudflare Workers.
 
 ## Comandos
 
-Gerenciador: pnpm (`pnpm-lock.yaml`). Rode na raiz.
+Rode na raiz.
 
-| Para quê | Comando | Observação |
-|---|---|---|
-| Instalar | `pnpm install` | |
-| Rodar local | `pnpm dev` | `next dev` |
-| Testes | não há | não existe suíte de testes neste repositório |
-| Build | `pnpm build` | `next build` |
-| Tipos | `pnpm typecheck` | `tsc --noEmit` |
-| Lint | não há | sem ESLint nem oxlint configurados |
+| Para quê | Comando |
+|---|---|
+| Instalar | `pnpm install` |
+| Rodar local | `pnpm dev:site` |
+| Testes | `pnpm --filter @tzolkin/site test` |
+| Build | `pnpm build:site` |
+| Tipos | `pnpm typecheck` |
 
-## Deploy
+## Deploy do site
 
-| Parte | Onde roda | Como sobe | Como conferir que subiu |
-|---|---|---|---|
-| Site | Cloudflare Workers; o nome do worker acompanha o `name` do `package.json` (`tzolkin-site`, corrigido em `5030899`). Não há `wrangler` nem config de deploy no repositório: a configuração está no painel da Cloudflare | a confirmar com o Gustavo: se o build da Cloudflare está ligado ao GitHub e publica sozinho no push em `main` | a confirmar com o Gustavo (domínio de produção); no painel da Cloudflare, o deploy do worker com o hash do último commit |
+O pacote da Cloudflare só é montado no Linux: o adaptador (OpenNext) não funciona no Windows. O workflow
+`.github/workflows/site-cloudflare.yml` monta, testa e guarda o pacote. Publicar é manual, em `apps/site`:
 
-O que só o dono faz: painel da Cloudflare (worker, build, domínio e DNS).
+1. `gh run download <id do run> -n site-cloudflare -D .open-next` (apague o `.open-next` antigo antes)
+2. `npx wrangler versions upload`
+3. `npx wrangler versions deploy <versão nova>@100% -y`
+4. Confira em https://tzolkin.cloud. Para voltar: `npx wrangler rollback`.
 
-## Variáveis de ambiente
+Os endereços de teste `*.workers.dev` pedem login (Cloudflare Access). Para testar antes de publicar, ponha a versão nova
+em 0% (`versions deploy <atual>@100% <nova>@0% -y`) e mande o cabeçalho
+`Cloudflare-Workers-Version-Overrides: tzolkin-site="<nova>"`.
 
-O código atual não lê nenhuma variável. `.env*` está no `.gitignore`; se surgir alguma, registre aqui só o nome.
+O build automático do painel da Cloudflare ("Workers Builds") falha desde 27/11/2026 e não publica nada.
+
+## Pedidos do formulário
+
+Saem por e-mail pela própria Cloudflare (`LEAD_MAIL` no `wrangler.jsonc`), de `site@tzolkin.cloud` para o endereço no
+secret `LEAD_EMAIL_TO` do worker. O destino precisa estar verificado no Email Routing da Cloudflare.
+
+## Site de tecnologia
+
+`sites.tzolkin.cloud` ainda não está no ar. Quando estiver, preencha `TECH_URL` em `apps/site/src/data/contact.ts` e todos
+os links passam a levar para lá.
 
 ## Pronto
 
-Uma tarefa deste projeto só está pronta quando:
-
-1. `pnpm typecheck` e `pnpm build` passam (não há testes nem lint).
-2. O commit está em `main` e foi feito o push.
-3. O deploy subiu na Cloudflare e a mudança foi conferida no domínio de produção.
-
-Antes disso, a tarefa segue aberta no gestão, com o que falta anotado.
+Uma tarefa só está pronta quando os testes, os tipos e o build passam, o commit está em `main` e a mudança foi conferida em
+https://tzolkin.cloud. Antes disso, segue aberta no gestão, com o que falta anotado.
 
 ## Regras do projeto
 
-- Não renomeie o `name` do `package.json`: o worker da Cloudflare depende dele, e a troca já quebrou o deploy uma vez.
+- Não renomeie o `name` do `apps/site/wrangler.jsonc` (`tzolkin-site`): o domínio está ligado a esse worker.
 - `/ferramentas/` (fork local do OpenCut e o UVR) e `/_midia/` (vídeos soltos) são locais e ficam fora do git.
 - Referência visual e wireframes da home: `design-systems/tzolkin/` (`index.html`, `wireframe.txt`, `reference.jpg`).
 - Há branches de trabalho de agentes (`TzolkinClaudeAgent/*`, em `.claude/worktrees/`). Não apague nem mescle sem o
