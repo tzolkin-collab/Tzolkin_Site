@@ -16,3 +16,4 @@
 | icone-* | Ícones dos sites e apps de cada cliente; icone-secretaria foi desenhado para esta página |
 | criativo-animacao, -corretora, -depoimento, -mini-filme, -predio | Vídeos feitos com IA pela Tzolkin (pasta _midia do projeto e oferta de Natal 2026), cortados em 540x960 sem som |
 | criativo-joias, -creme-dental, -hamburgueria, -lota-sabado, -bateria, -marca, -papai-noel-familia, -tzolkin-criativo | Vídeos enviados pelo Gustavo em 2026-12-26 (WhatsApp, 01 a 19/12), cortados em 540x960 sem som |
+- `criativo-papai-noel-familia`: a mãe e a menina foram criadas com IA (confirmado por Gustavo em 26/12/2026).
