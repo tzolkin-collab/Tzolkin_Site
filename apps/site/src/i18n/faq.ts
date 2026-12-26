@@ -29,7 +29,7 @@ export const faqCopy: Record<Locale, FaqCopy> = {
         name: "Entrega",
         items: [
           { q: "Quando recebo os meus vídeos?", a: "Nos planos mensais, as entregas saem toda semana. No Pro e no Master, também no fim de semana. No pedido avulso, a data é combinada antes de começar." },
-          { q: "Em quanto tempo uma alteração fica pronta?", a: "No Master, em até 24 horas úteis. Os outros planos também têm alterações, mas sem esse prazo garantido." },
+          { q: "Em quanto tempo uma alteração fica pronta?", a: "No Master, em até 25 horas úteis. Os outros planos também têm alterações, mas sem esse prazo garantido." },
           { q: "E se vocês errarem alguma coisa?", a: "Você diz o que precisa mudar e a gente corrige sem custo adicional, em qualquer plano." },
           { q: "O que preciso enviar para começar?", a: "O link da sua loja, do seu site ou do seu perfil e algumas respostas curtas no formulário. Respondemos por e-mail com o escopo e o preço, e a produção começa quando você aprova." },
           { q: "Preciso gravar alguma coisa?", a: "Não. Nossos editores fazem os vídeos com IA, sem diária de gravação." },
@@ -67,7 +67,7 @@ export const faqCopy: Record<Locale, FaqCopy> = {
         name: "Delivery",
         items: [
           { q: "When do I get my videos?", a: "On monthly plans, deliveries go out every week. On Pro and Master, on weekends too. For single orders, we agree on the date before we start." },
-          { q: "How long does a change take?", a: "On Master, up to 24 business hours. The other plans include changes too, without that guaranteed time." },
+          { q: "How long does a change take?", a: "On Master, up to 25 business hours. The other plans include changes too, without that guaranteed time." },
           { q: "What if you get something wrong?", a: "You tell us what to change and we fix it at no extra cost, on any plan." },
           { q: "What do I need to send to start?", a: "The link to your store, site or profile and a few short answers in the form. We reply by e-mail with the scope and the price, and production starts when you approve." },
           { q: "Do I need to film anything?", a: "No. Our editors make the videos with AI, with no filming day." },
