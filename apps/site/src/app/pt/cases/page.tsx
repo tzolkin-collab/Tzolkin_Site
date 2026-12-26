@@ -24,11 +24,18 @@ const HERO_APPS = [CASES[0].apps[0], CASES[1].apps[0], CASES[3].apps[0]];
 
 const CLIPS = [
   { id: "corretora", label: "Corretora apresenta a maquete de um prédio" },
-  { id: "ligacao", label: "Papai Noel lê um livro e fala com a criança" },
+  { id: "joias", label: "Vendedora mostra anéis em uma loja de joias" },
+  { id: "lota-sabado", label: "Animação para hamburgueria: lota no sábado, e na terça a chapa esfria" },
+  { id: "creme-dental", label: "Mulher apresenta um creme dental no banheiro" },
+  { id: "bateria", label: "Desenho em caderno explica a bateria do carro" },
   { id: "predio", label: "Prédio se monta andar por andar" },
+  { id: "hamburgueria", label: "Animação para hamburgueria sobre anúncio no Instagram" },
   { id: "depoimento", label: "Apresentador fala para a câmera" },
-  { id: "mini-filme", label: "Cenas de um mini filme de Natal" },
+  { id: "tzolkin-criativo", label: "Animação da Tzolkin sobre criativos para qualquer nicho" },
+  { id: "marca", label: "Animação em inglês sobre estratégia de conteúdo" },
+  { id: "papai-noel-familia", label: "Família assiste ao vídeo do Papai Noel" },
   { id: "animacao", label: "Animação de um programador cercado de avisos" },
+  { id: "mini-filme", label: "Cenas de um mini filme de Natal" },
 ];
 
 export default function CasesPage() {
@@ -91,7 +98,7 @@ export default function CasesPage() {
         <section className="cs-bleed cs-case" aria-labelledby="case-pecas">
           <div className="cs-head cs-edge">
             <h2 id="case-pecas">Peças do estúdio</h2>
-            <p>Vídeos nossos, feitos com IA e sem diária de gravação. As pessoas que aparecem neles também foram criadas com IA.</p>
+            <p>Vídeos e animações para anúncio, feitos com IA e sem diária de gravação.</p>
           </div>
           <Carousel label="Peças do estúdio" className="cs-reels">
             {CLIPS.map((c) => <li key={c.id}><ReelPhone src={`/cases/criativo-${c.id}.mp4`} poster={`/cases/criativo-${c.id}.webp`} label={c.label} /></li>)}

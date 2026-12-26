@@ -1,4 +1,4 @@
-/* /pt/cases and /pt/links. Same tokens, hairlines and pill buttons as the home. */
+/* /pt/cases, /pt/links and the plans page. Same tokens, hairlines and pill buttons as the home. */
 .cs { --cs-pad: clamp(1.25rem, 4vw, 3rem); }
 .cs-bar, .cs main > section:where(:not(.br)), .cs-foot { max-inline-size: 85rem; margin-inline: auto; padding-inline: var(--cs-pad); }
 .cs-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 4rem; }
@@ -59,6 +59,8 @@
 .cs-reels .cr-arrows { margin-block-start: 0; }
 .cs-reels .cr-track > li { inline-size: clamp(12rem, 20vw, 16.5rem); }
 .cs-reel { display: block; inline-size: 100%; border-radius: 16%/8%; cursor: pointer; }
+/* The videos are 9:16 and carry text to the edges: this screen has their shape, so nothing is cropped. */
+.cs-reel .dv-phone-screen { aspect-ratio: 9 / 16; }
 .cs-reel:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .cs-reel-play { position: absolute; inset: 0; margin: auto; inline-size: 22%; opacity: 0.92; }
 
@@ -148,3 +150,7 @@
   .cs-btn-sm { padding-inline: 0.875rem; white-space: nowrap; }
   .cs-price .cs-btn { inline-size: 100%; }
 }
+
+/* The plans page: header and footer on the table's column; on phones the mark alone leaves room for the region menu. */
+.cs-plans { --cs-pad: 1.5rem; }
+@media (max-width: 40rem) { .cs-plans .cs-brand span { display: none; } .cs-plans .cs-brand { min-block-size: 2.75rem; } }

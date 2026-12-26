@@ -14,4 +14,5 @@
 | haylander-celular | Captura do site público em 2026-12-26 |
 | haylander-painel | Captura do haylanderform rodando localmente em 2026-12-26, com dados inventados e sem acesso ao banco real |
 | icone-* | Ícones dos sites e apps de cada cliente; icone-secretaria foi desenhado para esta página |
-| criativo-* | Vídeos feitos com IA pela Tzolkin (pasta _midia do projeto e oferta de Natal 2026), cortados em 540x960 sem som |
+| criativo-animacao, -corretora, -depoimento, -mini-filme, -predio | Vídeos feitos com IA pela Tzolkin (pasta _midia do projeto e oferta de Natal 2026), cortados em 540x960 sem som |
+| criativo-joias, -creme-dental, -hamburgueria, -lota-sabado, -bateria, -marca, -papai-noel-familia, -tzolkin-criativo | Vídeos enviados pelo Gustavo em 2026-12-26 (WhatsApp, 01 a 19/12), cortados em 540x960 sem som |
