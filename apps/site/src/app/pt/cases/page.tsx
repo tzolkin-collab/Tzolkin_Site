@@ -48,8 +48,10 @@ export default function CasesPage() {
           <span>TZOLKIN</span>
         </Link>
         <nav aria-label="Navegação principal" className="cs-nav">
-          <a href="#trabalhos" className="tz-focus-ring">Trabalhos</a>
+          <a href="#marketing" className="tz-focus-ring">Marketing</a>
+          <a href="#tecnologia" className="tz-focus-ring">Tecnologia</a>
           <a href="#janeiro" className="tz-focus-ring">Preços</a>
+          <Link href="/pt/faq" className="tz-focus-ring">Dúvidas</Link>
           <ThemeToggle locale="pt" />
           <Link href="/pt/start" className="cs-btn cs-btn-sm" data-cta="cases-nav">Fazer um pedido</Link>
         </nav>
@@ -69,10 +71,45 @@ export default function CasesPage() {
 
         <BrandRow locale="pt" />
 
-        <section id="trabalhos" className="cs-bleed cs-case" aria-labelledby="trabalhos-titulo">
+        <section id="trabalhos" className="cs-case" aria-labelledby="trabalhos-titulo">
+          <div className="cs-head">
+            <h2 id="trabalhos-titulo">Marketing aqui, tecnologia na nossa fábrica</h2>
+            <p>São dois serviços diferentes. Você contrata um, o outro ou os dois.</p>
+          </div>
+          <ul className="cs-suites">
+            <li>
+              <h3>Marketing</h3>
+              <p>Vídeos, fotos e animações para anúncio, todo mês. É o que você contrata neste site.</p>
+              <div>
+                <a href="#marketing" className="cs-btn">Ver as peças</a>
+                <Link href="/pt/plans" className="cs-link tz-focus-ring" data-cta="suite-plans">Ver os planos</Link>
+              </div>
+            </li>
+            <li>
+              <h3>Tecnologia</h3>
+              <p>Sites, CRM, aplicativos e IA, feitos pela nossa própria fábrica de software. Ela tem um site só dela.</p>
+              <div>
+                <a href="#tecnologia" className="cs-btn">Ver os projetos</a>
+                <a href={TECH_URL} className="cs-link tz-focus-ring" data-cta="suite-tech">Abrir o site de tecnologia</a>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section id="marketing" className="cs-bleed cs-case" aria-labelledby="case-pecas">
           <div className="cs-head cs-edge">
-            <h2 id="trabalhos-titulo">O que a gente construiu para cada um</h2>
-            <p>Em todos eles, também ajudamos no marketing. Os dados e os avisos nas telas são exemplos.</p>
+            <h2 id="case-pecas">Marketing: peças do estúdio</h2>
+            <p>Vídeos e animações para anúncio, feitos com IA e sem diária de gravação.</p>
+          </div>
+          <Carousel label="Peças do estúdio" className="cs-reels">
+            {CLIPS.map((c) => <li key={c.id}><ReelPhone src={`/cases/criativo-${c.id}.mp4`} poster={`/cases/criativo-${c.id}.webp`} label={c.label} /></li>)}
+          </Carousel>
+        </section>
+
+        <section id="tecnologia" className="cs-bleed cs-case cs-tech" aria-labelledby="tecnologia-titulo">
+          <div className="cs-head cs-edge">
+            <h2 id="tecnologia-titulo">Tecnologia: projetos da fábrica</h2>
+            <p>Sites, CRMs e IA para cinco empresas. Em todas elas, também ajudamos no marketing. Os dados e os avisos nas telas são exemplos.</p>
           </div>
           <Carousel label="Trabalhos" className="cs-works">
             {CASES.map((c) => (
@@ -92,16 +129,6 @@ export default function CasesPage() {
                 </div>
               </li>
             ))}
-          </Carousel>
-        </section>
-
-        <section className="cs-bleed cs-case" aria-labelledby="case-pecas">
-          <div className="cs-head cs-edge">
-            <h2 id="case-pecas">Peças do estúdio</h2>
-            <p>Vídeos e animações para anúncio, feitos com IA e sem diária de gravação.</p>
-          </div>
-          <Carousel label="Peças do estúdio" className="cs-reels">
-            {CLIPS.map((c) => <li key={c.id}><ReelPhone src={`/cases/criativo-${c.id}.mp4`} poster={`/cases/criativo-${c.id}.webp`} label={c.label} /></li>)}
           </Carousel>
         </section>
 
@@ -135,6 +162,7 @@ export default function CasesPage() {
       <footer className="cs-foot">
         <p>Prefere conversar antes?</p>
         <ul>
+          <li><Link className="cs-link tz-focus-ring" href="/pt/faq" data-cta="cases-faq">Dúvidas</Link></li>
           {whatsapp && <li><a className="cs-link tz-focus-ring" href={whatsapp} target="_blank" rel="noreferrer" data-cta="cases-whatsapp">WhatsApp</a></li>}
           <li><a className="cs-link tz-focus-ring" href={`mailto:${EMAIL_CONTACT}`} data-cta="cases-mail">{EMAIL_CONTACT}</a></li>
           {SOCIAL.map((n) => (
