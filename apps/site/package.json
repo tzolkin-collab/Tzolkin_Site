@@ -6,21 +6,24 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "build:cloudflare": "opennextjs-cloudflare build",
     "typecheck": "tsc --noEmit",
     "test": "node --test scripts/country.test.mjs scripts/store-tracking.test.mjs"
   },
   "dependencies": {
-    "next": "^16.4.6",
+    "@tzolkin/ui": "workspace:*",
+    "next": "^16.5.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "@tzolkin/ui": "workspace:*"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.21.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "wrangler": "4.177.0"
   }
 }

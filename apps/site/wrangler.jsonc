@@ -1,0 +1,14 @@
+{
+  // The worker behind tzolkin.cloud. The name must stay "tzolkin-site": the domain is attached to it in the Cloudflare panel.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tzolkin-site",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "tzolkin-site" }],
+  // Requests from the form go out through Cloudflare Email Routing, to the address kept in the LEAD_EMAIL_TO secret.
+  "send_email": [{ "name": "LEAD_MAIL" }],
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

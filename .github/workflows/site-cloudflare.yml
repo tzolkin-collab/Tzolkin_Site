@@ -1,0 +1,46 @@
+# Builds the site for Cloudflare on Linux (the adapter does not support Windows), checks that it answers, and keeps the package.
+# It does not publish: see "Deploy" in AGENTS.md.
+name: Site para Cloudflare
+on:
+  push:
+    branches: [main, feat/cases-e-funil-janeiro]
+    paths: ["apps/site/**", "packages/**", "pnpm-lock.yaml", ".github/workflows/site-cloudflare.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WRANGLER_HIDE_BANNER: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @tzolkin/ui --filter @tzolkin/site typecheck
+      - run: pnpm --filter @tzolkin/site test
+      - run: pnpm --filter @tzolkin/site build:cloudflare
+      - name: Confere as páginas no servidor da Cloudflare
+        working-directory: apps/site
+        run: |
+          npx wrangler dev --port 8787 > /tmp/dev.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8787/pt && break; sleep 1; done
+          ok=0
+          for p in / /pt /start /pt/start /plans /pt/plans /faq /pt/faq /pt/cases /pt/links; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8787$p"); echo "$code $p"; [ "$code" = 200 ] || ok=1
+          done
+          loc=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "http://localhost:8787/plans?utm_campaign=BR_teste"); echo "$loc"
+          case "$loc" in 307*/pt/plans*) ;; *) ok=1 ;; esac
+          [ $ok = 0 ] || { tail -60 /tmp/dev.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-cloudflare
+          path: apps/site/.open-next
+          include-hidden-files: true
+          retention-days: 14
