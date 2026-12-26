@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 interface SectionHeaderProps {
   eyebrow?: string;
   title: ReactNode;
-  /** Continuação do título em cinza (estilo Stripe: frase forte + frase suave). */
+  /** Continuação do título, um tom abaixo do preto. */
   muted?: ReactNode;
   description?: ReactNode;
   align?: 'left' | 'center';

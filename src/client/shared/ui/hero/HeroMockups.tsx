@@ -9,7 +9,7 @@ import { CrmDevices } from "@/client/shared/ui/apps/ProductDevices";
 export function HeroMockups({ step }: { step?: number }) {
   const current = step ?? 1;
   return (
-    <figure className="min-w-0 lg:-mr-10 xl:-mr-24">
+    <figure className="min-w-0">
       <CrmDevices step={current} />
     </figure>
   );
