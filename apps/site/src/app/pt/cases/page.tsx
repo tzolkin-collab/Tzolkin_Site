@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import "./cases.css";
+import { AppPhone } from "@/components/cases/AppPhone";
 import { BrandRow } from "@/components/brands/BrandRow";
 import { Carousel } from "@/components/cases/Carousel";
-import { Mac, PhoneScreen } from "@/components/cases/Devices";
+import { Mac } from "@/components/cases/Devices";
 import { ReelPhone } from "@/components/cases/ReelPhone";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
@@ -18,9 +19,17 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pt/cases" },
 };
 
-const HERO_PHONES = [CASES[1].phones[0], CASES[0].phones[0], CASES[2].phones[0]];
+/** CRM, the assistant and a site: the middle one plays first. */
+const HERO_APPS = [CASES[0].apps[0], CASES[1].apps[0], CASES[3].apps[0]];
 
-const CLIPS = ["Sérum pingando do conta-gotas", "Tênis de corrida espirrando água", "Café servido no copo", "Cápsula verde na água", "Lente de câmera", "Casa iluminada ao anoitecer"];
+const CLIPS = [
+  { id: "corretora", label: "Corretora apresenta a maquete de um prédio" },
+  { id: "ligacao", label: "Papai Noel lê um livro e fala com a criança" },
+  { id: "predio", label: "Prédio se monta andar por andar" },
+  { id: "depoimento", label: "Apresentador fala para a câmera" },
+  { id: "mini-filme", label: "Cenas de um mini filme de Natal" },
+  { id: "animacao", label: "Animação de um programador cercado de avisos" },
+];
 
 export default function CasesPage() {
   const whatsapp = whatsappLink("Oi! Vi os cases da Tzolkin e quero falar sobre um projeto.");
@@ -42,12 +51,12 @@ export default function CasesPage() {
       <main>
         <section className="cs-open">
           <div className="cs-intro">
-            <h1>Está no ar. Pode abrir e conferir.</h1>
-            <p>Sites, lojas, CRM e sistemas com IA que a gente construiu para empresas de verdade.</p>
+            <h1>Site, CRM e IA trabalhando juntos.</h1>
+            <p>Projetos que a gente fez com empresas de verdade. Toque nos aplicativos para abrir cada um.</p>
             <a href="#trabalhos" className="cs-btn">Ver os trabalhos</a>
           </div>
           <div className="cs-fan">
-            {HERO_PHONES.map((x, i) => <PhoneScreen key={x.src} shot={x} sizes="(max-width: 900px) 40vw, 280px" priority={i === 1} />)}
+            {HERO_APPS.map((x, i) => <AppPhone key={x.name} apps={[x]} sizes="(max-width: 900px) 40vw, 280px" delay={[700, 0, 1400][i]} />)}
           </div>
         </section>
 
@@ -56,6 +65,7 @@ export default function CasesPage() {
         <section id="trabalhos" className="cs-bleed cs-case" aria-labelledby="trabalhos-titulo">
           <div className="cs-head cs-edge">
             <h2 id="trabalhos-titulo">O que a gente construiu para cada um</h2>
+            <p>Em todos eles, também ajudamos no marketing. Os dados e os avisos nas telas são exemplos.</p>
           </div>
           <Carousel label="Trabalhos" className="cs-works">
             {CASES.map((c) => (
@@ -69,9 +79,9 @@ export default function CasesPage() {
                     {c.href && <a className="cs-link tz-focus-ring" href={c.href} target="_blank" rel="noreferrer" data-cta={`case-${c.id}`}>Abrir {c.address}</a>}
                   </div>
                 </div>
-                <div className={c.mac ? "cs-devices" : "cs-devices cs-devices-phones"}>
-                  {c.mac && <Mac src={c.mac.src} alt={c.mac.alt} address={c.address ?? ""} sizes="(max-width: 900px) 80vw, 640px" />}
-                  {c.phones.map((x) => <PhoneScreen key={x.src} shot={x} sizes="(max-width: 900px) 40vw, 260px" />)}
+                <div className="cs-devices">
+                  {c.mac && <Mac src={c.mac.src} alt={c.mac.alt} address={c.mac.address ?? c.address ?? ""} sizes="(max-width: 900px) 80vw, 640px" />}
+                  <AppPhone apps={c.apps} sizes="260px" />
                 </div>
               </li>
             ))}
@@ -81,10 +91,10 @@ export default function CasesPage() {
         <section className="cs-bleed cs-case" aria-labelledby="case-pecas">
           <div className="cs-head cs-edge">
             <h2 id="case-pecas">Peças do estúdio</h2>
-            <p>Vídeos de produto feitos com IA, sem diária de gravação. São demonstrações nossas, não trabalhos de clientes.</p>
+            <p>Vídeos nossos, feitos com IA e sem diária de gravação. As pessoas que aparecem neles também foram criadas com IA.</p>
           </div>
           <Carousel label="Peças do estúdio" className="cs-reels">
-            {CLIPS.map((label, i) => <li key={label}><ReelPhone src={`/reels/reel-0${i + 1}.mp4`} poster={`/cases/video-0${i + 1}.webp`} label={label} /></li>)}
+            {CLIPS.map((c) => <li key={c.id}><ReelPhone src={`/cases/criativo-${c.id}.mp4`} poster={`/cases/criativo-${c.id}.webp`} label={c.label} /></li>)}
           </Carousel>
         </section>
 

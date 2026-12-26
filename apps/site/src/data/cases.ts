@@ -1,4 +1,4 @@
-import type { PhoneShot } from "@/components/cases/Devices";
+import type { PhoneApp } from "@/components/cases/AppPhone";
 import type { Locale } from "@/i18n/home";
 
 /** Who we have worked with, for the logo row. `case` is that client's slide on /pt/cases. */
@@ -15,7 +15,7 @@ export interface Brand {
   href?: string;
 }
 
-export type CaseId = "kalidash" | "powerhouse" | "novodash" | "assinatura";
+export type CaseId = "kalidash" | "powerhouse" | "novodash" | "assinatura" | "haylander";
 
 export const BRANDS: Brand[] = [
   { name: "Kalidash", line: { pt: "Consultoria de IA", en: "AI consultancy" }, logo: "/cases/logo-kalidash.svg", aspect: 174 / 27, white: "print", case: "kalidash", href: "https://www.kalidash.com" },
@@ -27,7 +27,7 @@ export const BRANDS: Brand[] = [
   { name: "Assinatura", line: { pt: "Marca própria", en: "Private label" }, logo: "/cases/marca-assinatura.webp", aspect: 240 / 244, case: "assinatura", href: "https://assinaturamarcapropria.com.br" },
   { name: "Instituto Cultural Vale", line: { pt: "Cultura", en: "Culture" }, logo: "/cases/marca-instituto-vale.webp", aspect: 480 / 167 },
   { name: "Mr. Fit", line: { pt: "Fast-food saudável", en: "Healthy fast food" }, logo: "/cases/marca-mr-fit.webp", aspect: 452 / 480 },
-  { name: "Haylander Martins", line: { pt: "Contabilidade", en: "Accounting" }, logo: "/cases/marca-haylander-martins.webp", aspect: 480 / 179, white: "dark" },
+  { name: "Haylander Martins", line: { pt: "Contabilidade", en: "Accounting" }, logo: "/cases/marca-haylander-martins.webp", aspect: 480 / 179, white: "dark", case: "haylander", href: "https://haylandermartinscontabilidade.com" },
   { name: "Rei da Fruta", line: { pt: "Frutas", en: "Fruit" }, logo: "/cases/marca-rei-da-fruta.webp", aspect: 480 / 324 },
   { name: "Queen", line: { pt: "Motel", en: "Motel" }, logo: "/cases/marca-motel-queen.webp", aspect: 480 / 342 },
   { name: "Mega Concursos", line: { pt: "Concursos", en: "Exam prep" }, logo: "/cases/marca-mega-concursos.webp", aspect: 480 / 215 },
@@ -45,18 +45,51 @@ export interface Case {
   ink: string;
   href?: string;
   address?: string;
-  mac?: { src: string; alt: string };
-  phones: PhoneShot[];
+  mac?: { src: string; alt: string; /** What the address bar says when the screen is not the public site. */ address?: string };
+  /** What opens on the phone, in order. Up to three. */
+  apps: PhoneApp[];
 }
 
 export const CASES: Case[] = [
   {
     id: "kalidash", name: "Kalidash", tone: "#3a2456", ink: "#ffffff",
-    about: "Precisava de um site que vendesse e de um lugar para cuidar de cada contato que ele trouxesse.",
-    delivered: ["Site novo", "CRM ligado ao site", "Painel com acesso por função", "Vídeos que ensinam a equipe a usar"],
+    about: "Consultoria de IA. Quem chega pelo site cai direto no CRM, e a equipe acompanha até fechar.",
+    delivered: ["Site da empresa", "Site do evento", "CRM ligado ao site", "Parceria confirmada para projetos de IA em 2027"],
     href: "https://www.kalidash.com", address: "kalidash.com",
-    mac: { src: "/cases/kalidash-inicio.webp", alt: "Página inicial do site da Kalidash no computador" },
-    phones: [{ src: "/cases/kalidash-celular.webp", alt: "O site da Kalidash no celular", bar: "#ffffff" }],
+    mac: { src: "/cases/kalidash-crm.webp", alt: "O funil do CRM da Kalidash no computador, com dados de exemplo", address: "CRM Kalidash" },
+    apps: [
+      { name: "CRM", icon: "/cases/icone-crm.webp", shot: { src: "/cases/app-crm.webp", alt: "O funil do CRM da Kalidash no celular", bar: "#ffffff" }, notice: { title: "Novo contato pelo site", text: "Já está no CRM, em Qualificação." } },
+      { name: "Evento", icon: "/cases/icone-kalidash.webp", shot: { src: "/cases/kalidash-evento-celular.webp", alt: "O site do evento da Kalidash no celular", bar: "#0c0814" }, notice: { title: "Nova inscrição", text: "Uma vaga garantida no evento." } },
+      { name: "Site", icon: "/cases/icone-kalidash.webp", shot: { src: "/cases/kalidash-celular.webp", alt: "O site da Kalidash no celular", bar: "#ffffff" }, notice: { title: "Formulário enviado", text: "O CRM criou a oportunidade." } },
+    ],
+  },
+  {
+    id: "assinatura", name: "Assinatura Marca Própria", tone: "#6b0f27", ink: "#ffffff",
+    about: "Quatro projetos com a mesma empresa, do atendimento interno ao palco.",
+    delivered: ["Secretária com IA: resume e-mails, cuida das tarefas e escreve a ata", "Designer: cria apresentações e posts com a identidade de cada marca", "Formulário de diagnóstico: doze perguntas, uma por tela", "Palestra sobre TikTok Shop na Farmácia Indiana"],
+    href: "https://assinaturamarcapropria.com.br", address: "o site da Assinatura",
+    mac: { src: "/cases/designer-computador.webp", alt: "A lista de projetos do Designer no computador, com marcas de exemplo", address: "Designer" },
+    apps: [
+      { name: "Secretária", icon: "/cases/icone-secretaria.webp", shot: { src: "/cases/app-secretaria.webp", alt: "Conversa de exemplo com a secretária com IA, que resume e-mails e cria tarefas", bar: "#1f2c33" }, notice: { title: "Ata da reunião pronta", text: "Posso salvar no seu Drive?" } },
+      { name: "Designer", icon: "/cases/icone-designer.webp", shot: { src: "/cases/app-designer.webp", alt: "A lista de projetos do Designer no celular, com marcas de exemplo", bar: "#ffffff" }, notice: { title: "Apresentação pronta", text: "A IA terminou. Falta a sua revisão." } },
+      { name: "Diagnóstico", icon: "/cases/icone-assinatura.webp", shot: { src: "/cases/diagnostico-pergunta-1.webp", alt: "Uma pergunta do diagnóstico, com cinco respostas", bar: "#faf8e9", whole: true }, notice: { title: "Diagnóstico respondido", text: "As doze respostas já chegaram." } },
+    ],
+  },
+  {
+    id: "novodash", name: "NovoDash", tone: "#2b2b2e", ink: "#ffffff",
+    about: "Marketing para academias de jiu-jitsu nos Estados Unidos. A gente trabalha na infraestrutura de IA da plataforma.",
+    delivered: ["Infraestrutura de IA"],
+    href: "https://novodash.com", address: "novodash.com",
+    mac: { src: "/cases/novodash-site.webp", alt: "Página inicial da NovoDash no computador" },
+    apps: [{ name: "NovoDash", icon: "/cases/icone-novodash.webp", shot: { src: "/cases/novodash-celular.webp", alt: "O site da NovoDash no celular", bar: "#ffffff" }, notice: { title: "Infraestrutura de IA", text: "Tudo funcionando na plataforma." } }],
+  },
+  {
+    id: "haylander", name: "Haylander Martins", tone: "#0b3a9e", ink: "#ffffff",
+    about: "Contabilidade americana para brasileiros que abrem empresa nos Estados Unidos.",
+    delivered: ["Site novo", "Contato direto pelo WhatsApp"],
+    href: "https://haylandermartinscontabilidade.com", address: "haylandermartinscontabilidade.com",
+    mac: { src: "/cases/haylander-site.webp", alt: "Página inicial da Haylander Martins Contabilidade no computador" },
+    apps: [{ name: "Haylander", icon: "/cases/icone-haylander.webp", shot: { src: "/cases/haylander-celular.webp", alt: "O site da Haylander Martins no celular", bar: "#ffffff" }, notice: { title: "Mensagem no WhatsApp", text: "Quero abrir uma LLC. Por onde começo?" } }],
   },
   {
     id: "powerhouse", name: "Powerhouse Brasil", tone: "#f5c800", ink: "#141414",
@@ -64,23 +97,6 @@ export const CASES: Case[] = [
     delivered: ["Site que apresenta o time", "Loja por categoria", "Busca e carrinho"],
     href: "https://www.powerhousebrasil.com.br", address: "powerhousebrasil.com.br",
     mac: { src: "/cases/oce-site.webp", alt: "Página inicial da Powerhouse Brasil, com um atleta mostrando a medalha" },
-    phones: [{ src: "/cases/oce-loja-celular.webp", alt: "A loja da Powerhouse Brasil no celular", bar: "#fafafa" }],
-  },
-  {
-    id: "novodash", name: "NovoDash", tone: "#2b2b2e", ink: "#ffffff",
-    about: "Marketing para academias de jiu-jitsu nos Estados Unidos. Trabalhamos no desenvolvimento da plataforma.",
-    delivered: [],
-    href: "https://novodash.com", address: "novodash.com",
-    mac: { src: "/cases/novodash-site.webp", alt: "Página inicial da NovoDash no computador" },
-    phones: [{ src: "/cases/novodash-celular.webp", alt: "O site da NovoDash no celular", bar: "#ffffff" }],
-  },
-  {
-    id: "assinatura", name: "Assinatura Marca Própria", tone: "#6b0f27", ink: "#ffffff",
-    about: "Um diagnóstico que a pessoa responde pelo celular e uma ferramenta interna que transforma o briefing em apresentação.",
-    delivered: ["Doze perguntas, uma por tela", "Menos de três minutos para responder", "Cada slide conferido com o texto aprovado"],
-    phones: [
-      { src: "/cases/diagnostico-tela-1.webp", alt: "Abertura do diagnóstico no celular", bar: "#faf8e9", whole: true },
-      { src: "/cases/diagnostico-pergunta-1.webp", alt: "Uma pergunta do diagnóstico, com cinco respostas", bar: "#faf8e9", whole: true },
-    ],
+    apps: [{ name: "Powerhouse", icon: "/cases/icone-powerhouse.webp", shot: { src: "/cases/oce-loja-celular.webp", alt: "A loja da Powerhouse Brasil no celular", bar: "#fafafa" }, notice: { title: "Novo pedido na loja", text: "Pagamento aprovado." } }],
   },
 ];
