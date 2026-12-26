@@ -17,6 +17,7 @@ import { HeroBackground } from '@/client/shared/ui/hero/HeroBackground';
 import { HeroMockups } from '@/client/shared/ui/hero/HeroMockups';
 import { HeroBands } from '@/client/shared/ui/hero/HeroBackground';
 import { HeroPhoneRise } from '@/client/shared/ui/hero/HeroPhoneRise';
+import { AudienceSection } from '@/client/shared/ui/AudienceSection';
 import { FinalCta } from '@/client/shared/ui/FinalCta';
 import { Footer } from '@/client/shared/ui/Footer';
 
@@ -51,23 +52,29 @@ export function LandingPage() {
       <section ref={heroRef} data-hero-pin className="relative h-[300svh] bg-background lg:h-[280vh]">
       <div className="sticky top-0 relative h-[100lvh] overflow-clip px-6 pt-24 md:px-12 md:pt-32 lg:flex lg:h-screen lg:items-center lg:pb-10 lg:pt-24">
         <HeroBackground />
-        <div className="relative mx-auto grid w-full w-full max-w-[1200px] grid-cols-[minmax(0,1fr)] items-center gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
+        <div className="relative mx-auto grid w-full max-w-[1200px] grid-cols-[minmax(0,1fr)] items-center gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
           <div id="hero-copy" className="origin-top will-change-[opacity,transform]">
             <p className="mb-6 inline-flex items-center py-1 text-xs font-medium text-muted-foreground">
-             Produtos Digitais e Ia
+              Atendimento, site e CRM para quem vende
             </p>
             <h1 className="text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.03em] text-foreground sm:text-6xl lg:text-[4.25rem]">
-              Desenhamos, criamos e evoluímos produtos digitais.
+              Responda quem chama e saiba em que pé está cada venda.
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-foreground/75 md:text-xl">
-              Direto da base ou na evolução de um piloto, desenvolvemos software para sua empresa vender, atender e operar.
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-foreground/85 md:text-xl">
+              Para quem vende serviço e para quem vende produto. Montamos o atendente com IA no seu WhatsApp, o seu site e o CRM, onde ficam seus clientes e negociações.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
               <Link
                 href="/forms"
                 className="inline-flex h-12 items-center rounded-full bg-brand px-7 text-sm font-semibold text-brand-foreground transition-colors hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                Conversar sobre meu projeto
+                Quero organizar minhas vendas
+              </Link>
+              <Link
+                href="#como-contratar"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              >
+                Ver preços e prazos
               </Link>
             </div>
           </div>
@@ -82,9 +89,12 @@ export function LandingPage() {
 
       </section>
 
+      {/* Para quem: serviço e produto */}
+      <AudienceSection />
+
       {/* Cases (inclui as parcerias) */}
       <section id="cases" aria-labelledby="cases-title" className="overflow-x-clip bg-background pb-16 pt-16 md:pb-20 md:pt-24">
-        <div className="mx-auto max-w-[1200px] px-6 md:px-12">
+        <div className="mx-auto max-w-[1296px] px-6 md:px-12">
           <SectionHeader id="cases-title" eyebrow="Cases" title="Projetos em que" muted="já atuamos." />
           <div className="mt-10 md:mt-12">
             <PortfolioCarousel projects={allProjects} />

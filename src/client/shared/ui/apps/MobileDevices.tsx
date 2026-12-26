@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { PhoneShell, PhoneStore } from './EcommerceDevices';
-import { AgentsPhone, CrmPhone, FiscalPhone, PilotPhone } from './ProductDevices';
+import { CrmPhone, FiscalPhone, PilotPhone, WhatsAppAgentPhone } from './ProductDevices';
 
 /*
  * Celular: um aparelho por aplicação, na escala 1,15 (cerca de 300px de largura, texto de interface de 12 a 13px).
@@ -13,7 +13,7 @@ const S = 1.15;
 
 const SCREENS: Record<string, ReactNode> = {
   'crm-com-ia': <CrmPhone step={1} />,
-  'agentes-ia': <AgentsPhone />,
+  'agentes-ia': <WhatsAppAgentPhone />,
   'ecommerce-marketplace': <PhoneStore />,
   fiscal: <FiscalPhone />,
   piloto: <PilotPhone />,

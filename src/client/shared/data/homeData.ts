@@ -1,5 +1,5 @@
 /**
- * Conteúdo da home reposicionada (software house de produtos digitais com IA).
+ * Conteúdo da home, voltada a quem vende serviço e a quem vende produto.
  * Mantido separado de servicesData/pricingData, que alimentam /servicos e os formulários.
  */
 
@@ -19,38 +19,39 @@ export interface ApplicationItem {
 export const applications: ApplicationItem[] = [
   {
     slug: 'crm-com-ia',
-    forWho: 'Para times comerciais e de atendimento com contexto espalhado.',
-    title: 'CRM com IA para comercial e atendimento',
+    forWho: 'Para quem perde orçamento de vista.',
+    title: 'Site com CRM',
     audience:
-      'Times comerciais e de atendimento que hoje dividem contexto entre planilhas, WhatsApp e ferramentas soltas.',
+      'Prestadores de serviço e lojas que hoje dividem os contatos entre conversa, planilha e caderno.',
     delivers:
-      'Funil de vendas e histórico de atendimento no mesmo lugar, com IA apoiando triagem, resumo de conversas e definição do próximo passo.',
-    chips: ['Funil de vendas', 'Histórico de atendimento', 'Triagem e resumo com IA'],
-    ctaText: 'Conhecer o CRM com IA',
+      'O contato entra pelo site e fica registrado com responsável, etapa e próximo passo.',
+    chips: ['Site com formulário', 'Clientes e negociações', 'Próximo passo'],
+    ctaText: 'Conhecer o Site com CRM',
     href: '/crm-com-ia',
   },
   {
     slug: 'agentes-ia',
-    forWho: 'Para quem recebe muitos contatos por WhatsApp, chat ou telefone.',
-    title: 'Agentes de IA para mensagens e voz',
-    audience: 'Empresas com volume recorrente de contatos por WhatsApp, chat ou telefone.',
+    forWho: 'Para serviços e lojas que respondem as mesmas perguntas todo dia.',
+    title: 'Atendente com IA no WhatsApp',
+    audience:
+      'Prestadores de serviço e lojas que recebem contatos pelo WhatsApp.',
     delivers:
-      'Agentes que respondem, qualificam e encaminham para uma pessoa quando necessário, ligados ao seu CRM e aos seus sistemas.',
-    chips: ['WhatsApp, chat e voz', 'Qualificação', 'Encaminha a uma pessoa'],
-    ctaText: 'Conversar sobre agentes',
-    href: '/forms?aplicacao=agentes-ia',
+      'Responde com as informações que você aprovou, entende o pedido e chama uma pessoa quando precisa.',
+    chips: ['WhatsApp', 'Entende o pedido', 'Chama uma pessoa'],
+    ctaText: 'Quero o Atendente',
+    href: '/forms?aplicacao=agentes-ia&suite=atendente',
   },
   {
     slug: 'ecommerce-marketplace',
-    forWho: 'Para marcas que vendem online em mais de um canal.',
-    title: 'E-commerce e marketplaces',
+    forWho: 'Para quem vende pelo WhatsApp ou Instagram e quer vender também pelo próprio site.',
+    title: 'Loja online',
     audience:
-      'Marcas que vendem online e precisam de loja própria, tema Shopify ou pedidos de marketplaces no mesmo fluxo.',
+      'Lojas que já vendem conversando e querem um endereço próprio para vender.',
     delivers:
-      'Loja ou tema Shopify no ar, com catálogo, estoque e pedidos integrados aos canais de venda que você usa.',
-    chips: ['Loja ou tema Shopify', 'Catálogo e estoque', 'Pedidos de marketplaces'],
-    ctaText: 'Conversar sobre minha loja',
-    href: '#ecommerce-marketplace',
+      'Catálogo, carrinho e pagamento. Ligações com outros canais são avaliadas na proposta.',
+    chips: ['Catálogo', 'Carrinho', 'Pagamento'],
+    ctaText: 'Quero uma loja online',
+    href: '/forms?aplicacao=ecommerce-marketplace&vende=produto',
   },
   {
     slug: 'fiscal',
@@ -116,51 +117,62 @@ export const buildCommitments: CommitmentItem[] = [
 ];
 
 export interface ContractSuite {
-  slug: 'recorte' | 'integrada' | 'completa';
+  slug: 'atendente' | 'site-crm' | 'sob-medida';
   name: string;
   summary: string;
-  scope: string;
-  integrations: string;
-  followUp: string;
+  price: string;
+  /** Mensalidade e prazo, na linha abaixo do preço. */
+  terms: string;
+  items: string[];
   ctaText: string;
   href: string;
   highlight?: boolean;
 }
 
-// Decisão do PO: preços NÃO são exibidos no site; o valor é apresentado na proposta.
-// Os textos de escopo/integrações/acompanhamento são rascunho a validar pelo PO.
-// TODO(PO): quarta faixa pendente (nome ainda não definido). Não inventar.
+// Preços e prazos aprovados pelo dono em 25/12/2026. A condição do Atendente vale para os 3 primeiros clientes:
+// quando as vagas acabarem, trocar para R$ 3.900 + R$ 690 por mês aqui, em FounderSection e em crm-ia/content.
 export const contractSuites: ContractSuite[] = [
   {
-    slug: 'recorte',
-    name: 'Recorte',
-    summary: 'Um recorte pequeno sobre uma base que já existe.',
-    scope: 'Um módulo, ajuste ou evolução delimitado, sobre um sistema ou piloto existente.',
-    integrations: 'Integrações pontuais, listadas na proposta.',
-    followUp: 'Entregas combinadas por etapa ao longo dos dois meses.',
-    ctaText: 'Quero um recorte',
-    href: '/forms?suite=recorte',
-  },
-  {
-    slug: 'integrada',
-    name: 'Integrada',
-    summary: 'Uma aplicação em produção, conectada ao que ela precisa.',
-    scope: 'Uma das aplicações desta página, do desenho à entrada em funcionamento.',
-    integrations:
-      'Integração com os sistemas da operação (CRM, pagamentos, nota fiscal, canais de mensagem), conforme o escopo.',
-    followUp: 'Acompanhamento durante os dois meses e handoff ao final.',
-    ctaText: 'Quero a suíte Integrada',
-    href: '/forms?suite=integrada',
+    slug: 'atendente',
+    name: 'Atendente',
+    summary: 'Responde no WhatsApp e passa a conversa para a sua equipe.',
+    price: 'R$ 2.900',
+    terms: '+ R$ 590 por mês · 10 dias úteis',
+    items: [
+      'Respostas montadas com as informações que você aprovar',
+      'Perguntas para entender o que a pessoa procura',
+      'Condição para os 3 primeiros clientes. Depois, R$ 3.900 + R$ 690 por mês',
+    ],
+    ctaText: 'Quero o Atendente',
+    href: '/forms?aplicacao=agentes-ia&suite=atendente',
     highlight: true,
   },
   {
-    slug: 'completa',
-    name: 'Completa',
-    summary: 'Escopo amplo, com mais de uma frente no mesmo ciclo.',
-    scope: 'Duas ou mais aplicações conectadas entre si, ou um produto de escopo mais amplo.',
-    integrations: 'Integrações em maior número e profundidade, definidas no escopo.',
-    followUp: 'Acompanhamento próximo durante os dois meses e handoff ao final.',
-    ctaText: 'Quero a suíte Completa',
-    href: '/forms?suite=completa',
+    slug: 'site-crm',
+    name: 'Site com CRM',
+    summary: 'Seu site traz o contato e o CRM mostra o que fazer com ele.',
+    price: 'A partir de R$ 7.900',
+    terms: '+ R$ 590 por mês · 30 dias úteis',
+    items: [
+      'Site com formulário ligado ao CRM',
+      'Clientes, negociações e próximos passos no mesmo lugar',
+      'Acesso separado para cada pessoa da equipe',
+    ],
+    ctaText: 'Quero o Site com CRM',
+    href: '/forms?aplicacao=crm-ia&suite=site-crm',
+  },
+  {
+    slug: 'sob-medida',
+    name: 'Sob medida',
+    summary: 'Para loja online, integrações ou um sistema que você já tem.',
+    price: 'Valor na proposta',
+    terms: 'Prazo combinado antes de começar',
+    items: [
+      'Loja online com catálogo e pagamento',
+      'Ligação com os sistemas que você usa, depois de avaliarmos cada um',
+      'Melhoria de um sistema ou piloto que já existe',
+    ],
+    ctaText: 'Quero uma proposta',
+    href: '/forms?suite=sob-medida',
   },
 ];

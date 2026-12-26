@@ -1,14 +1,14 @@
 import { LandingPage } from "@/client/pages/home/LandingPage";
 import type { Metadata } from "next";
 
-const description = "Software house que desenha, cria e evolui produtos digitais com IA: CRMs, agentes de IA, lojas e marketplaces, com cibersegurança, infraestrutura dedicada e código limpo.";
+const description = "Atendente com IA no WhatsApp, site e CRM para quem vende serviço ou produto. Preço e prazo antes de começar.";
 
 export const metadata: Metadata = {
-  title: { absolute: "TZOLKIN | Software house de produtos digitais com IA" },
+  title: { absolute: "TZOLKIN | Atendimento, site e CRM para quem vende" },
   description,
   alternates: { canonical: "https://sites.tzolkin.cloud/" },
   openGraph: {
-    title: "TZOLKIN | Software house de produtos digitais com IA",
+    title: "TZOLKIN | Atendimento, site e CRM para quem vende",
     description,
     url: "https://sites.tzolkin.cloud/",
     siteName: "TZOLKIN",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "TZOLKIN | Software house de produtos digitais com IA",
+    title: "TZOLKIN | Atendimento, site e CRM para quem vende",
     description,
     images: ["https://sites.tzolkin.cloud/og-image.jpg"],
   },

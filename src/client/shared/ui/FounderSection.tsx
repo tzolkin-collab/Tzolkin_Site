@@ -8,7 +8,7 @@ import { WHATSAPP_NUMBER } from '@/lib/whatsapp';
 const FAQ = [
   {
     q: 'Quanto custa?',
-    a: 'Trabalhamos em suítes de dois meses, conforme o escopo. O valor é apresentado na proposta, com infraestrutura e serviços externos discriminados item a item.',
+    a: 'O Atendente custa R$ 2.900 + R$ 590 por mês para os 3 primeiros clientes. O Site com CRM começa em R$ 7.900 + R$ 590 por mês. Outros projetos têm valor na proposta.',
   },
   {
     q: 'O código fica comigo?',
@@ -20,7 +20,7 @@ const FAQ = [
   },
   {
     q: 'Quanto tempo leva?',
-    a: 'Cada suíte dura dois meses. O escopo e o prazo são combinados antes de começar, a partir da conversa sobre o seu projeto.',
+    a: 'Atendente: 10 dias úteis. Site com CRM: 30 dias úteis. Outros projetos têm prazo na proposta.',
   },
   {
     q: 'O que vocês fazem com os meus dados?',
@@ -39,7 +39,7 @@ const LINKS = [
 export function FounderSection() {
   return (
     <section id="about" aria-labelledby="about-title" className="bg-background py-16 text-foreground md:py-24">
-      <div className="mx-auto max-w-[1200px] px-6 md:px-12">
+      <div className="mx-auto max-w-[1296px] px-6 md:px-12">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -81,7 +81,7 @@ export function FounderSection() {
               Gustavo Sales e Lucas fundaram a TZOLKIN, uma software house que desenha, cria e evolui produtos digitais com IA.
             </p>
             <p>
-              Você conversa direto com quem define a arquitetura e acompanha a entrega. O escopo, o prazo e os custos de cada suíte são combinados antes de começar, e o código fica com você ao final.
+              Você conversa direto com quem define a arquitetura e acompanha a entrega. O escopo, o prazo e os custos de cada projeto são combinados antes de começar, e o código fica com você ao final.
             </p>
           </div>
         </motion.div>

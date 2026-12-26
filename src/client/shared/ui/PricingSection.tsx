@@ -13,17 +13,16 @@ const ctaBase =
 export function PricingSection() {
   return (
     <section id="como-contratar" aria-labelledby="como-contratar-title" className="bg-background py-16 md:py-24">
-      <div className="mx-auto max-w-[1200px] px-6 md:px-12">
+      <div className="mx-auto max-w-[1296px] px-6 md:px-12">
         <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
           <SectionHeader
             id="como-contratar-title"
             eyebrow="Como contratar"
-            title="Suítes de dois meses, com escopo definido."
-            description="O valor é apresentado na proposta, conforme o escopo, e cobre os dois meses de trabalho da equipe."
+            title="Preço e prazo antes de começar."
+            description="Comece pelo que mais atrapalha hoje. O resto pode vir depois."
           />
         </motion.div>
 
-        {/* TODO(PO): quarta faixa pendente. Acrescentar o card aqui quando nome e valor forem definidos. */}
         <ul className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
           {contractSuites.map((suite, idx) => {
             const hl = !!suite.highlight;
@@ -43,15 +42,18 @@ export function PricingSection() {
                 >
                   {hl && (
                     <span className="absolute -top-3 left-7 rounded-full bg-brand px-3 py-0.5 text-xs font-semibold text-brand-foreground">
-                      Suíte em destaque
+                      Comece por aqui
                     </span>
                   )}
                   <h3 className="text-xl font-semibold tracking-tight text-foreground">{suite.name}</h3>
                   <p className="mt-2 min-h-[40px] text-sm leading-relaxed text-muted-foreground">{suite.summary}</p>
-                  <p className="mt-6 border-b border-border pb-6 text-sm font-medium text-foreground">Dois meses · valor na proposta</p>
+                  <div className="mt-6 border-b border-border pb-6">
+                    <p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">{suite.price}</p>
+                    <p className="mt-1 text-sm font-medium text-foreground/80">{suite.terms}</p>
+                  </div>
 
                   <ul className="my-6 flex-1 space-y-4">
-                    {[suite.scope, suite.integrations, suite.followUp].map((text) => (
+                    {suite.items.map((text) => (
                       <li key={text} className="flex items-start gap-3 text-sm leading-relaxed text-foreground/80">
                         <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" strokeWidth={2} aria-hidden="true" />
                         <span>{text}</span>
@@ -76,7 +78,7 @@ export function PricingSection() {
         </ul>
 
         <p className="mt-10 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          O valor cobre os dois meses de trabalho. Infraestrutura, APIs e serviços de terceiros (hospedagem, mensageria, emissão fiscal, entre outros) são cobrados à parte e discriminados na proposta.
+          WhatsApp, uso de IA, domínio e outros serviços externos são cobrados à parte. A proposta mostra cada custo e o que a mensalidade cobre.
         </p>
       </div>
     </section>

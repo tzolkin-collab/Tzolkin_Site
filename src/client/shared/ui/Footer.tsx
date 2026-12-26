@@ -7,9 +7,9 @@ import { TzolkinLogo } from "./TzolkinLogo";
 type FooterLink = { label: string; href: string; badge?: string };
 
 const aplicacoesLinks: FooterLink[] = [
-  { label: "CRM com IA", href: "/crm-com-ia" },
-  { label: "Agentes de IA", href: "/forms?aplicacao=agentes-ia" },
-  { label: "E-commerce e marketplaces", href: "/forms?aplicacao=ecommerce-marketplace" },
+  { label: "Site com CRM", href: "/crm-com-ia" },
+  { label: "Atendente com IA", href: "/forms?aplicacao=agentes-ia&suite=atendente" },
+  { label: "Loja online", href: "/forms?aplicacao=ecommerce-marketplace" },
   { label: "Automação fiscal", href: "/forms?aplicacao=fiscal" },
   { label: "Evoluir um piloto", href: "/forms?aplicacao=piloto" },
 ];
@@ -40,7 +40,7 @@ export function Footer() {
       id="contact"
       className="bg-background text-foreground pt-24 pb-8 px-6 md:px-12 relative overflow-hidden transition-colors duration-300 border-t border-border"
     >
-      <div className="max-w-[1400px] mx-auto">
+      <div className="max-w-[1200px] mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 mb-10">
           {/* Brand & CTA Section */}
           <div className="md:col-span-6">
@@ -54,7 +54,7 @@ export function Footer() {
                 </div>
               </Link>
               <p className="mt-6 text-lg max-w-md leading-relaxed">
-                Software house que desenha, cria e evolui produtos digitais com IA: CRMs, agentes, lojas e marketplaces, com segurança, infraestrutura dedicada e código limpo.
+                Atendente com IA no WhatsApp, site e CRM para quem vende serviço ou produto.
               </p>
             </div>
 
@@ -72,7 +72,7 @@ export function Footer() {
                     <li key={link.label}>
                       <Link
                         href={link.href}
-                        className="text-lg text-foreground/70 hover:text-foreground transition-colors inline-block relative group"
+                        className="text-lg text-foreground/85 hover:text-foreground transition-colors inline-block relative group"
                       >
                         {link.label}
                         {link.badge && (
@@ -95,7 +95,7 @@ export function Footer() {
           <div className="mb-4 md:mb-0">
             &copy; {currentYear} TZOLKIN. Todos os direitos reservados.
           </div>
-          <div className="flex items-center gap-4 text-foreground/50">
+          <div className="flex items-center gap-4 text-foreground/75">
             <span>Política de privacidade</span>
             <span>·</span>
             <span>Termos de uso</span>

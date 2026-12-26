@@ -18,17 +18,17 @@ export function FinalCta() {
           <GradientBands variant="band" drift={false} />
         </div>
         <h2 id="final-cta-title" className="relative max-w-2xl text-3xl font-semibold tracking-tight md:text-5xl md:leading-[1.08]">
-          Vamos desenhar o seu próximo produto.
+          Conte como você vende hoje.
         </h2>
         <p className="relative mt-5 max-w-xl text-lg text-neutral-300">
-          Conte o que você precisa construir ou melhorar e a equipe retorna pelo canal que você escolher.
+          A gente mostra por onde começar e diz se ainda não for a hora.
         </p>
         <div className="relative mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
           <Link
             href="/forms"
             className="inline-flex h-12 items-center rounded-full bg-white px-7 text-sm font-semibold text-neutral-950 transition-colors hover:bg-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950"
           >
-            Conversar sobre meu projeto
+            Quero organizar minhas vendas
           </Link>
         </div>
       </div>

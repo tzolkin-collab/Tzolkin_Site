@@ -1,35 +1,26 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import Image from 'next/image';
+import Link from 'next/link';
 import { motion, useMotionValueEvent, useScroll } from 'framer-motion';
 import { EcommerceDevices } from './EcommerceDevices';
 import { FitBox } from './FitBox';
 
-// Marcas: Shopify e Mercado Livre do svgl.app; Amazon e Shopee do Simple Icons (CC0). São dos respectivos donos
-// e aparecem só para indicar os canais que podem entrar na proposta.
-const LOGOS = [
-  { name: 'Loja Shopify', src: '/ecommerce/logos/shopify.svg', mono: false },
-  { name: 'Mercado Livre', src: '/ecommerce/logos/mercado-libre.svg', mono: false },
-  { name: 'Amazon', src: '/ecommerce/logos/amazon.svg', mono: true },
-  { name: 'Shopee', src: '/ecommerce/logos/shopee.svg', mono: true },
-];
-
 const STEPS = [
   {
     label: 'A loja',
-    title: 'Uma loja desenhada para o seu catálogo.',
-    text: 'Loja ou tema Shopify com página de produto, variações e carrinho pensados para o computador e para o celular, cada um com o seu layout.',
+    title: 'Seu produto bem apresentado.',
+    text: 'Fotos, opções e preço fáceis de ver no computador e no celular.',
   },
   {
     label: 'O checkout',
-    title: 'Pagar sem tropeçar.',
-    text: 'Pix, cartão e boleto no tema da loja, dentro do que o plano da Shopify permite. Duas colunas no computador, uma tela por vez no celular.',
+    title: 'Pagamento sem complicação.',
+    text: 'As formas de pagamento são definidas com você e aparecem na proposta.',
   },
   {
     label: 'O pedido',
-    title: 'O pedido cai na mesma fila.',
-    text: 'Junto com os de outros canais. O saldo do estoque é atualizado e a nota fiscal é solicitada, sem ninguém digitar o pedido de novo.',
+    title: 'Pedido organizado.',
+    text: 'Sua equipe vê o que entrou e o que falta enviar. Marketplaces, estoque e nota fiscal são avaliados caso a caso.',
   },
 ];
 
@@ -55,10 +46,10 @@ export function EcommerceSection() {
     >
       <div className="sticky top-0 flex h-[100lvh] flex-col overflow-hidden pb-[calc(100lvh-100svh+3rem)] pt-[72px] xl:justify-center xl:py-0">
         {/* cunha de cor no fundo da seção, encostada na borda de baixo, em qualquer tela */}
-        <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1200px] flex-1 flex-col px-6 md:px-12 xl:grid xl:flex-none xl:grid-cols-12 xl:items-center xl:gap-0">
+        <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1296px] flex-1 flex-col px-6 md:px-12 xl:grid xl:flex-none xl:grid-cols-12 xl:items-center xl:gap-0">
           <div className="xl:col-span-4 xl:pr-10">
             <h2 id="ecommerce-title" className="text-[1.65rem] font-semibold leading-[1.05] tracking-[-0.035em] md:text-4xl xl:text-5xl xl:leading-[1.03]">
-              Cada pedido, de qualquer canal, na mesma fila.
+              Sua loja online, do produto ao pedido.
             </h2>
 
             {/* os três textos ocupam a mesma célula: a altura é a do maior e nada se mexe ao trocar de etapa */}
@@ -66,17 +57,7 @@ export function EcommerceSection() {
               {STEPS.map((s, i) => (
                 <div key={s.label} aria-hidden={i !== step} className={`col-start-1 row-start-1 ${i === step ? '' : 'invisible'}`}>
                   <p className="text-base font-semibold tracking-tight xl:text-xl">{s.title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-foreground/70 xl:mt-2 xl:text-base">{s.text}</p>
-                  {i === 2 && (
-                    <ul className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 xl:mt-4 xl:gap-x-5 xl:gap-y-2" aria-label="Canais de exemplo">
-                      {LOGOS.map((l) => (
-                        <li key={l.name} className="flex items-center gap-1.5 text-xs text-foreground/70 xl:gap-2 xl:text-sm">
-                          <Image src={l.src} alt="" width={16} height={16} unoptimized className={`h-4 w-4 object-contain ${l.mono ? 'dark:invert' : ''}`} />
-                          {l.name}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  <p className="mt-1 text-sm leading-relaxed text-foreground/85 xl:mt-2 xl:text-base">{s.text}</p>
                 </div>
               ))}
             </div>
@@ -92,10 +73,16 @@ export function EcommerceSection() {
             >
               <motion.div className="h-full origin-left bg-brand" style={{ scaleX: scrollYProgress }} />
             </div>
-            <p className="mt-4 hidden text-sm text-foreground/55 xl:block">Telas de exemplo, com loja, clientes e valores fictícios.</p>
+            <Link
+              href="/forms?aplicacao=ecommerce-marketplace&vende=produto"
+              className="mt-4 inline-flex h-11 items-center self-start rounded-full bg-brand px-6 text-sm font-semibold text-brand-foreground transition-colors hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background xl:mt-8"
+            >
+              Quero uma loja online
+            </Link>
+            <p className="mt-4 hidden text-sm text-foreground/85 xl:block">Telas de exemplo, com loja, clientes e valores fictícios.</p>
           </div>
 
-          <div className="relative hidden min-w-0 xl:col-span-8 xl:-mr-16 xl:block">{devices}</div>
+          <div className="relative hidden min-w-0 xl:col-span-8 xl:block">{devices}</div>
           <FitBox className="mt-3 xl:hidden">{devices}</FitBox>
         </div>
       </div>

@@ -24,11 +24,11 @@ const figtree = Figtree({
 
 export const metadata: Metadata = {
   title: {
-    default: "TZOLKIN | Software house de produtos digitais com IA",
+    default: "TZOLKIN | Atendimento, site e CRM para quem vende",
     template: "%s | TZOLKIN",
   },
   description:
-    "Software house que desenha, cria e evolui produtos digitais com IA: CRMs, agentes de IA, lojas e marketplaces, com cibersegurança, infraestrutura dedicada e código limpo.",
+    "Atendente com IA no WhatsApp, site e CRM para quem vende serviço ou produto. Preço e prazo antes de começar.",
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
@@ -38,16 +38,16 @@ export const metadata: Metadata = {
     apple: '/apple-touch-icon.png',
   },
   openGraph: {
-    title: "TZOLKIN | Software house de produtos digitais com IA",
+    title: "TZOLKIN | Atendimento, site e CRM para quem vende",
     description:
-      "Software house que desenha, cria e evolui produtos digitais com IA: CRMs, agentes de IA, lojas e marketplaces, com cibersegurança, infraestrutura dedicada e código limpo.",
+      "Atendente com IA no WhatsApp, site e CRM para quem vende serviço ou produto. Preço e prazo antes de começar.",
     siteName: "TZOLKIN",
     images: [
       {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "TZOLKIN — Software house de produtos digitais com IA",
+        alt: "TZOLKIN: atendimento, site e CRM para quem vende",
       },
     ],
     locale: "pt_BR",
@@ -55,21 +55,18 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "TZOLKIN | Software house de produtos digitais com IA",
+    title: "TZOLKIN | Atendimento, site e CRM para quem vende",
     description:
-      "Software house que desenha, cria e evolui produtos digitais com IA: CRMs, agentes de IA, lojas e marketplaces, com cibersegurança, infraestrutura dedicada e código limpo.",
+      "Atendente com IA no WhatsApp, site e CRM para quem vende serviço ou produto. Preço e prazo antes de começar.",
     images: ["/og-image.jpg"],
   },
   keywords: [
-    "software house",
-    "produtos digitais",
-    "desenvolvimento de software",
-    "CRM com IA",
-    "agentes de IA",
-    "e-commerce",
-    "marketplaces",
-    "automação fiscal",
-    "cibersegurança",
+    "atendente com IA",
+    "atendimento no WhatsApp",
+    "site com CRM",
+    "CRM para prestador de serviço",
+    "CRM para loja",
+    "loja online",
     "TZOLKIN",
   ],
   authors: [{ name: "TZOLKIN" }],

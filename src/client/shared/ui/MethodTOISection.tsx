@@ -120,14 +120,14 @@ export function MethodContent({ step, progress }: { step: number; progress: Moti
   return (
     <>
       <div className="absolute inset-y-0 right-0 hidden w-[52%] xl:block">
-        <div className="absolute inset-0 flex items-center justify-center px-10">
+        <div className="absolute inset-0 flex items-center justify-center pl-10 pr-[max(2.5rem,calc((100vw-1200px)/2))]">
           <div className="w-[calc(100%/1.25)] origin-center scale-[1.25]">
             <Sheets step={step} />
           </div>
         </div>
       </div>
 
-      <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1200px] flex-1 flex-col px-6 md:px-12 xl:grid xl:flex-none xl:grid-cols-12 xl:items-center xl:gap-0">
+      <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1296px] flex-1 flex-col px-6 md:px-12 xl:grid xl:flex-none xl:grid-cols-12 xl:items-center xl:gap-0">
         <div className="xl:col-span-6 xl:pr-16">
           <SectionHeader id="como-construimos-title" eyebrow="Como construímos" title="Sem letra miúda:" muted="acessos, custos e código." />
 
@@ -138,10 +138,10 @@ export function MethodContent({ step, progress }: { step: number; progress: Moti
               return (
                 <li key={s.title} className={i > 0 ? 'border-t border-border' : ''}>
                   <div className="flex items-start gap-4 py-3 xl:gap-5 xl:py-4">
-                    <Icon size={22} className={`mt-0.5 shrink-0 ${on ? 'text-brand' : 'text-foreground/35'}`} aria-hidden="true" />
+                    <Icon size={22} className={`mt-0.5 shrink-0 ${on ? 'text-brand' : 'text-foreground/75'}`} aria-hidden="true" />
                     <div className="min-w-0">
-                      <p className={`text-lg font-semibold leading-snug tracking-tight xl:text-2xl ${on ? 'text-foreground' : 'text-foreground/45'}`}>{s.title}</p>
-                      <p className={`mt-1 text-sm leading-relaxed text-foreground/70 xl:text-base ${on ? 'opacity-100' : 'opacity-0'}`} aria-hidden={!on}>{s.text}</p>
+                      <p className={`text-lg font-semibold leading-snug tracking-tight xl:text-2xl ${on ? 'text-foreground' : 'text-foreground/75'}`}>{s.title}</p>
+                      <p className={`mt-1 text-sm leading-relaxed text-foreground/85 xl:text-base ${on ? 'opacity-100' : 'opacity-0'}`} aria-hidden={!on}>{s.text}</p>
                     </div>
                   </div>
                 </li>

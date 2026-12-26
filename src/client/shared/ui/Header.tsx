@@ -28,6 +28,7 @@ const mobileMenuItems: MenuItem[] = [
 
 // Seções da home, na ordem da página. O header mostra 3 por vez, acompanhando o scroll.
 const sectionLinks = [
+  { id: 'para-quem', label: 'Para quem' },
   { id: 'cases', label: 'Cases' },
   { id: 'aplicacoes', label: 'Aplicações' },
   { id: 'como-construimos', label: 'Como construímos' },
@@ -115,7 +116,7 @@ export function Header() {
           className="pointer-events-none absolute left-0 top-0 h-[0.8px] w-full origin-left bg-[#ff2a2a] shadow-[0_0_6px_1px_rgba(255,42,42,0.85),0_0_14px_2px_rgba(255,42,42,0.45)]"
           style={{ scaleX: scrollYProgress }}
         />
-        <div className="px-6 md:px-12 max-w-[1400px] mx-auto flex justify-between items-center gap-8">
+        <div className="px-6 md:px-12 max-w-[1296px] mx-auto flex justify-between items-center gap-8">
           {/* Logo — Futuristic Geometric Monolith */}
           <Link
             href="/"
@@ -151,7 +152,7 @@ export function Header() {
                                 aria-current={active ? 'true' : undefined}
                                 className={`relative w-1/3 shrink-0 py-1 text-center text-[13px] font-medium uppercase tracking-wide transition-colors duration-300 ${active
                                   ? 'text-brand'
-                                  : 'text-foreground/50 hover:text-foreground/80'
+                                  : 'text-foreground/75 hover:text-foreground'
                                   }`}
                               >
                                 {link.label}
@@ -164,7 +165,7 @@ export function Header() {
                         href={agencyHref}
                         target="_blank"
                         rel="noopener"
-                        className="inline-flex items-center gap-1 text-[13px] font-medium uppercase tracking-wide text-foreground/70 transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                        className="inline-flex items-center gap-1 text-[13px] font-medium uppercase tracking-wide text-foreground/85 transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                       >
                         Agência
                         <ArrowUpRight size={14} aria-hidden="true" />
@@ -197,7 +198,7 @@ export function Header() {
                       href={agencyHref}
                       target="_blank"
                       rel="noopener"
-                      className="inline-flex items-center gap-1 text-[13px] font-medium uppercase tracking-wide text-foreground/70 transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                      className="inline-flex items-center gap-1 text-[13px] font-medium uppercase tracking-wide text-foreground/85 transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                     >
                       Agência
                       <ArrowUpRight size={14} aria-hidden="true" />

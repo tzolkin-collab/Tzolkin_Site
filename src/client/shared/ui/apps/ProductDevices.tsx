@@ -11,9 +11,6 @@ import {
   GitPullRequest,
   Inbox,
   LayoutGrid,
-  MessageCircle,
-  Mic,
-  PhoneCall,
   RefreshCw,
   Search,
   Settings,
@@ -62,7 +59,7 @@ function CrmMac({ step }: { step: number }) {
     </div>
   );
   const others: Array<[string, string, number]> = [
-    ['Casa Norte', 'Proposta de integração', 0],
+    ['Casa Norte', 'Orçamento enviado', 0],
     ['Estúdio Lume', 'Retorno agendado', 1],
     ['Oficina Central', 'Nova unidade', 2],
     ['Mercearia do Sul', 'Cotação enviada', 1],
@@ -109,12 +106,12 @@ function CrmMac({ step }: { step: number }) {
         <p className="mt-1 text-[13px] font-semibold">Studio Aurora</p>
         {step === 0 ? (
           <div className="mt-3 rounded-lg bg-[#f4f4f5] p-2.5 text-[11.5px] leading-relaxed text-[#404040]">
-            “Estamos abrindo uma nova unidade. Vocês conseguem conectar o atendimento ao nosso estoque?”
+            “Estamos abrindo uma nova unidade. Vocês fazem um orçamento para a reforma da recepção?”
             <p className={`mt-2 text-[10px] ${MUTED}`}>WhatsApp · agora</p>
           </div>
         ) : (
           <dl className="mt-3 space-y-2.5 text-[11.5px]">
-            {[['Necessidade', 'Conectar atendimento e estoque'], ['Momento', 'Abrindo nova unidade'], ['Origem', 'WhatsApp'], ['Próximo passo', 'Validar sistemas com o comercial']].map(([k, v]) => (
+            {[['Necessidade', 'Reforma da recepção'], ['Momento', 'Abrindo nova unidade'], ['Origem', 'WhatsApp'], ['Próximo passo', 'Marcar uma visita']].map(([k, v]) => (
               <div key={k}><dt className={`text-[10px] ${MUTED}`}>{k}</dt><dd className="font-medium leading-snug">{v}</dd></div>
             ))}
           </dl>
@@ -141,13 +138,13 @@ export function CrmPhone({ step }: { step: number }) {
       <div className="flex flex-1 flex-col gap-2.5 px-3 py-4 text-[12px] leading-snug">
         <p className="self-center rounded-full bg-[#ececec] px-2.5 py-0.5 text-[10px] text-[#737373]">Hoje</p>
         <div className="max-w-[85%] self-start rounded-2xl rounded-tl-sm bg-white px-3 py-2 shadow-sm">
-          Oi! Estamos abrindo uma nova unidade. Vocês conseguem conectar o atendimento ao nosso estoque?
+          Oi! Estamos abrindo uma nova unidade. Vocês fazem um orçamento para a reforma da recepção?
           <span className={`mt-1 block text-right text-[9.5px] ${MUTED}`}>14:02</span>
         </div>
         {step >= 1 && (
           <div className="max-w-[92%] self-center rounded-xl border border-[#f1d5d5] bg-[#fff6f6] px-3 py-2 text-[11px]">
             <p className="flex items-center gap-1.5 font-semibold text-brand"><Sparkles size={12} />Contexto organizado</p>
-            <p className="mt-1 text-[#52525b]">Necessidade: conectar atendimento e estoque. Registrado no CRM.</p>
+            <p className="mt-1 text-[#52525b]">Pedido: orçamento da reforma da recepção. Registrado no CRM.</p>
           </div>
         )}
         {step >= 2 && (
@@ -186,70 +183,28 @@ export function CrmDevices({ step = 1 }: { step?: number }) {
 }
 
 /* =====================================================================================
- * Agentes de IA (mensagens e voz)
+ * Atendente com IA no WhatsApp
  * ===================================================================================== */
 
-const WAVE = [6, 12, 20, 9, 26, 14, 30, 18, 10, 24, 32, 16, 8, 22, 28, 12, 18, 30, 10, 14, 24, 8];
+type ChatLine = { from: 'cliente' | 'atendente'; text: string; time?: string; options?: string[] };
 
-export function AgentsPhone() {
-  return (
-    <div className={`flex h-full flex-col bg-[#101114] text-white`}>
-      <div className="flex h-9 shrink-0 items-end px-6 pb-1 text-[11px] font-semibold">9:41</div>
-      <div className="mt-6 flex flex-col items-center">
-        <Avatar tone="bg-white/15 text-white">JM</Avatar>
-        <p className="mt-2 text-[15px] font-semibold">Juliana M.</p>
-        <p className="flex items-center gap-1.5 text-[11px] text-white/60"><PhoneCall size={11} />Chamada · 02:14</p>
-      </div>
-      <div className="mt-7 flex h-10 items-center justify-center gap-[3px] px-6" aria-hidden="true">
-        {WAVE.map((h, i) => <span key={i} className="w-[3px] rounded-full bg-brand" style={{ height: h }} />)}
-      </div>
-      <div className="mx-4 mt-6 space-y-2 text-[11.5px] leading-snug">
-        <p className="rounded-xl bg-white/10 px-3 py-2"><span className="block text-[9.5px] text-white/50">Cliente</span>Queria saber o status da minha nota fiscal.</p>
-        <p className="rounded-xl bg-brand/90 px-3 py-2"><span className="block text-[9.5px] text-white/70">Agente</span>Encontrei o pedido. A nota foi emitida hoje às 14:03.</p>
-      </div>
-      <div className="mt-auto flex items-center justify-center gap-3 pb-9">
-        <span className="flex h-10 items-center gap-1.5 rounded-full bg-white/10 px-4 text-[11.5px]"><Mic size={13} />Mudo</span>
-        <span className="flex h-10 items-center rounded-full bg-white px-4 text-[11.5px] font-semibold text-[#171717]">Passar para uma pessoa</span>
-      </div>
-    </div>
-  );
-}
+// Conversas fictícias: uma de quem vende serviço, outra de quem vende produto.
+const CHATS: Record<'servico' | 'produto', ChatLine[]> = {
+  servico: [
+    { from: 'cliente', text: 'Oi! Queria um orçamento para pintar meu apartamento.', time: '14:02' },
+    { from: 'atendente', text: 'Claro! Quantos cômodos são e em qual bairro fica?', time: '14:02' },
+    { from: 'cliente', text: 'Dois quartos e a sala, no Centro.', time: '14:03' },
+    { from: 'atendente', text: 'Anotado. Quer marcar uma visita para fechar o valor?', options: ['Marcar visita', 'Falar com alguém'] },
+  ],
+  produto: [
+    { from: 'cliente', text: 'Oi! Vocês entregam em Belo Horizonte?', time: '14:02' },
+    { from: 'atendente', text: 'Entregamos sim! O prazo é de 3 a 5 dias úteis. Qual produto você quer?', time: '14:02' },
+    { from: 'cliente', text: 'A camiseta. Tem na cor preta?', time: '14:03' },
+    { from: 'atendente', text: 'Tem! Qual tamanho você usa?', options: ['P', 'M', 'G'] },
+  ],
+};
 
-export function SalesCallPhone() {
-  const steps: Array<[string, boolean, boolean]> = [['Apresentação', true, false], ['Qualificação', false, true], ['Agendar reunião', false, false]];
-  return (
-    <div className={`flex h-full flex-col bg-[#f6f6f7] ${INK}`}>
-      <PhoneStatus />
-      <div className="mt-3 flex flex-col items-center">
-        <p className="flex items-center gap-1.5 text-[10.5px] font-semibold text-brand"><PhoneCall size={12} />Agente de vendas · ligação ativa</p>
-        <Avatar tone="bg-[#171717] text-white">CM</Avatar>
-        <p className="mt-1.5 text-[15px] font-semibold">Carlos Mendes</p>
-        <p className={`text-[11px] ${MUTED}`}>Ligando · 00:48</p>
-      </div>
-      <div className="mt-4 flex h-8 items-center justify-center gap-[3px] px-6" aria-hidden="true">
-        {WAVE.map((h, i) => <span key={i} className="w-[3px] rounded-full bg-brand" style={{ height: Math.max(4, h * 0.8) }} />)}
-      </div>
-      <div className="mx-4 mt-4 space-y-2 text-[11.5px] leading-snug">
-        <p className="rounded-xl bg-white px-3 py-2 shadow-sm"><span className={`block text-[9.5px] ${MUTED}`}>Agente</span>Olá, Carlos! Falo da Tzolkin. Tem um minuto para conversar?</p>
-        <p className="rounded-xl bg-[#ececec] px-3 py-2"><span className={`block text-[9.5px] ${MUTED}`}>Cliente</span>Pode falar.</p>
-      </div>
-      <ol className="mx-4 mt-4 space-y-1.5 text-[11.5px]">
-        {steps.map(([t, done, now]) => (
-          <li key={t} className="flex items-center gap-2">
-            <span className={`flex h-4 w-4 items-center justify-center rounded-full ${done ? 'bg-brand text-white' : now ? 'border-2 border-brand bg-white' : 'border border-[#d4d4d4] bg-white'}`}>{done && <Check size={10} strokeWidth={3} />}</span>
-            <span className={done || now ? 'font-medium' : 'text-[#a3a3a3]'}>{t}</span>
-          </li>
-        ))}
-      </ol>
-      <div className="mt-auto flex items-center justify-center gap-3 pb-9">
-        <span className="flex h-10 items-center gap-1.5 rounded-full border border-[#d4d4d4] bg-white px-4 text-[11.5px]"><Mic size={13} />Mudo</span>
-        <span className="flex h-10 items-center rounded-full bg-[#171717] px-4 text-[11.5px] font-semibold text-white">Encerrar</span>
-      </div>
-    </div>
-  );
-}
-
-export function WhatsAppAgentPhone() {
+export function WhatsAppAgentPhone({ chat = 'servico' }: { chat?: keyof typeof CHATS }) {
   const me = 'max-w-[82%] self-end rounded-lg rounded-tr-sm bg-[#d9fdd3] px-2.5 py-1.5 shadow-sm';
   const them = 'max-w-[82%] self-start rounded-lg rounded-tl-sm bg-white px-2.5 py-1.5 shadow-sm';
   return (
@@ -258,17 +213,22 @@ export function WhatsAppAgentPhone() {
         <PhoneStatusLight />
         <div className="flex h-12 items-center gap-2.5 px-4">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-[10px] font-semibold">IA</span>
-          <div className="leading-tight"><p className="text-[13px] font-semibold">Atendimento</p><p className="text-[10px] text-white/70">agente de IA · online</p></div>
+          <div className="leading-tight"><p className="text-[13px] font-semibold">Atendimento</p><p className="text-[10px] text-white/70">atendente com IA · online</p></div>
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-2 px-3 py-4 text-[12px] leading-snug">
         <p className="self-center rounded-full bg-white/70 px-2.5 py-0.5 text-[10px] text-[#737373]">Hoje</p>
-        <div className={me}>Oi! Vocês entregam em Belo Horizonte?<span className={`block text-right text-[9.5px] ${MUTED}`}>14:02</span></div>
-        <div className={them}>Entregamos sim! O prazo é de 3 a 5 dias úteis. Quer que eu monte o pedido?<span className={`block text-right text-[9.5px] ${MUTED}`}>14:02</span></div>
-        <div className={me}>Quero. Tem na cor preta?<span className={`block text-right text-[9.5px] ${MUTED}`}>14:03</span></div>
-        <div className={them}>Tem! Qual tamanho você usa?
-          <span className="mt-1.5 flex gap-1.5">{['P', 'M', 'G'].map((t) => <span key={t} className="rounded-full border border-[#0b4f45]/30 px-2.5 py-0.5 text-[11px] font-medium text-[#0b4f45]">{t}</span>)}</span>
-        </div>
+        {CHATS[chat].map((l) => (
+          <div key={l.text} className={l.from === 'cliente' ? me : them}>
+            {l.text}
+            {l.time && <span className={`block text-right text-[9.5px] ${MUTED}`}>{l.time}</span>}
+            {l.options && (
+              <span className="mt-1.5 flex flex-wrap gap-1.5">
+                {l.options.map((t) => <span key={t} className="rounded-full border border-[#0b4f45]/30 px-2.5 py-0.5 text-[11px] font-medium text-[#0b4f45]">{t}</span>)}
+              </span>
+            )}
+          </div>
+        ))}
       </div>
       <div className="m-3 mb-6 mt-0 flex h-9 items-center rounded-full bg-white px-4 text-[11.5px] text-[#a3a3a3]">Mensagem</div>
     </div>
@@ -279,15 +239,18 @@ function PhoneStatusLight() {
   return <div className="flex h-9 shrink-0 items-end px-6 pb-1 text-[11px] font-semibold text-white">9:41</div>;
 }
 
-/** Três celulares lado a lado (atendimento por voz, vendas por ligação e WhatsApp), na largura do palco. */
+/** Dois celulares lado a lado: a conversa de quem vende serviço e a de quem vende produto. */
+// Palco só dos dois celulares: mais estreito que o do Mac, para as conversas ficarem legíveis.
+const CHATS_W = 620;
+
 export function AgentsDevices() {
-  const { ref, scale } = useFit(STAGE_W);
+  const { ref, scale } = useFit(CHATS_W);
   return (
-    <div role="group" aria-label="Agentes de IA em três celulares: atendimento por voz, ligação de vendas e conversa de WhatsApp">
-      <div ref={ref} className="w-full" style={{ aspectRatio: `${STAGE_W} / ${STAGE_H}`, maxWidth: STAGE_W }}>
-        <div className="relative origin-top-left" style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}>
-          {[<AgentsPhone key="a" />, <SalesCallPhone key="b" />, <WhatsAppAgentPhone key="c" />].map((screen, i) => (
-            <div key={i} className="absolute top-[40px]" style={{ left: i * 339 }}><PhoneShell>{screen}</PhoneShell></div>
+    <div role="group" aria-label="Atendente com IA em duas conversas de WhatsApp: um pedido de orçamento e uma compra em loja">
+      <div ref={ref} className="mx-auto min-h-0 w-full" style={{ aspectRatio: `${CHATS_W} / ${STAGE_H}`, maxWidth: CHATS_W }}>
+        <div className="relative origin-top-left" style={{ width: CHATS_W, height: STAGE_H, transform: `scale(${scale})` }}>
+          {(['servico', 'produto'] as const).map((chat, i) => (
+            <div key={chat} className="absolute top-[40px]" style={{ left: i * 339 }}><PhoneShell><WhatsAppAgentPhone chat={chat} /></PhoneShell></div>
           ))}
         </div>
       </div>
