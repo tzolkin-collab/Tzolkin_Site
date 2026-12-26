@@ -26,7 +26,7 @@ export const BRANDS: Brand[] = [
   { name: "Hotel Metrópole", line: { pt: "Hotel", en: "Hotel" }, logo: "/cases/marca-hotel-metropole.webp", aspect: 480 / 275, white: "dark" },
   { name: "Assinatura", line: { pt: "Marca própria", en: "Private label" }, logo: "/cases/marca-assinatura.webp", aspect: 240 / 244, case: "assinatura", href: "https://assinaturamarcapropria.com.br" },
   { name: "Instituto Cultural Vale", line: { pt: "Cultura", en: "Culture" }, logo: "/cases/marca-instituto-vale.webp", aspect: 480 / 167 },
-  { name: "Mr. Fit", line: { pt: "Fast-food saudável", en: "Healthy fast food" }, logo: "/cases/marca-mr-fit.webp", aspect: 452 / 480, href: "https://www.mrfit.com.br/" },
+  { name: "Mr. Fit", line: { pt: "Fast-food saudável", en: "Healthy fast food" }, logo: "/cases/marca-mr-fit.webp", aspect: 452 / 480 },
   { name: "Haylander Martins", line: { pt: "Contabilidade", en: "Accounting" }, logo: "/cases/marca-haylander-martins.webp", aspect: 480 / 179, white: "dark" },
   { name: "Rei da Fruta", line: { pt: "Frutas", en: "Fruit" }, logo: "/cases/marca-rei-da-fruta.webp", aspect: 480 / 324 },
   { name: "Queen", line: { pt: "Motel", en: "Motel" }, logo: "/cases/marca-motel-queen.webp", aspect: 480 / 342 },
