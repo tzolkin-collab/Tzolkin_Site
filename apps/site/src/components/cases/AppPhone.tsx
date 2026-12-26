@@ -17,12 +17,13 @@ const NEXT: Record<Phase, { phase: Phase; after: number }> = {
   home: { phase: "tap", after: 900 },
   tap: { phase: "open", after: 380 },
   open: { phase: "notice", after: 1000 },
-  notice: { phase: "home", after: 4200 },
+  notice: { phase: "home", after: 3000 },
 };
 
 /**
- * A phone on its home screen: an icon is tapped, its app opens and an alert drops in, once per app, and it rests on the last one.
- * It only plays while on screen. Tapping an icon or the home bar takes over from there.
+ * A phone on its home screen: an icon is tapped, its app opens and an alert drops in. With several apps it goes through
+ * all of them, over and over; with a single one it rests on it. It only plays while on screen.
+ * Tapping an icon or the home bar takes over, until the phone leaves the screen and comes back.
  */
 export function AppPhone({ apps, sizes, delay = 0 }: { apps: PhoneApp[]; sizes: string; delay?: number }) {
   const root = useRef<HTMLDivElement>(null);
@@ -39,19 +40,22 @@ export function AppPhone({ apps, sizes, delay = 0 }: { apps: PhoneApp[]; sizes: 
       setStep({ app: 0, phase: "notice" });
       return;
     }
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.6 });
+    const observer = new IntersectionObserver(([entry]) => {
+      setVisible(entry.isIntersecting);
+      if (!entry.isIntersecting) setAuto(true);
+    }, { threshold: 0.6 });
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
     // A tap by the visitor still gets its alert; only the tour from app to app stops.
-    const touring = auto && visible && !(phase === "notice" && app === apps.length - 1);
+    const touring = auto && visible && !(phase === "notice" && apps.length === 1);
     if (!touring && (auto || phase !== "open")) return;
     const { phase: to, after } = NEXT[phase];
     const timer = setTimeout(() => {
       setStarted(true);
-      setStep({ app: phase === "notice" ? app + 1 : app, phase: to });
+      setStep({ app: phase === "notice" ? (app + 1) % apps.length : app, phase: to });
     }, after + (started ? 0 : delay));
     return () => clearTimeout(timer);
   }, [app, phase, auto, visible, started, delay, apps.length]);
