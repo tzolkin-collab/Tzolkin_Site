@@ -1847,8 +1847,8 @@ export function mountTzolkinEngine(
         ).a - 0.5;
         lum = clamp(lum + grain * 0.028 * smoothstep(0.008, 0.06, lum), 0.0, 1.0);
 
-        /* Light theme: CSS inverts this canvas, so the ring is lit in the inverse of its blue (#5b7cff). */
-        vec3 ringTint = mix(vec3(1.0), vec3(0.643, 0.514, 0.0), ringShare * u_light);
+        /* Light theme: CSS inverts this canvas, so the ring is lit in the inverse of its pale blue (#afbbd9). */
+        vec3 ringTint = mix(vec3(1.0), vec3(0.315, 0.267, 0.15), ringShare * u_light);
         gl_FragColor = vec4(lum * ringTint, 1.0);
       }
     `;
