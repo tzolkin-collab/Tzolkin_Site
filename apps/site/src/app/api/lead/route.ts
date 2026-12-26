@@ -1,10 +1,25 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { describeLead, parseLead } from "@/lib/lead";
 
 /**
  * Receives a lead from /start and delivers it to LEAD_WEBHOOK_URL (any endpoint that accepts a JSON POST),
- * by e-mail through Resend (RESEND_API_KEY + LEAD_EMAIL_TO + LEAD_EMAIL_FROM), or both.
- * With neither set nothing can be stored, so it answers 503 and the form falls back to the visitor's e-mail app.
+ * by e-mail to LEAD_EMAIL_TO, or both. The e-mail goes through the worker's own LEAD_MAIL binding (Cloudflare Email Routing),
+ * or through Resend when RESEND_API_KEY and LEAD_EMAIL_FROM are set and the binding is not there.
+ * With none set nothing can be stored, so it answers 503 and the form falls back to the visitor's e-mail app.
  */
+interface Mailer {
+  send(message: { from: string; to: string; replyTo?: string; subject: string; text: string }): Promise<unknown>;
+}
+
+/** The mail binding only exists inside the Cloudflare worker. */
+function mailer(): Mailer | undefined {
+  try {
+    return (getCloudflareContext().env as { LEAD_MAIL?: Mailer }).LEAD_MAIL;
+  } catch {
+    return undefined;
+  }
+}
+
 async function post(url: string, body: unknown, headers: Record<string, string> = {}) {
   const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body), signal: AbortSignal.timeout(8000) });
   if (!res.ok) throw new Error(`${new URL(url).host} answered ${res.status}`);
@@ -36,7 +51,9 @@ export async function POST(request: Request) {
   const hook = process.env.LEAD_WEBHOOK_URL;
   if (hook) sends.push(post(hook, payload));
   const { RESEND_API_KEY: key, LEAD_EMAIL_TO: to, LEAD_EMAIL_FROM: from } = process.env;
-  if (key && to && from) sends.push(post("https://api.resend.com/emails", { from, to, reply_to: l.email, subject: `Pedido novo: ${l.brand}`, text: payload.text }, { authorization: `Bearer ${key}` }));
+  const mail = mailer();
+  if (mail && to) sends.push(mail.send({ from: from ?? "site@tzolkin.cloud", to, replyTo: l.email, subject: `Pedido novo: ${l.brand}`, text: payload.text }).then(() => undefined));
+  else if (key && to && from) sends.push(post("https://api.resend.com/emails", { from, to, reply_to: l.email, subject: `Pedido novo: ${l.brand}`, text: payload.text }, { authorization: `Bearer ${key}` }));
   if (sends.length === 0) return Response.json({ error: "not_configured" }, { status: 503 });
 
   // One delivery is enough for the request to be safe. The other failing is only logged.
