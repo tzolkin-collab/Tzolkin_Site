@@ -6,8 +6,8 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 
-/** Enough of a page to read its head and menu. The preview asks for more, to get the whole page. */
-const MAX_BYTES = 700_000;
+/** Stores put a lot of script ahead of their content and tags: a page cut short loses both. */
+export const WHOLE_PAGE = 4_000_000;
 export const TIMEOUT = 7000;
 
 /** Addresses that are not on the public internet. */
@@ -40,7 +40,7 @@ export async function publicUrl(raw: string): Promise<URL | null> {
 }
 
 /** Follows redirects by hand so every hop is checked, and stops reading after `max` bytes. Null when the page cannot be read. */
-export async function readPage(start: URL, max = MAX_BYTES): Promise<{ url: URL; html: string } | null> {
+export async function readPage(start: URL, max = WHOLE_PAGE): Promise<{ url: URL; html: string } | null> {
   try {
     let url = start;
     for (let hop = 0; hop < 4; hop++) {

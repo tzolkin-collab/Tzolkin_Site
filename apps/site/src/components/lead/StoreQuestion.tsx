@@ -22,6 +22,8 @@ const NARROW = { width: 390, height: 520 };
 const NARROW_BOX = 420;
 /** How long the preview stays on each page of the store while it tours them. */
 const DWELL_MS = 9000;
+/** A page still loading after this long starts counting anyway, so one slow file cannot hold the tour. */
+const LOAD_MS = 5000;
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -85,10 +87,19 @@ function Preview({ check, show, home, lang }: { check: StoreCheck | null; show: 
     return () => ro.disconnect();
   }, []);
 
-  // Open the next tab after a while; after the last one, come back to the first and stop.
+  // The time on a page counts from when it is there to be seen.
   const count = pages.length;
+  const address = pages[page]?.url;
+  const [seen, setSeen] = useState<string>();
   useEffect(() => {
-    if (!show || !touring || count < 2 || reducedMotion()) return;
+    if (!show || !address) return;
+    const timer = setTimeout(() => setSeen(address), LOAD_MS);
+    return () => clearTimeout(timer);
+  }, [show, address]);
+
+  // Open the next tab after a while; after the last one, come back to the first and stop.
+  useEffect(() => {
+    if (!show || !touring || seen !== address || count < 2 || reducedMotion()) return;
     const timer = setTimeout(() => {
       if (page + 1 < count) return setPage(page + 1);
       setTouring(false);
@@ -96,7 +107,7 @@ function Preview({ check, show, home, lang }: { check: StoreCheck | null; show: 
       setPage(0);
     }, DWELL_MS);
     return () => clearTimeout(timer);
-  }, [show, touring, count, page]);
+  }, [show, touring, count, page, seen, address]);
 
   const current = pages[page];
   return (
@@ -127,6 +138,7 @@ function Preview({ check, show, home, lang }: { check: StoreCheck | null; show: 
             key={current.url}
             src={`/api/store-preview?url=${encodeURIComponent(current.url)}${scrolls ? `&tour=1&zoom=${(1 / scale).toFixed(1)}&lang=${lang}` : ""}`}
             title={current.label}
+            onLoad={() => setSeen(current.url)}
             referrerPolicy="no-referrer"
             tabIndex={-1}
             style={{ inlineSize: layout.width, blockSize: layout.height, transform: `scale(${scale})` }}
@@ -227,7 +239,8 @@ export function StoreAddress({ copy, lang, url, state, onUrl, onAnalyze }: { cop
               <b>{host}</b>
             </div>
             <div className="tz-laser-body">
-              <Preview check={check} show={filled >= 1} home={copy.home} lang={lang} />
+              {/* A new analysis starts a new tour. */}
+              <Preview key={check?.url ?? "waiting"} check={check} show={filled >= 1} home={copy.home} lang={lang} />
               <h2 className="tz-store-host" data-on={check ? "" : undefined}>
                 {check ? check.name || check.title || check.host : copy.analyzing}
               </h2>

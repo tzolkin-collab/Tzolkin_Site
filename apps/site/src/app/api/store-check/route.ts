@@ -1,5 +1,6 @@
 import type { StoreCheck } from "@/lib/store";
-import { publicUrl, readPage, TIMEOUT } from "@/lib/store-fetch";
+import { publicUrl, readPage, TIMEOUT, WHOLE_PAGE } from "@/lib/store-fetch";
+import { containers, readTracking, type Tracking } from "@/lib/store-tracking";
 
 export const runtime = "nodejs";
 
@@ -25,6 +26,23 @@ async function shopifyProducts(url: URL): Promise<number | null> {
   } catch {
     return null;
   }
+}
+
+/** The page's own tags, plus the ones its Tag Manager containers load. */
+async function tracking(html: string): Promise<Tracking> {
+  const found = readTracking(html);
+  if (found.meta && found.tiktok) return found;
+  const inside = await Promise.all(
+    containers(html).map(async (id) => {
+      try {
+        const res = await fetch(`https://www.googletagmanager.com/gtm.js?id=${id}`, { signal: AbortSignal.timeout(TIMEOUT) });
+        return res.ok ? readTracking(await res.text()) : null;
+      } catch {
+        return null;
+      }
+    }),
+  );
+  return { meta: found.meta || inside.some((t) => t?.meta), google: found.google, tiktok: found.tiktok || inside.some((t) => t?.tiktok) };
 }
 
 const text = (s: string) => s.replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim().slice(0, 90);
@@ -74,13 +92,14 @@ export async function POST(request: Request) {
   const start = raw ? await publicUrl(raw) : null;
   if (!start) return Response.json({ error: "invalid" }, { status: 400 });
 
-  const page = await readPage(start);
+  const page = await readPage(start, WHOLE_PAGE);
   if (!page) return Response.json({ error: "unreachable" }, { status: 422 });
 
   const { html, url } = page;
   const platform = PLATFORMS.find(([, sign]) => sign.test(html))?.[0] ?? null;
   const host = url.hostname.replace(/^www\./, "");
   const title = text(/<title[^>]*>([^<]{1,200})/i.exec(html)?.[1] ?? "");
+  const [products, tags] = await Promise.all([platform === "Shopify" ? shopifyProducts(url) : null, tracking(html)]);
   const check: StoreCheck = {
     host,
     url: url.href,
@@ -88,10 +107,8 @@ export async function POST(request: Request) {
     pages: menuPages(html, url),
     title,
     platform,
-    products: platform === "Shopify" ? await shopifyProducts(url) : null,
-    meta: /connect\.facebook\.net|fbq\(|facebook-pixel/i.test(html),
-    google: /googletagmanager\.com|google-analytics\.com|gtag\(/i.test(html),
-    tiktok: /analytics\.tiktok\.com|ttq\.load/i.test(html),
+    products,
+    ...tags,
   };
   return Response.json(check);
 }

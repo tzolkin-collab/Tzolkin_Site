@@ -1,4 +1,4 @@
-import { publicUrl, readPage } from "@/lib/store-fetch";
+import { publicUrl, readPage, WHOLE_PAGE } from "@/lib/store-fetch";
 import { tourScript } from "@/lib/store-tour";
 
 export const runtime = "nodejs";
@@ -25,6 +25,11 @@ const headers = (scripts: "all" | "none" | { nonce: string }) => ({
  */
 const DRAWN_ON_SERVER = /\/_next\/static|__NEXT_DATA__|\/_nuxt\/|__NUXT__|__remixContext|___gatsby|data-sveltekit|\/_astro\//;
 
+/** The preview scrolls by itself, so its bar stays out of sight. */
+const NO_BAR = "html{scrollbar-width:none}";
+/** Blocks that a page hides until its script fades them in. With scripts off nothing would, and the preview would scroll through blank space. */
+const REVEAL = '[style*="opacity:0;"],[style*="opacity: 0;"],[style$="opacity:0"],[style$="opacity: 0"],[data-aos]{opacity:1!important;transform:none!important}';
+
 const EMPTY = "<!doctype html><title></title>";
 
 export async function GET(request: Request) {
@@ -34,8 +39,7 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const raw = params.get("url")?.trim().slice(0, 300) ?? "";
   const start = raw ? await publicUrl(raw) : null;
-  // A page cut short loses its content: stores put a lot of script ahead of it.
-  const page = start && (await readPage(start, 4_000_000));
+  const page = start && (await readPage(start, WHOLE_PAGE));
   if (!page) return new Response(EMPTY, { headers: headers("none") });
 
   const base = `<base href="${page.url.href.replace(/"/g, "%22")}">`;
@@ -45,7 +49,7 @@ export async function GET(request: Request) {
   const own = !DRAWN_ON_SERVER.test(html);
   const tour = params.has("tour");
   const nonce = crypto.randomUUID();
-  const extra = base + (tour ? tourScript(Number(params.get("zoom")), params.get("lang"), nonce) : "");
+  const extra = `${base}<style>${NO_BAR}${own ? "" : REVEAL}</style>` + (tour ? tourScript(Number(params.get("zoom")), params.get("lang"), nonce) : "");
   const body = at ? html.slice(0, at.index + at[0].length) + extra + html.slice(at.index + at[0].length) : extra + html;
   return new Response(body, { headers: headers(own ? "all" : tour ? { nonce } : "none") });
 }

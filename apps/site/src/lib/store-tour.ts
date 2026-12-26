@@ -1,7 +1,7 @@
 /**
  * The script /api/store-preview adds to a store's page so the preview looks at the store the way a team would:
  * the page scrolls down by itself while four floating cursors pick out its texts and cards
- * and frame each one with a selection box. It only draws on top of the page; it changes nothing in it.
+ * and frame each one with a selection box. It only draws on top of the page; the only thing it changes is to close pop-ups.
  *
  * It runs inside someone else's page, so it is plain old JavaScript with no dependency and its own inline styles.
  * `zoom` undoes the preview's scale: the page is shown shrunk, and the cursors must still look their size.
@@ -171,6 +171,18 @@ const TOUR = String.raw`
     });
   }
 
+  /** Offers and cookie notices that open over the middle of the store are put away: the preview is of the store. */
+  function clearPopups() {
+    var W = innerWidth, H = innerHeight, at = document.elementsFromPoint(W / 2, H / 2);
+    for (var i = 0; i < at.length; i++) {
+      for (var n = at[i]; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+        if (getComputedStyle(n).position !== "fixed" || n.querySelector("main,footer")) continue;
+        var r = n.getBoundingClientRect();
+        if (r.width * r.height > W * H * 0.08) n.style.setProperty("display", "none", "important");
+      }
+    }
+  }
+
   function start() {
     root = document.createElement("div");
     root.setAttribute("aria-hidden", "true");
@@ -181,6 +193,7 @@ const TOUR = String.raw`
     }
     requestAnimationFrame(frame);
     scroll();
+    setInterval(clearPopups, 300);
   }
 
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", start);
