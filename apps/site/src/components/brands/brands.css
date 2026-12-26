@@ -19,3 +19,17 @@
   .br-move { animation: none; }
   .br-move ul[aria-hidden] { display: none; }
 }
+
+/* The logo wall, in the place of an example on the home page. The circles follow the height of that place. */
+.tz-home .proof-example.br-wall { container-type: size; grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr); align-items: center; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.br-wall .br-move { animation-duration: 48s; }
+.br-wall .br-move[data-back] { animation-direction: reverse; }
+.br-wall .br-move li { inline-size: min(44cqb, 32cqi); margin-inline-end: 4cqi; }
+.tz-home .br-wall .br-disc img { object-fit: contain; }
+.br-names { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  .br-wall .br-move { inline-size: auto; }
+  .br-wall .br-move ul { flex-wrap: wrap; gap: 2cqi; }
+  .br-wall .br-move ul[data-copy] { display: none; }
+  .br-wall .br-move li { inline-size: 21cqi; margin: 0; }
+}

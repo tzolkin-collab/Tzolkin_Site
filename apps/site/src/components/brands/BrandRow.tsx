@@ -13,13 +13,19 @@ function inkSize(aspect: number) {
   return { inlineSize: `${w * 100}%`, blockSize: `${(w / aspect) * 100}%` };
 }
 
+function Disc({ brand }: { brand: Brand }) {
+  return (
+    <span className="br-disc" data-white={brand.white}>
+      <span style={inkSize(brand.aspect)}><Image src={brand.logo} alt="" fill unoptimized draggable={false} /></span>
+    </span>
+  );
+}
+
 /** `copy`: the second set, there only so the loop has no seam. Readers and the keyboard skip it. */
 function BrandItem({ brand, locale, copy }: { brand: Brand; locale: Locale; copy: boolean }) {
   const body = (
     <>
-      <span className="br-disc" data-white={brand.white}>
-        <span style={inkSize(brand.aspect)}><Image src={brand.logo} alt="" fill unoptimized draggable={false} /></span>
-      </span>
+      <Disc brand={brand} />
       <strong>{brand.name}</strong>
       <span>{brand.line[locale]}</span>
     </>
@@ -29,6 +35,24 @@ function BrandItem({ brand, locale, copy }: { brand: Brand; locale: Locale; copy
   if (brand.case && locale === "pt") return <a {...common} href={`/pt/cases#case-${brand.case}`}>{body}</a>;
   if (brand.href) return <a {...common} href={brand.href} target="_blank" rel="noreferrer">{body}</a>;
   return <div className="br-item">{body}</div>;
+}
+
+/** The home page's third example: the same logos in two rows that cross each other. Decorative, so `BrandNames` says it in words. */
+export function BrandWall() {
+  const half = Math.ceil(BRANDS.length / 2);
+  return [BRANDS.slice(0, half), BRANDS.slice(half)].map((row, i) => (
+    <div key={i} className="br-move" data-back={i === 1 || undefined}>
+      {[false, true].map((copy) => (
+        <ul key={String(copy)} data-copy={copy || undefined}>
+          {row.map((b) => <li key={b.name}><Disc brand={b} /></li>)}
+        </ul>
+      ))}
+    </div>
+  ));
+}
+
+export function BrandNames({ locale }: { locale: Locale }) {
+  return <p className="br-names">{label[locale]}: {BRANDS.map((b) => b.name).join(", ")}.</p>;
 }
 
 /** Every client's logo in a row that moves by itself. It stops under the mouse or the keyboard, and stays still for whoever asks for less motion. */

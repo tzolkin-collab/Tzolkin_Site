@@ -1524,11 +1524,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .tz-home .proof-example[data-example="2"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-  }
-
   .tz-home .proof-example figure {
     position: relative;
     min-block-size: 0;

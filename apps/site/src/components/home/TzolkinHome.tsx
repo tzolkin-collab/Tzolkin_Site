@@ -1,6 +1,6 @@
 "use client";
 
-import { BrandRow } from "@/components/brands/BrandRow";
+import { BrandNames, BrandWall } from "@/components/brands/BrandRow";
 import { SegmentMarks } from "@/components/lead/SegmentMarks";
 import { EMAIL_CONTACT, SOCIAL } from "@/data/contact";
 import { ENTRIES, entryHref } from "@/lib/lead";
@@ -23,14 +23,13 @@ import "@/app/tzolkin-home.css";
 
 /**
  * One example for each sentence of the second section, same order as `manifesto`, shown one at a time:
- * what we make (property, store, channel), one finished piece, and a batch of variations.
+ * what we make (property, store, channel), one finished piece, and then who we work with (`BrandWall`).
  * Stills come from the reels already on the page, plus two stock photos (public/examples/SOURCE.md),
  * until the real examples are chosen.
  */
 const PROOF_EXAMPLES: readonly (readonly string[])[] = [
   ["/reels/hero/hero-04.webp", "/reels/hero/hero-photo-01.jpg", "/examples/youtube.jpg"],
   ["/examples/editor.jpg"],
-  ["/reels/hero/hero-photo-02.jpg", "/reels/hero/hero-03.webp", "/reels/hero/hero-photo-07.jpg", "/reels/hero/hero-photo-01.jpg", "/reels/hero/hero-05.webp", "/reels/hero/hero-04.webp"],
 ];
 
 export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
@@ -549,12 +548,14 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                     ))}
                   </div>
                 ))}
+                <div className="proof-example br-wall">
+                  <BrandWall />
+                </div>
               </div>
+              <BrandNames locale={locale} />
             </div>
           </div>
         </section>
-
-        <BrandRow locale={locale} />
 
         {/* FOLD 3.5: Who it is for. Each row opens the request on its own path. */}
         <section className="section-segments" id="segments" aria-labelledby="segments-title">
