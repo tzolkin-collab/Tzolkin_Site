@@ -1,83 +1,74 @@
-'use client';
-
-import React from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { SectionHeader } from './SectionHeader';
+import { RedPlanes } from './RedPlanes';
 import { contractSuites } from '@/client/shared/data/homeData';
 
-const ctaBase =
-  'inline-flex h-11 w-full items-center justify-center rounded-full px-6 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background';
-
+/** O Atendente é a porta de entrada: ocupa o bloco vermelho. As outras contratações ficam ao lado, sem caixa. */
 export function PricingSection() {
+  const main = contractSuites.find((s) => s.highlight) ?? contractSuites[0];
+  const others = contractSuites.filter((s) => s !== main);
   return (
     <section id="como-contratar" aria-labelledby="como-contratar-title" className="bg-background py-16 md:py-24">
       <div className="mx-auto max-w-[1616px] px-6 md:px-12">
-        <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-          <SectionHeader
-            id="como-contratar-title"
-            eyebrow="Como contratar"
-            title="Preço e prazo antes de começar."
-            description="Comece pelo que mais atrapalha hoje. O resto pode vir depois."
-          />
-        </motion.div>
+        <SectionHeader
+          id="como-contratar-title"
+          title="Preço e prazo antes de começar."
+          description="Comece pelo que mais atrapalha hoje. O resto pode vir depois."
+        />
 
-        <ul className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {contractSuites.map((suite, idx) => {
-            const hl = !!suite.highlight;
-            return (
-              <motion.li
-                key={suite.slug}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.45, delay: idx * 0.08 }}
-                className="flex"
+        <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+          <article className="relative flex flex-col overflow-hidden rounded-3xl bg-[#c90000] p-7 text-white md:p-12">
+            <RedPlanes />
+            <div className="relative flex flex-1 flex-col items-start">
+              <h3 className="text-3xl font-extrabold tracking-[-0.03em] md:text-4xl">{main.name}</h3>
+              <p className="mt-2 max-w-md text-lg leading-relaxed">{main.summary}</p>
+              <p className="mt-10 font-heading text-[4rem] font-extrabold leading-[0.9] tracking-[-0.055em] sm:text-8xl xl:text-[8.5rem]">{main.price}</p>
+              <p className="mt-4 text-xl font-semibold md:text-2xl">{main.terms}</p>
+              <ul className="mb-9 mt-auto max-w-xl space-y-3 pt-10 text-lg leading-snug">
+                {main.items.map((t) => (
+                  <li key={t} className="flex items-start gap-3">
+                    <Check aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0" />
+                    <span>{t}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href={main.href}
+                className="inline-flex h-14 items-center rounded-full bg-white px-8 text-base font-semibold text-[#a30000] transition-colors hover:bg-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#c90000]"
               >
-                <article
-                  className={`relative flex w-full flex-col rounded-2xl border bg-card p-7 md:p-8 ${
-                    hl ? 'border-brand shadow-[0_8px_24px_-12px_rgba(0,0,0,0.18)]' : 'border-border'
-                  }`}
+                {main.ctaText}
+              </Link>
+            </div>
+          </article>
+
+          <div className="flex flex-col justify-between gap-12">
+            {others.map((s) => (
+              <article key={s.slug} className="border-t-2 border-foreground pt-6">
+                <h3 className="text-2xl font-extrabold tracking-[-0.03em]">{s.name}</h3>
+                <p className="mt-1.5 leading-relaxed text-muted-foreground">{s.summary}</p>
+                <p className="mt-5 font-heading text-4xl font-extrabold tracking-[-0.045em] xl:text-5xl">{s.price}</p>
+                <p className="mt-1.5 text-lg font-semibold">{s.terms}</p>
+                <ul className="mt-5 space-y-2 leading-snug text-muted-foreground">
+                  {s.items.map((t) => (
+                    <li key={t} className="flex items-start gap-3">
+                      <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+                      <span>{t}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href={s.href}
+                  className="mt-6 inline-flex h-12 items-center rounded-full bg-foreground px-7 text-base font-semibold text-background transition-colors hover:bg-foreground/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
-                  {hl && (
-                    <span className="absolute -top-3 left-7 rounded-full bg-brand px-3 py-0.5 text-xs font-semibold text-brand-foreground">
-                      Comece por aqui
-                    </span>
-                  )}
-                  <h3 className="text-xl font-semibold tracking-tight text-foreground">{suite.name}</h3>
-                  <p className="mt-2 min-h-[40px] text-sm leading-relaxed text-muted-foreground">{suite.summary}</p>
-                  <div className="mt-6 border-b border-border pb-6">
-                    <p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">{suite.price}</p>
-                    <p className="mt-1 text-sm font-medium text-foreground/80">{suite.terms}</p>
-                  </div>
+                  {s.ctaText}
+                </Link>
+              </article>
+            ))}
+          </div>
+        </div>
 
-                  <ul className="my-6 flex-1 space-y-4">
-                    {suite.items.map((text) => (
-                      <li key={text} className="flex items-start gap-3 text-sm leading-relaxed text-foreground/80">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" strokeWidth={2} aria-hidden="true" />
-                        <span>{text}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <Link
-                    href={suite.href}
-                    className={`${ctaBase} ${
-                      hl
-                        ? 'bg-brand text-brand-foreground hover:bg-brand/90'
-                        : 'border border-border bg-background text-foreground hover:bg-foreground/5'
-                    }`}
-                  >
-                    {suite.ctaText}
-                  </Link>
-                </article>
-              </motion.li>
-            );
-          })}
-        </ul>
-
-        <p className="mt-10 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-10 max-w-3xl leading-relaxed text-muted-foreground">
           WhatsApp, uso de IA, domínio e outros serviços externos são cobrados à parte. A proposta mostra cada custo e o que a mensalidade cobre.
         </p>
       </div>
