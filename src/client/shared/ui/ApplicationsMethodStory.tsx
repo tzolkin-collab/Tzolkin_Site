@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cubicBezier, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { applications } from '@/client/shared/data/homeData';
 import { HeroBands } from '@/client/shared/ui/hero/HeroBackground';
@@ -19,7 +19,8 @@ const F1 = APPS / TOTAL;
 const F2 = (APPS + SWAP) / TOTAL;
 
 const SETTLE = cubicBezier(0.33, 1, 0.68, 1);
-const layer = 'absolute inset-0 flex flex-col pb-[calc(100lvh-100svh+3rem)] pt-[72px] xl:justify-center xl:pb-6 xl:pt-[76px]';
+// Abaixo de md não há palco fixo: as duas partes seguem a página, uma depois da outra.
+const layer = 'flex flex-col py-14 max-md:transform-none! max-md:opacity-100! md:absolute md:inset-0 md:pb-[calc(100lvh-100svh+3rem)] md:pt-[72px] xl:justify-center xl:pb-6 xl:pt-[76px]';
 
 /**
  * Aplicações e Como construímos no mesmo palco: o fundo e a laje ficam parados e só o conteúdo muda.
@@ -33,6 +34,15 @@ export function ApplicationsMethodStory() {
   const [step, setStep] = useState(0);
   const [phase, setPhase] = useState<'apps' | 'method'>('apps');
 
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1024px)');
+    const update = () => setWide(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const swap = useTransform(p, [F1, F2], [0, 1], { clamp: true, ease: SETTLE });
   const methodProgress = useTransform(p, [F2, 1], [0, 1], { clamp: true });
@@ -45,6 +55,7 @@ export function ApplicationsMethodStory() {
   const opIn = useTransform(swap, [0.35, 1], [0, 1]);
 
   useMotionValueEvent(p, 'change', (v) => {
+    if (!wide) return;
     setActive(Math.min(COUNT - 1, Math.max(0, Math.floor((v / F1) * COUNT))));
     setStep(Math.min(STEPS - 1, Math.max(0, Math.floor(((v - F2) / (1 - F2)) * STEPS))));
     setPhase(v > (F1 + F2) / 2 ? 'method' : 'apps');
@@ -53,24 +64,24 @@ export function ApplicationsMethodStory() {
   const goTo = (i: number) => {
     setActive(i);
     const el = ref.current;
-    if (el) {
+    if (el && wide) {
       const range = el.offsetHeight - window.innerHeight;
       window.scrollTo({ top: el.offsetTop + range * F1 * ((i + 0.5) / COUNT), behavior: 'smooth' });
     }
   };
 
   return (
-    <section ref={ref} className="relative h-[660svh] w-full bg-background">
+    <section ref={ref} className="relative w-full md:h-[660svh] bg-background">
       {/* âncoras da navegação: #aplicacoes no começo e #como-construimos onde a troca termina */}
       <div id="aplicacoes" aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px" />
-      <div id="como-construimos" aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-px" style={{ top: `${APPS + SWAP}svh` }} />
+      {wide && <div id="como-construimos" aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-px" style={{ top: `${((APPS + SWAP) / (TOTAL + 100)) * 100}%` }} />}
 
-      <div className="sticky top-0 h-[100lvh] overflow-hidden">
+      <div className="md:sticky md:top-0 md:h-[100lvh] md:overflow-hidden">
         {/* laje fixa (52% da tela, sangrando até a borda): é do palco, não de nenhuma das duas */}
         {/* No desktop é a laje à direita; no celular é uma faixa atrás da demonstração, que some para cima. */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-[62%] overflow-hidden bg-background [--slab-mask:linear-gradient(to_left,#000_38%,rgba(0,0,0,0.45)_62%,transparent_92%)] max-xl:[mask-image:linear-gradient(to_bottom,transparent,black_32%)] max-xl:[-webkit-mask-image:linear-gradient(to_bottom,transparent,black_32%)] xl:inset-y-0 xl:left-auto xl:right-0 xl:h-auto xl:w-[52%]"
+          className="absolute inset-x-0 bottom-0 hidden h-[62%] overflow-hidden md:block bg-background [--slab-mask:linear-gradient(to_left,#000_38%,rgba(0,0,0,0.45)_62%,transparent_92%)] max-xl:[mask-image:linear-gradient(to_bottom,transparent,black_32%)] max-xl:[-webkit-mask-image:linear-gradient(to_bottom,transparent,black_32%)] xl:inset-y-0 xl:left-auto xl:right-0 xl:h-auto xl:w-[52%]"
         >
           {/* Como construímos: as faixas do hero espelhadas na vertical (sobem de baixo); Aplicações: como no hero (caem de cima) */}
           <motion.div className="absolute inset-0 xl:[mask-image:var(--slab-mask)] xl:[-webkit-mask-image:var(--slab-mask)] " style={{ opacity: bandsIn }}>
@@ -84,9 +95,9 @@ export function ApplicationsMethodStory() {
         <motion.div
           role="region"
           aria-labelledby="aplicacoes-title"
-          aria-hidden={phase !== 'apps'}
-          inert={phase !== 'apps'}
-          className={layer}
+          aria-hidden={wide && phase !== 'apps'}
+          inert={wide && phase !== 'apps'}
+          className={`${layer} max-md:pb-0`}
           style={reduce ? { opacity: phase === 'apps' ? 1 : 0 } : { y: yOut, opacity: opOut }}
         >
           <ServicesContent active={active} onSelect={goTo} />
@@ -95,8 +106,9 @@ export function ApplicationsMethodStory() {
         <motion.div
           role="region"
           aria-labelledby="como-construimos-title"
-          aria-hidden={phase !== 'method'}
-          inert={phase !== 'method'}
+          id={wide ? undefined : 'como-construimos'}
+          aria-hidden={wide && phase !== 'method'}
+          inert={wide && phase !== 'method'}
           className={layer}
           style={reduce ? { opacity: phase === 'method' ? 1 : 0 } : { y: yIn, opacity: opIn }}
         >

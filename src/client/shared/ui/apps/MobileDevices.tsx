@@ -6,7 +6,7 @@ import { CrmPhone, FiscalPhone, PilotPhone, WhatsAppAgentPhone } from './Product
 
 /*
  * Celular: um aparelho por aplicação, na escala 1,15 (cerca de 300px de largura, texto de interface de 12 a 13px).
- * Fica cortado embaixo, na faixa que sobra da tela, e some num degradê. Telas em cores fixas, dados fictícios.
+ * Fica cortado embaixo, na faixa que sobra da tela. Telas em cores fixas, dados fictícios.
  */
 
 const S = 1.15;
@@ -21,7 +21,7 @@ const SCREENS: Record<string, ReactNode> = {
 
 export function MobileDevices({ slug }: { slug: string }) {
   return (
-    <div className="relative min-h-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_bottom,#000_72%,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,#000_72%,transparent)]">
+    <div className="relative min-h-0 flex-1 overflow-hidden">
       <div className="mx-auto" style={{ width: 262 * S, height: 540 * S }}>
         <div className="origin-top-left" style={{ width: 262, height: 540, transform: `scale(${S})` }}>
           <PhoneShell>{SCREENS[slug]}</PhoneShell>

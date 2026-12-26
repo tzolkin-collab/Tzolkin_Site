@@ -138,10 +138,10 @@ export function MethodContent({ step, progress }: { step: number; progress: Moti
               return (
                 <li key={s.title} className={i > 0 ? 'border-t border-border' : ''}>
                   <div className="flex items-start gap-4 py-3 xl:gap-5 xl:py-4">
-                    <Icon size={22} className={`mt-0.5 shrink-0 ${on ? 'text-brand' : 'text-foreground/75'}`} aria-hidden="true" />
+                    <Icon size={22} className={`mt-0.5 shrink-0 text-brand ${on ? '' : 'md:text-foreground/75!'}`} aria-hidden="true" />
                     <div className="min-w-0">
-                      <p className={`text-lg font-semibold leading-snug tracking-tight xl:text-2xl ${on ? 'text-foreground' : 'text-foreground/75'}`}>{s.title}</p>
-                      <p className={`mt-1 text-sm leading-relaxed text-foreground/85 xl:text-base ${on ? 'opacity-100' : 'opacity-0'}`} aria-hidden={!on}>{s.text}</p>
+                      <p className={`text-lg font-semibold leading-snug tracking-tight xl:text-2xl ${on ? 'text-foreground' : 'text-foreground/75 max-md:text-foreground'}`}>{s.title}</p>
+                      <p className={`mt-1 text-sm leading-relaxed text-foreground/85 xl:text-base ${on ? '' : 'xl:opacity-0'}`}>{s.text}</p>
                     </div>
                   </div>
                 </li>
@@ -155,13 +155,13 @@ export function MethodContent({ step, progress }: { step: number; progress: Moti
             aria-valuemin={1}
             aria-valuemax={3}
             aria-valuenow={step + 1}
-            className="mt-4 h-1 w-[min(280px,100%)] overflow-hidden rounded-full bg-border xl:mt-6"
+            className="mt-4 hidden h-1 w-[min(280px,100%)] md:block overflow-hidden rounded-full bg-border xl:mt-6"
           >
             <motion.div className="h-full origin-left bg-brand" style={{ scaleX: progress }} />
           </div>
         </div>
 
-        <FitBox className="mt-4 xl:hidden">
+        <FitBox className="mt-4 hidden md:block xl:hidden">
           <Sheets step={step} />
         </FitBox>
       </div>

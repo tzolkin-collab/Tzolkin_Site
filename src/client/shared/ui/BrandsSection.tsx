@@ -113,7 +113,7 @@ const featured = integrations.filter((i) => i.featured);
 const groups = ['Suíte Google', ...Array.from(new Set(integrations.map((i) => i.group))).filter((g) => g !== 'Suíte Google')];
 
 // Células de uma grade só, separadas por fios (sem cartão por marca).
-const tile = 'flex h-36 min-w-0 flex-col items-center justify-center gap-3 border-b border-r border-border p-4 md:h-44';
+const tile = 'flex h-28 min-w-0 flex-col items-center justify-center gap-2 border-b border-r border-border p-2 md:h-44 md:gap-3 md:p-4';
 
 /**
  * Todas as logos com a mesma presença, sem chip: cada marca cabe numa caixa de `size` px (as largas, em uma caixa mais
@@ -203,13 +203,13 @@ export function BrandsSection() {
 
           <div className="mt-12 w-full min-w-0">
             {!showAll ? (
-              <div className="grid grid-cols-2 border-l border-t border-border sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+              <div className="grid grid-cols-3 border-l border-t border-border md:grid-cols-4 xl:grid-cols-6">
                 {featured.map((integration) => (
                   <div key={integration.name} className={tile}>
-                    <div className="flex h-12 items-center justify-center">
+                    <div className="flex h-12 items-center justify-center max-md:h-9 max-md:scale-75">
                       <Logo item={integration} size={48} />
                     </div>
-                    <span className="text-center text-base font-medium text-muted-foreground">{integration.name}</span>
+                    <span className="text-center text-sm font-medium leading-tight md:text-base text-muted-foreground">{integration.name}</span>
                   </div>
                 ))}
 
@@ -221,7 +221,7 @@ export function BrandsSection() {
                   className={`${tile} cursor-pointer transition-colors hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand`}
                 >
                   <Plus className="h-8 w-8 text-brand" strokeWidth={1.5} aria-hidden="true" />
-                  <span className="text-center text-base font-medium text-foreground">
+                  <span className="text-center text-sm font-medium leading-tight md:text-base text-foreground">
                     Ver todas
                     <span className="block text-xs font-normal text-muted-foreground">+{integrations.length - featured.length} integrações</span>
                   </span>

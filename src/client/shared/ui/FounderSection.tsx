@@ -63,11 +63,11 @@ export function FounderSection() {
               <div className="divide-y divide-border border-y border-t-2 border-border border-t-foreground">
                 {FAQ.map((item) => (
                   <details key={item.q} name="faq" className="group">
-                    <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-xl font-semibold md:text-2xl text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand [&::-webkit-details-marker]:hidden">
+                    <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-left text-lg font-semibold md:text-2xl text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand [&::-webkit-details-marker]:hidden">
                       {item.q}
                       <Plus size={22} className="shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-45" aria-hidden="true" />
                     </summary>
-                    <p className="pb-6 pr-8 text-lg leading-relaxed text-muted-foreground">{item.a}</p>
+                    <p className="pb-6 pr-8 text-base md:text-lg leading-relaxed text-muted-foreground">{item.a}</p>
                   </details>
                 ))}
               </div>

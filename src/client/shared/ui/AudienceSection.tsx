@@ -1,11 +1,17 @@
+'use client';
+
+import { useState } from 'react';
 import Link from 'next/link';
 import { RedPlanes } from './RedPlanes';
 
 type Line = { from: 'cliente' | 'atendente' | 'aviso'; text: string };
 
 // Conversas fictícias. O aviso no fim mostra o que chega para a equipe.
-const CHATS: Array<{ name: string; label: string; lines: Line[] }> = [
+const CHATS: Array<{ tab: string; cta: string; href: string; name: string; label: string; lines: Line[] }> = [
   {
+    tab: 'Vendo serviço',
+    cta: 'Ver como funciona para serviço',
+    href: '/crm-com-ia',
     name: 'Assistência técnica',
     label: 'Exemplo de conversa de quem vende serviço',
     lines: [
@@ -17,6 +23,9 @@ const CHATS: Array<{ name: string; label: string; lines: Line[] }> = [
     ],
   },
   {
+    tab: 'Vendo produto',
+    cta: 'Quero o Atendente na minha loja',
+    href: '/forms?aplicacao=agentes-ia&suite=atendente&vende=produto',
     name: 'Loja de roupas',
     label: 'Exemplo de conversa de quem vende produto',
     lines: [
@@ -40,26 +49,55 @@ const CTA =
 
 /** Os dois públicos do site: a mesma dor (mensagem sem resposta), com um caminho para cada um. */
 export function AudienceSection() {
+  const [sel, setSel] = useState(0);
   return (
     <section id="para-quem" aria-labelledby="para-quem-title" className="relative overflow-hidden bg-[#c90000] text-white">
       <RedPlanes />
-      <div className="relative mx-auto grid max-w-[1616px] grid-cols-[minmax(0,1fr)] gap-12 px-6 py-16 md:px-12 lg:h-[720px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10 lg:py-0">
+      <div className="relative mx-auto grid max-w-[1616px] grid-cols-[minmax(0,1fr)] gap-6 px-6 pb-10 pt-11 sm:gap-12 sm:py-16 md:px-12 lg:h-[720px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10 lg:py-0">
         <div className="lg:pt-24">
-          <h2 id="para-quem-title" className="text-5xl font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-6xl xl:text-[5.25rem] xl:leading-[0.96]">
+          <h2 id="para-quem-title" className="text-4xl font-extrabold leading-[1] tracking-[-0.045em] sm:text-6xl xl:text-[5.25rem] xl:leading-[0.96]">
             Você vende serviço ou produto?
           </h2>
-          <p className="mt-7 max-w-md text-lg leading-relaxed md:text-xl">
+          <p className="mt-4 max-w-md text-lg sm:mt-7 leading-relaxed md:text-xl">
             Nos dois casos, a venda começa na conversa. A gente cuida para nenhuma ficar sem resposta.
           </p>
-          <div className="mt-9 flex flex-wrap gap-3">
+          <div className="mt-9 hidden flex-wrap gap-3 sm:flex">
             <Link href="/crm-com-ia" className={`${CTA} bg-white text-[#a30000] hover:bg-neutral-200`}>Vendo serviço</Link>
             <Link href="/forms?aplicacao=agentes-ia&suite=atendente&vende=produto" className={`${CTA} bg-[#171717] text-white hover:bg-black`}>Vendo produto</Link>
           </div>
-          <p className="mt-6 text-sm">Conversas de exemplo.</p>
+          <p className="mt-6 hidden text-sm sm:block">Conversas de exemplo.</p>
         </div>
 
-        {/* No desktop os aparelhos sangram pela borda de baixo; no celular aparecem inteiros, um depois do outro. */}
-        <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:justify-center lg:justify-end lg:gap-6">
+        {/* Celular: uma conversa por vez, sem moldura de aparelho (o topo já mostra um). As duas ocupam a mesma célula. */}
+        <div className="sm:hidden">
+          <div className="grid grid-cols-2 rounded-full bg-[#7c0000] p-1" role="group" aria-label="O que você vende">
+            {CHATS.map((c, i) => (
+              <button
+                key={c.tab}
+                type="button"
+                aria-pressed={i === sel}
+                onClick={() => setSel(i)}
+                className={`h-11 rounded-full text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${i === sel ? 'bg-white text-[#a30000]' : 'text-white'}`}
+              >
+                {c.tab}
+              </button>
+            ))}
+          </div>
+          <div className="mt-4 grid" aria-live="polite">
+            {CHATS.map((c, i) => (
+              <div key={c.name} aria-hidden={i !== sel} className={`col-start-1 row-start-1 flex flex-col ${i === sel ? '' : 'invisible'}`}>
+                <div role="group" aria-label={c.label} className="flex flex-1 flex-col gap-2 rounded-2xl bg-[#efeae2] p-3.5 text-base leading-snug text-[#171717]">
+                  <p className="pb-1 text-sm font-semibold text-[#4a4640]">Exemplo: {c.name.toLowerCase()}</p>
+                  {c.lines.map((l) => <p key={l.text} className={BUBBLE[l.from]}>{l.text}</p>)}
+                </div>
+                <Link href={c.href} className={`${CTA} mt-4 w-full justify-center bg-[#171717] text-white`}>{c.cta}</Link>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* No desktop os aparelhos sangram pela borda de baixo. */}
+        <div className="hidden items-center gap-6 sm:flex sm:flex-row sm:items-start sm:justify-center lg:justify-end lg:gap-6">
           {CHATS.map((c, i) => (
             <div
               key={c.name}

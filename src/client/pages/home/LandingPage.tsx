@@ -16,7 +16,6 @@ import { SectionHeader } from '@/client/shared/ui/SectionHeader';
 import { HeroBackground } from '@/client/shared/ui/hero/HeroBackground';
 import { HeroMockups } from '@/client/shared/ui/hero/HeroMockups';
 import { HeroBands } from '@/client/shared/ui/hero/HeroBackground';
-import { HeroPhoneRise } from '@/client/shared/ui/hero/HeroPhoneRise';
 import { AudienceSection } from '@/client/shared/ui/AudienceSection';
 import { FinalCta } from '@/client/shared/ui/FinalCta';
 import { Footer } from '@/client/shared/ui/Footer';
@@ -28,7 +27,7 @@ export function LandingPage() {
     [],
   );
 
-  // No desktop o hero fica fixo e o scroll percorre as 3 etapas. No celular não há pin: o aparelho sobe com o scroll normal.
+  // No desktop o hero fica fixo e o scroll percorre as 3 etapas. No celular não há pin: o aparelho vem logo abaixo do texto.
   const heroRef = useRef<HTMLElement>(null);
   const [pinned, setPinned] = useState(false);
   const [heroStep, setHeroStep] = useState(0);
@@ -49,15 +48,15 @@ export function LandingPage() {
       <Header />
 
       {/* ── Hero ── */}
-      <section ref={heroRef} data-hero-pin className="relative h-[300svh] bg-background lg:h-[280vh]">
-      <div className="sticky top-0 relative h-[100lvh] overflow-clip px-6 pt-24 md:px-12 md:pt-32 lg:flex lg:h-screen lg:items-center lg:pb-10 lg:pt-24">
+      <section ref={heroRef} data-hero-pin className="relative bg-background lg:h-[280vh]">
+      <div className="relative overflow-clip px-6 pt-24 lg:sticky lg:top-0 md:px-12 md:pt-32 lg:flex lg:h-screen lg:items-center lg:pb-10 lg:pt-24">
         <HeroBackground />
         <div className="relative mx-auto grid w-full max-w-[1520px] grid-cols-[minmax(0,1fr)] items-center gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-          <div id="hero-copy" className="origin-top will-change-[opacity,transform]">
+          <div id="hero-copy" className="relative">
             <p className="mb-6 inline-flex items-center py-1 text-xs font-medium text-muted-foreground">
               Atendimento, site e CRM para quem vende
             </p>
-            <h1 className="text-[2.75rem] font-extrabold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-6xl lg:text-[3.5rem] xl:text-[4.25rem] 2xl:text-[4.75rem]">
+            <h1 className="text-[2.5rem] font-extrabold leading-[1] tracking-[-0.045em] text-foreground sm:text-6xl lg:text-[3.5rem] xl:text-[4.25rem] 2xl:text-[4.75rem]">
               Responda quem chama e saiba em que pé está cada venda.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-foreground/85 md:text-xl">
@@ -83,8 +82,11 @@ export function LandingPage() {
             <HeroMockups step={heroStep} />
           </div>
         </div>
-        {/* celular: o aparelho sobe por cima do hero, conduzido pelo scroll (zoom, 3D, motion blur, curvas bézier) */}
-        <HeroPhoneRise target={heroRef} />
+        {/* celular: a conversa já concluída, abaixo do texto e cortada na borda; nunca cobre os botões */}
+        <div className="relative -mx-6 mt-6 h-[500px] overflow-hidden lg:hidden">
+          <div aria-hidden="true" className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,#000_45%)]"><HeroBands /></div>
+          <div className="absolute inset-x-0 top-6 flex origin-top scale-[1.12] justify-center"><HeroMockups step={2} /></div>
+        </div>
       </div>
 
       </section>

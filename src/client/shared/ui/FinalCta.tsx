@@ -5,10 +5,10 @@ export function FinalCta() {
   return (
     <section aria-labelledby="final-cta-title" className="bg-background px-6 pb-20 pt-4 md:px-12 md:pb-28">
       <div
-        className="relative mx-auto max-w-[1520px] overflow-hidden rounded-3xl bg-[#c90000] px-8 py-16 text-white md:px-16 md:py-24"
+        className="relative mx-auto max-w-[1520px] overflow-hidden rounded-3xl bg-[#c90000] px-6 py-12 text-white md:px-16 md:py-24"
       >
         <RedPlanes />
-        <h2 id="final-cta-title" className="relative max-w-2xl text-5xl font-extrabold leading-[0.98] tracking-[-0.045em] md:text-7xl">
+        <h2 id="final-cta-title" className="relative max-w-2xl text-4xl font-extrabold leading-[1] tracking-[-0.045em] md:text-7xl">
           Conte como você vende hoje.
         </h2>
         <p className="relative mt-5 max-w-xl text-lg md:text-xl">

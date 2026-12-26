@@ -18,7 +18,7 @@ export function PricingSection() {
         />
 
         <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
-          <article className="relative flex flex-col overflow-hidden rounded-3xl bg-[#c90000] p-7 text-white md:p-12">
+          <article className="relative flex flex-col overflow-hidden rounded-3xl bg-[#c90000] p-6 text-white md:p-12">
             <RedPlanes />
             <div className="relative flex flex-1 flex-col items-start">
               <h3 className="text-3xl font-extrabold tracking-[-0.03em] md:text-4xl">{main.name}</h3>
