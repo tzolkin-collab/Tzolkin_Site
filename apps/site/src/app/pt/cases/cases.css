@@ -13,16 +13,6 @@
 .cs-open { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem; align-items: center; padding-block: clamp(1.5rem, 3vw, 2.5rem) 2rem; }
 .cs-open h1 { max-inline-size: 11ch; font-weight: 300; font-size: var(--text-display); line-height: 1.06; letter-spacing: -0.02em; text-wrap: balance; }
 .cs-open p { max-inline-size: 30rem; margin-block: 1.5rem 2rem; }
-.cs-phones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
-.cs-phones img, .cs-phone { inline-size: 100%; block-size: auto; border-radius: clamp(10px, 1.6vw, 22px); }
-.cs-phones img { aspect-ratio: 9 / 19; object-fit: cover; object-position: top; }
-.cs-logos { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; padding-block: 1.75rem; border-block: 1px solid var(--border); }
-.cs-logos a { display: grid; gap: 0.75rem; font-family: var(--font-body); font-size: 1rem; color: var(--ink-muted); }
-.cs-logo { display: flex; align-items: center; block-size: 5rem; }
-.cs-logo img { max-inline-size: 100%; object-fit: contain; }
-/* The client logos are made for dark backgrounds; on white they print in one ink. */
-:root[data-theme="light"] .cs-logo img { filter: brightness(0); }
-:root[data-theme="light"] .cs-phones img { box-shadow: 0 0 0 1px var(--border); }
 
 .cs-open p, .cs-head p { font-family: var(--font-body); font-size: 1.1875rem; line-height: 1.55; color: var(--ink-muted); text-wrap: pretty; }
 
@@ -30,6 +20,72 @@
 .cs-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1rem 3rem; align-items: baseline; }
 .cs-head h2 { font-weight: 300; font-size: var(--text-h2); line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
 .cs-head p { max-inline-size: 40rem; }
+
+/* Sections whose row runs off the right edge; the content still starts on the page's column. */
+.cs main > .cs-bleed { --edge: max(var(--cs-pad), calc((100% - 85rem) / 2 + var(--cs-pad))); max-inline-size: none; padding-inline: 0; }
+.cs-edge { padding-inline: var(--edge); }
+.cr-track { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); padding-inline: var(--edge); scrollbar-width: none; cursor: grab; }
+.cr-track::-webkit-scrollbar { display: none; }
+.cr-track[data-dragging] { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.cr-track > li { flex: none; scroll-snap-align: start; }
+.cr-track:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.cr-arrows { display: flex; gap: 0.5rem; margin-block-start: 1.5rem; padding-inline: var(--edge); }
+.cr-arrows[hidden] { display: none; }
+.cr-arrows button { display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border: 1px solid var(--border-strong); border-radius: 50%; transition: border-color 160ms ease; }
+.cr-arrows button:disabled { opacity: 0.35; }
+.cr-arrows button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.cs-fan { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; perspective: 1400px; }
+.cs-fan .dv-phone:nth-child(1) { transform: translateX(9%) rotateY(18deg) scale(0.88); }
+.cs-fan .dv-phone:nth-child(2) { z-index: 1; }
+.cs-fan .dv-phone:nth-child(3) { transform: translateX(-9%) rotateY(-18deg) scale(0.88); }
+
+.cs-brands { padding-block: 2rem 1rem; }
+.cs-brands .cr-track { gap: clamp(1.25rem, 2.5vw, 2.25rem); padding-block: 0.5rem; }
+.cs-brands .cr-track > li { inline-size: clamp(9.5rem, 15vw, 13.5rem); }
+.cs-brand-item { display: grid; font-family: var(--font-body); font-size: 1rem; line-height: 1.4; color: var(--ink-muted); }
+.cs-brand-item strong { margin-block-start: 1rem; font-family: var(--font-sans); font-weight: 400; font-size: 1.125rem; color: var(--ink); }
+.cs-disc { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid var(--border); border-radius: 50%; background: #fff; transition: border-color 200ms ease; }
+.cs-disc > span { position: relative; }
+.cs-disc img { object-fit: contain; }
+.cs-ink { filter: brightness(0); }
+
+.cs-works, .cs-reels { margin-block-start: 3rem; }
+.cs-works .cr-track { gap: 1.25rem; }
+.cs-works .cr-track > li { inline-size: min(78rem, 100% - var(--cs-pad) * 2); }
+.cs-work { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; padding: clamp(1.5rem, 4vw, 3.5rem); border-radius: 12px; }
+.cs-work h3 { font-weight: 300; font-size: clamp(1.75rem, 2.6vw, 2.375rem); line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
+.cs-work-text { font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.5; }
+.cs-work-text h3 { font-family: var(--font-sans); }
+.cs-work-text > p { margin-block: 1rem 1.5rem; text-wrap: pretty; }
+.cs-work-text li { padding-block: 0.5rem; border-block-start: 1px solid color-mix(in srgb, currentColor 28%, transparent); }
+.cs-work-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-block-start: 1.75rem; font-family: var(--font-sans); }
+.cs-work .cs-link { font-size: 1rem; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
+.cs-work .cs-btn:focus-visible { outline-color: currentColor; }
+.cs-devices { display: grid; grid-template-columns: minmax(0, 79fr) minmax(0, 21fr); align-items: end; }
+.cs-devices-phones { grid-template-columns: repeat(2, minmax(0, 15rem)); justify-content: center; gap: clamp(1rem, 4vw, 3rem); }
+
+.cs-reels .cr-track { gap: clamp(1rem, 2.5vw, 2rem); padding-block-end: 3.5rem; }
+.cs-reels .cr-arrows { margin-block-start: 0; }
+.cs-reels .cr-track > li { inline-size: clamp(12rem, 20vw, 16.5rem); }
+.cs-reel { display: block; inline-size: 100%; border-radius: 16%/8%; cursor: pointer; }
+.cs-reel:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.cs-reel-play { position: absolute; inset: 0; margin: auto; inline-size: 22%; opacity: 0.92; }
+
+/* Device frames. Everything is a share of the frame's width (cqi), so the drawing holds at any size. */
+.dv { container-type: inline-size; min-inline-size: 0; }
+.dv-lid { inline-size: 92cqi; margin-inline: auto; padding: 1.2cqi 1.2cqi 1.4cqi; border-radius: 2.2cqi 2.2cqi 0 0; background: #0f0f10; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14); }
+.dv-mac-screen { display: flex; flex-direction: column; aspect-ratio: 1.54; overflow: hidden; border-radius: 1.1cqi; background: #fff; }
+.dv-address { flex: none; display: grid; place-items: center; block-size: 4.2cqi; background: #ececef; color: #52525b; font: 400 max(8px, 1.6cqi)/1 var(--font-body); }
+.dv-address span { inline-size: 46%; padding-block: 0.65cqi; border-radius: 1cqi; background: #fff; text-align: center; }
+.dv-base { block-size: 1.7cqi; border-radius: 0 0 1.8cqi 1.8cqi; background: linear-gradient(#dcdce1, #a5a5ad); }
+.dv-shot { position: relative; flex: 1; min-block-size: 0; }
+.dv-shot img, .dv-shot video { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: top; }
+.dv-shot img.dv-whole { background: #fff; object-fit: contain; }
+.dv-body { padding: 3cqi; border-radius: 16cqi; background: #0f0f10; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18), 0 12cqi 24cqi -14cqi rgb(0 0 0 / 0.45); }
+.dv-phone-screen { position: relative; display: flex; flex-direction: column; aspect-ratio: 246 / 524; overflow: hidden; border-radius: 13cqi; background: #111; }
+.dv-status { flex: none; block-size: 13cqi; }
+.dv-island { position: absolute; inset-block-start: 3.2cqi; inset-inline-start: 50%; inline-size: 27cqi; block-size: 7.6cqi; border-radius: 99px; background: #0f0f10; transform: translateX(-50%); }
 
 .cs-pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem; align-items: center; margin-block-start: 3.5rem; }
 .cs-pair h3 { font-weight: 300; font-size: 1.75rem; line-height: 1.2; text-wrap: balance; }
@@ -45,22 +101,10 @@
 .cs-funnel strong { font-weight: 600; font-size: 1rem; color: #18181b; }
 .cs-funnel li span:last-child { margin-block-start: 0.375rem; color: #18181b; }
 
-.cs-figure { margin: 3rem 0 0; }
-.cs-stage { display: flex; gap: clamp(1rem, 2.5vw, 2.25rem); align-items: flex-start; padding: clamp(1rem, 4vw, 3.5rem); border-radius: 12px; }
-.cs-stage img { flex-basis: 0; flex-shrink: 1; min-inline-size: 0; inline-size: 0; block-size: auto; }
-.cs-desk { border-radius: 8px; }
-.cs-wide { display: block; inline-size: 100%; block-size: auto; margin-block: 1.25rem 1rem; border-radius: 12px; }
-.cs-figure + .cs-link { margin-block-start: 1rem; }
-.cs-diag { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr); gap: clamp(1rem, 3vw, 2.5rem); align-items: center; margin-block-start: 3rem; padding: clamp(1.25rem, 4vw, 3.5rem); border-radius: 12px; background: #6b0f27; color: #fff; }
-.cs-diag > div img { inline-size: 7rem; block-size: auto; margin-block-end: 2.5rem; }
-.cs-diag > .cs-phone { aspect-ratio: 9 / 16; object-fit: cover; object-position: top; }
-.cs-diag h3, .cs-sub h3 { font-weight: 300; font-size: 1.75rem; line-height: 1.2; text-wrap: balance; }
-.cs-diag p, .cs-sub p { margin-block-start: 0.75rem; font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.55; }
-.cs-diag p { max-inline-size: 24rem; color: #f3dfe3; }
+.cs-sub h3 { font-weight: 300; font-size: 1.75rem; line-height: 1.2; text-wrap: balance; }
+.cs-sub p { margin-block-start: 0.75rem; font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.55; }
 .cs-sub { margin-block-start: 4rem; }
 .cs-sub p { color: var(--ink-muted); }
-.cs-clips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-block-start: 3rem; }
-.cs-clips video { display: block; inline-size: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 8px; background: #111; }
 
 .cs-check { margin-block-start: 3rem; }
 .cs-check-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem; align-items: center; }
@@ -100,23 +144,22 @@
   .cs-btn:hover { background: var(--pill-hover); }
   .cs-link:hover { text-decoration-color: currentColor; }
   .cs-nav > a:not(.cs-btn):hover { color: var(--ink); }
+  a.cs-brand-item:hover .cs-disc, .cr-arrows button:not(:disabled):hover { border-color: var(--ink); }
+  .cs-work .cs-btn:hover { opacity: 0.88; }
   .cs-links-list a:hover svg { color: var(--ink); }
 }
 @media (max-width: 56rem) {
+  .cs-work { grid-template-columns: minmax(0, 1fr); align-content: space-between; }
+  .cs-work-text { order: 2; }
+  .cs-devices { align-self: center; }
+  .cs-devices-phones { grid-template-columns: repeat(2, minmax(0, 11rem)); }
   .cs-head, .cs-open, .cs-pair, .cs-check-body { grid-template-columns: minmax(0, 1fr); }
   .cs-offers > li { grid-template-columns: minmax(0, 1fr); }
-  .cs-logos { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 40rem) {
+  .cs-devices:not(.cs-devices-phones) { grid-template-columns: 9.5rem; justify-content: center; }
+  .cs-devices .dv-mac { display: none; }
   .cs-funnel { grid-template-columns: minmax(0, 1fr); padding: 1.125rem; }
-  .cs-stage { flex-direction: column; align-items: center; }
-  .cs-stage img { flex: none; inline-size: 100%; }
-  .cs-stage .cs-phone { inline-size: 62%; }
-  .cs-phones { gap: 0.625rem; }
-  .cs-diag { grid-template-columns: 1fr 1fr; }
-  .cs-diag > div { grid-column: 1 / -1; }
-  .cs-diag > div img { margin-block-end: 1.5rem; }
-  .cs-clips { grid-template-columns: 1fr 1fr; }
   .cs-slide p { padding: 1.125rem; }
   .cs-nav > a:not(.cs-btn) { display: none; }
   .cs-bar { gap: 0.5rem; }

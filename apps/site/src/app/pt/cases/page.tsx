@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import "./cases.css";
+import { Carousel } from "@/components/cases/Carousel";
+import { Mac, PhoneScreen } from "@/components/cases/Devices";
+import { ReelPhone } from "@/components/cases/ReelPhone";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
-import { EMAIL_CONTACT, SOCIAL, whatsappLink } from "@/data/contact";
+import { BRANDS, CASES, type Brand } from "@/data/cases";
+import { EMAIL_CONTACT, SOCIAL, TECH_URL, whatsappLink } from "@/data/contact";
 import { OFFERS } from "@/data/offers";
 
 export const metadata: Metadata = {
@@ -13,36 +17,30 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pt/cases" },
 };
 
-/** Who uses what we built, and our part in it. Logos come from each client's own site. */
-const CLIENTS = [
-  { name: "Kalidash", role: "Site, CRM e painéis", href: "https://www.kalidash.com", logo: "/cases/logo-kalidash.svg", w: 174, h: 27, size: 1.75 },
-  { name: "Powerhouse Brasil", role: "Powerhouse Brasil: site e loja", href: "https://www.powerhousebrasil.com.br", logo: "/cases/logo-oce.png", w: 612, h: 354, size: 4 },
-  { name: "NovoDash", role: "Desenvolvimento da plataforma", href: "https://novodash.com", logo: "/cases/logo-novodash.svg", w: 2124, h: 348, size: 1.75 },
-  { name: "Assinatura Marca Própria", role: "Diagnóstico e sistema com IA", href: "https://assinaturamarcapropria.com.br", logo: "/cases/logo-assinatura.png", w: 240, h: 244, size: 5 },
-];
+const HERO_PHONES = [CASES[1].phones[0], CASES[0].phones[0], CASES[2].phones[0]];
 
-const HERO_PHONES = [
-  { src: "/cases/kalidash-celular.webp", alt: "Site da Kalidash no celular", w: 780, h: 1688 },
-  { src: "/cases/oce-loja-celular.webp", alt: "Loja da Powerhouse Brasil no celular", w: 780, h: 1688 },
-  { src: "/cases/novodash-celular.webp", alt: "Site da NovoDash no celular", w: 780, h: 1633 },
-];
+/** Same amount of ink for every logo, square or wide, without touching the edge of the circle. */
+function inkSize(aspect: number) {
+  let w = Math.sqrt(0.3 * aspect);
+  if (w > 0.72) w = 0.72;
+  if (w / aspect > 0.6) w = 0.6 * aspect;
+  return { inlineSize: `${w * 100}%`, blockSize: `${(w / aspect) * 100}%` };
+}
 
-type Shot = { src: string; alt: string; w: number; h: number };
-
-/** Real screens side by side at the same height, on the client's own color. Nothing overlaps. */
-function Stage({ tone, shots, caption }: { tone: string; shots: Shot[]; caption?: string }) {
-  return (
-    <figure className="cs-figure">
-      <div className="cs-stage" style={{ background: tone }}>
-        {shots.map((x) => (
-          <Image key={x.src} src={x.src} alt={x.alt} width={x.w} height={x.h}
-            className={x.w > x.h ? "cs-desk" : "cs-phone"} style={{ flexGrow: x.w / x.h }}
-            sizes={x.w > x.h ? "(max-width: 640px) 90vw, 960px" : "(max-width: 640px) 60vw, 300px"} />
-        ))}
-      </div>
-      {caption && <figcaption>{caption}</figcaption>}
-    </figure>
+function BrandDisc({ brand }: { brand: Brand }) {
+  const body = (
+    <>
+      <span className="cs-disc">
+        <span style={inkSize(brand.aspect)}><Image src={brand.logo} alt="" fill unoptimized className={brand.white ? "cs-ink" : undefined} /></span>
+      </span>
+      <strong>{brand.name}</strong>
+      <span>{brand.line}</span>
+    </>
   );
+  const cta = `client-${brand.name}`;
+  if (brand.case) return <a href={`#case-${brand.case}`} className="cs-brand-item tz-focus-ring" data-cta={cta}>{body}</a>;
+  if (brand.href) return <a href={brand.href} target="_blank" rel="noreferrer" className="cs-brand-item tz-focus-ring" data-cta={cta}>{body}</a>;
+  return <div className="cs-brand-item">{body}</div>;
 }
 
 /** The CRM screen redrawn with the example data of its training video, so it is sharp at any size. */
@@ -78,37 +76,50 @@ export default function CasesPage() {
             <p>Sites, lojas, CRM e sistemas com IA que a gente construiu para empresas de verdade.</p>
             <a href="#trabalhos" className="cs-btn">Ver os trabalhos</a>
           </div>
-          <div className="cs-phones">
-            {HERO_PHONES.map((x) => (
-              <Image key={x.src} src={x.src} alt={x.alt} width={x.w} height={x.h} sizes="(max-width: 900px) 32vw, 250px" priority />
-            ))}
+          <div className="cs-fan">
+            {HERO_PHONES.map((x, i) => <PhoneScreen key={x.src} shot={x} sizes="(max-width: 900px) 40vw, 280px" priority={i === 1} />)}
           </div>
-          <ul className="cs-logos">
-            {CLIENTS.map((c) => (
-              <li key={c.name}>
-                <a href={c.href} target="_blank" rel="noreferrer" className="tz-focus-ring" data-cta={`client-${c.name}`}>
-                  <span className="cs-logo"><Image src={c.logo} alt={c.name} width={c.w} height={c.h} unoptimized style={{ blockSize: `${c.size}rem`, inlineSize: "auto" }} /></span>
-                  <span>{c.role}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
         </section>
 
-        <section id="trabalhos" className="cs-case" aria-labelledby="case-kalidash">
-          <div className="cs-head">
-            <h2 id="case-kalidash">Kalidash</h2>
-            <p>A consultoria de IA precisava de um site que vendesse e de um lugar para cuidar de cada contato que ele trouxesse. Fizemos os dois, ligados um no outro.</p>
+        <section className="cs-bleed cs-brands" aria-label="Quem já trabalhou com a gente">
+          <Carousel label="Quem já trabalhou com a gente">
+            {BRANDS.map((b) => <li key={b.name}><BrandDisc brand={b} /></li>)}
+          </Carousel>
+        </section>
+
+        <section id="trabalhos" className="cs-bleed cs-case" aria-labelledby="trabalhos-titulo">
+          <div className="cs-head cs-edge">
+            <h2 id="trabalhos-titulo">O que a gente construiu para cada um</h2>
           </div>
-          <Stage tone="#3a2456" shots={[
-            { src: "/cases/kalidash-inicio.webp", alt: "Página inicial do site da Kalidash no computador", w: 2000, h: 1250 },
-            { src: "/cases/kalidash-celular.webp", alt: "O mesmo site no celular", w: 780, h: 1688 },
-          ]} />
+          <Carousel label="Trabalhos" className="cs-works">
+            {CASES.map((c) => (
+              <li key={c.id} id={`case-${c.id}`} className="cs-work" style={{ background: c.tone, color: c.ink }}>
+                <div className="cs-work-text">
+                  <h3>{c.name}</h3>
+                  <p>{c.about}</p>
+                  {c.delivered.length > 0 && <ul>{c.delivered.map((d) => <li key={d}>{d}</li>)}</ul>}
+                  <div className="cs-work-links">
+                    <a href={TECH_URL} className="cs-btn" style={{ background: c.ink, color: c.tone }} data-cta={`case-ask-${c.id}`}>Quero algo parecido</a>
+                    {c.href && <a className="cs-link tz-focus-ring" href={c.href} target="_blank" rel="noreferrer" data-cta={`case-${c.id}`}>Abrir {c.address}</a>}
+                  </div>
+                </div>
+                <div className={c.mac ? "cs-devices" : "cs-devices cs-devices-phones"}>
+                  {c.mac && <Mac src={c.mac.src} alt={c.mac.alt} address={c.address ?? ""} sizes="(max-width: 900px) 80vw, 640px" />}
+                  {c.phones.map((x) => <PhoneScreen key={x.src} shot={x} sizes="(max-width: 900px) 40vw, 260px" />)}
+                </div>
+              </li>
+            ))}
+          </Carousel>
+        </section>
+
+        <section className="cs-case" aria-labelledby="por-dentro">
+          <div className="cs-head">
+            <h2 id="por-dentro">Por dentro do que a gente entrega</h2>
+          </div>
           <div className="cs-pair">
             <div>
               <h3>O contato sai do site e entra no funil</h3>
-              <p>A equipe vê em que etapa cada oportunidade está e quanto ela vale. O painel separa o que administração, gerência e vendas podem fazer, e vem com vídeos que ensinam a usar cada parte.</p>
-              <a className="cs-link tz-focus-ring" href="https://www.kalidash.com" target="_blank" rel="noreferrer" data-cta="case-kalidash">Abrir kalidash.com</a>
+              <p>No CRM da Kalidash, a equipe vê em que etapa cada oportunidade está e quanto ela vale.</p>
             </div>
             <figure>
               <div className="cs-funnel">
@@ -126,54 +137,9 @@ export default function CasesPage() {
               <figcaption>Tela do CRM redesenhada para leitura, com dados de exemplo.</figcaption>
             </figure>
           </div>
-          <Stage tone="#dcd6e6" caption="Painel com dados de exemplo e a página de um evento da Kalidash, já encerrado." shots={[
-            { src: "/cases/kalidash-materiais.webp", alt: "Painel da Kalidash: editor de materiais, com capa, publicação e código de acesso", w: 1280, h: 552 },
-            { src: "/cases/kalidash-evento-celular.webp", alt: "Página da imersão da Kalidash no celular", w: 500, h: 920 },
-          ]} />
-        </section>
-
-        <section className="cs-case" aria-labelledby="case-oce">
-          <div className="cs-head">
-            <h2 id="case-oce">Powerhouse Brasil</h2>
-            <p>Uma equipe de ciclismo com treinos, planos e produtos para vender. O site apresenta o time, e a loja organiza tudo por categoria, com busca e carrinho.</p>
-          </div>
-          <Stage tone="#f5c800" shots={[
-            { src: "/cases/oce-loja.webp", alt: "Loja da Powerhouse Brasil com categorias, preços e botão de carrinho", w: 2000, h: 1250 },
-            { src: "/cases/oce-loja-celular.webp", alt: "A mesma loja no celular", w: 780, h: 1688 },
-          ]} />
-          <Image className="cs-wide" src="/cases/oce-site.webp" alt="Página inicial da Powerhouse Brasil, com um atleta mostrando a medalha" width={2000} height={1250} sizes="(max-width: 900px) 100vw, 1264px" />
-          <a className="cs-link tz-focus-ring" href="https://www.powerhousebrasil.com.br" target="_blank" rel="noreferrer" data-cta="case-oce">Abrir powerhousebrasil.com.br</a>
-        </section>
-
-        <section className="cs-case" aria-labelledby="case-novodash">
-          <div className="cs-head">
-            <h2 id="case-novodash">NovoDash</h2>
-            <p>Marketing para academias de jiu-jitsu nos Estados Unidos. Trabalhamos no desenvolvimento da plataforma.</p>
-          </div>
-          <Stage tone="#2b2b2e" shots={[
-            { src: "/cases/novodash-site.webp", alt: "Página inicial da NovoDash no computador", w: 2000, h: 1250 },
-            { src: "/cases/novodash-celular.webp", alt: "O mesmo site no celular", w: 780, h: 1633 },
-          ]} />
-          <a className="cs-link tz-focus-ring" href="https://novodash.com" target="_blank" rel="noreferrer" data-cta="case-novodash">Abrir novodash.com</a>
-        </section>
-
-        <section className="cs-case" aria-labelledby="case-designer">
-          <div className="cs-head">
-            <h2 id="case-designer">Assinatura Marca Própria</h2>
-            <p>Um diagnóstico que a pessoa responde pelo celular e uma ferramenta interna que transforma um briefing em apresentação pronta.</p>
-          </div>
-          <div className="cs-diag">
-            <div>
-              <Image src="/cases/logo-assinatura.png" alt="" width={240} height={244} unoptimized />
-              <h3>Doze perguntas, uma por tela</h3>
-              <p>A pessoa responde em menos de três minutos e vê quanto falta para terminar. Telas de setembro de 2026.</p>
-            </div>
-            <Image className="cs-phone" src="/cases/diagnostico-tela-1.webp" alt="Abertura do diagnóstico no celular" width={780} height={1387} sizes="(max-width: 640px) 45vw, 340px" />
-            <Image className="cs-phone" src="/cases/diagnostico-pergunta-1.webp" alt="Uma pergunta do diagnóstico, com cinco respostas" width={460} height={818} sizes="(max-width: 640px) 45vw, 340px" />
-          </div>
           <div className="cs-sub">
             <h3>A IA não muda o que foi aprovado</h3>
-            <p>Cada palavra do slide é comparada com o texto aprovado antes de sair.</p>
+            <p>Na ferramenta da Assinatura, cada palavra do slide é comparada com o texto aprovado antes de sair.</p>
           </div>
           <figure className="cs-check">
             <div className="cs-check-body">
@@ -191,16 +157,14 @@ export default function CasesPage() {
           </figure>
         </section>
 
-        <section className="cs-case" aria-labelledby="case-pecas">
-          <div className="cs-head">
+        <section className="cs-bleed cs-case" aria-labelledby="case-pecas">
+          <div className="cs-head cs-edge">
             <h2 id="case-pecas">Peças do estúdio</h2>
-            <p>Vídeos de produto feitos com IA, sem diária de gravação. Dê o play. São demonstrações nossas, não trabalhos de clientes.</p>
+            <p>Vídeos de produto feitos com IA, sem diária de gravação. São demonstrações nossas, não trabalhos de clientes.</p>
           </div>
-          <div className="cs-clips">
-            {CLIPS.map((label, i) => (
-              <video key={label} src={`/reels/reel-0${i + 1}.mp4`} poster={`/cases/video-0${i + 1}.webp`} controls muted playsInline preload="none" aria-label={label} />
-            ))}
-          </div>
+          <Carousel label="Peças do estúdio" className="cs-reels">
+            {CLIPS.map((label, i) => <li key={label}><ReelPhone src={`/reels/reel-0${i + 1}.mp4`} poster={`/cases/video-0${i + 1}.webp`} label={label} /></li>)}
+          </Carousel>
         </section>
 
         <section id="janeiro" className="cs-case" aria-labelledby="ofertas">
