@@ -1552,6 +1552,7 @@ export function mountTzolkinEngine(
       uniform float u_cam_zoom;
       uniform float u_pan_x;
       uniform float u_exit;
+      uniform float u_light;
 
       void main() {
         float minDim = min(u_resolution.x, u_resolution.y);
@@ -1611,6 +1612,7 @@ export function mountTzolkinEngine(
         }
 
         float lum = 0.0;
+        float ringShare = 0.0;
 
         if (seaLightWeight > 0.001) {
           if (horizonMask > 0.002) {
@@ -1834,6 +1836,7 @@ export function mountTzolkinEngine(
             float rigLum = (rigAbove + ringWaterReflection) * rigVis * theatreEnvelope;
 
             lum = mix(lum, stemLum, stemMask * (1.0 - moonRimProx * 0.55));
+            ringShare = clamp(rigLum / max(max(lum, rigLum), 0.001), 0.0, 1.0) * rigVis;
             lum = mix(lum, max(lum, rigLum), rigVis);
           }
         }
@@ -1844,7 +1847,9 @@ export function mountTzolkinEngine(
         ).a - 0.5;
         lum = clamp(lum + grain * 0.028 * smoothstep(0.008, 0.06, lum), 0.0, 1.0);
 
-        gl_FragColor = vec4(vec3(lum), 1.0);
+        /* Light theme: CSS inverts this canvas, so the ring is lit in the inverse of its blue (#5b7cff). */
+        vec3 ringTint = mix(vec3(1.0), vec3(0.643, 0.514, 0.0), ringShare * u_light);
+        gl_FragColor = vec4(lum * ringTint, 1.0);
       }
     `;
 
@@ -1908,6 +1913,7 @@ export function mountTzolkinEngine(
     const uCamZoom = gl.getUniformLocation(program, "u_cam_zoom");
     const uPanX = gl.getUniformLocation(program, "u_pan_x");
     const uExit = gl.getUniformLocation(program, "u_exit");
+    const uLight = gl.getUniformLocation(program, "u_light");
 
     state.usingWebGL = true;
 
@@ -1959,6 +1965,7 @@ export function mountTzolkinEngine(
       gl.uniform1f(uCamZoom, camZoom);
       gl.uniform1f(uPanX, panX);
       gl.uniform1f(uExit, exit);
+      gl.uniform1f(uLight, document.documentElement.dataset.theme === "light" ? 1.0 : 0.0);
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
