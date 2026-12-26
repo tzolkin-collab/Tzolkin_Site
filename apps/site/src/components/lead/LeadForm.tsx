@@ -7,7 +7,7 @@ import { CREATOR_PLANS, PLAN_NAME, PLANS, type PlanChoice, type Region } from "@
 import type { StoreCheck } from "@/lib/store";
 import { CONTACT, EMAIL, FLOW, leadMailto, parseLead, SAMPLES, SEGMENTS, type Answers, type Question, type Sample, type Segment } from "@/lib/lead";
 import { TECH_URL } from "@/data/contact";
-import { readSource, track } from "@/lib/track";
+import { readCountry, readSource, track } from "@/lib/track";
 import { SegmentMarks } from "./SegmentMarks";
 import { StoreAddress, StoreQuestion, type StoreState } from "./StoreQuestion";
 
@@ -193,7 +193,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
   };
 
   async function send() {
-    const raw = { segment, region, answers, plan: plan ?? "unsure", brand, website, sample, sampleAbout, email, phone, source: readSource(), note, company_fax: fax };
+    const raw = { segment, region, answers, plan: plan ?? "unsure", brand, website, sample, sampleAbout, email, phone, source: readSource(), country: readCountry(), note, company_fax: fax };
     const parsed = parseLead(raw);
     if ("field" in parsed) return setError(parsed.field);
     setState({ kind: "sending" });

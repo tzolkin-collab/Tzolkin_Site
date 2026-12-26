@@ -6,6 +6,7 @@
  * Everything here is ids: the words shown to people live in src/i18n/start.ts.
  */
 
+import { countryCode } from "./country";
 import { EMAIL_CONTACT, TECH_URL } from "../data/contact";
 import { PLAN, PLAN_CHOICES, PLAN_NAME, PRICE, money, type PlanChoice, type PlanId, type Region } from "./plans";
 
@@ -64,6 +65,8 @@ export interface Lead {
   phone: string;
   /** Where the visit came from ("instagram", "google / cpc / janeiro"), or empty. */
   source: string;
+  /** The country in the campaign's UTM ("BR"), or empty. */
+  country: string;
   note: string;
 }
 
@@ -101,7 +104,7 @@ export function parseLead(input: unknown): { lead: Lead } | { field: LeadField }
   const phone = s(d.phone, 30).replace(/[^\d+]/g, "");
   if (phone && phone.replace(/\D/g, "").length < 8) return { field: "phone" };
   return {
-    lead: { segment, region: d.region === "BR" ? "BR" : "US", answers, plan, brand, website: s(d.website, 200), sample, sampleAbout: sample === "none" ? "" : s(d.sampleAbout, 300), email, phone, source: s(d.source, 120).replace(/[^\w ./-]/g, ""), note: s(d.note, 1500) },
+    lead: { segment, region: d.region === "BR" ? "BR" : "US", answers, plan, brand, website: s(d.website, 200), sample, sampleAbout: sample === "none" ? "" : s(d.sampleAbout, 300), email, phone, source: s(d.source, 120).replace(/[^\p{L}\p{N}_ ./|-]/gu, ""), country: countryCode(s(d.country, 2)) ?? "", note: s(d.note, 1500) },
   };
 }
 
@@ -143,6 +146,7 @@ export function describeLead(l: Lead): string[] {
     `Reply to: ${l.email}`,
     `Phone: ${l.phone || "-"}`,
     `Came from: ${l.source || "-"}`,
+    `Campaign country: ${l.country || "-"}`,
   ];
 }
 
