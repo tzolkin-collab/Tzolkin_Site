@@ -112,7 +112,8 @@ const featured = integrations.filter((i) => i.featured);
 // A Suíte Google abre a lista completa, com todos os serviços; os demais grupos seguem na ordem do arquivo.
 const groups = ['Suíte Google', ...Array.from(new Set(integrations.map((i) => i.group))).filter((g) => g !== 'Suíte Google')];
 
-const tile = 'flex aspect-[4/3] min-w-0 flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-4';
+// Células de uma grade só, separadas por fios (sem cartão por marca).
+const tile = 'flex h-36 min-w-0 flex-col items-center justify-center gap-3 border-b border-r border-border p-4 md:h-44';
 
 /**
  * Todas as logos com a mesma presença, sem chip: cada marca cabe numa caixa de `size` px (as largas, em uma caixa mais
@@ -191,29 +192,24 @@ export function BrandsSection() {
   return (
     <section id="integracoes" aria-labelledby="integracoes-title" className="border-y border-border bg-muted/80 dark:bg-white/[0.04] py-16 md:py-24">
       <div className="mx-auto max-w-[1616px] px-6 md:px-12">
-        <div className="flex flex-col items-start gap-12 lg:flex-row lg:gap-20">
-          <div className="min-w-0 flex-1 lg:sticky lg:top-24">
-            <SectionHeader
-              id="integracoes-title"
-              eyebrow="Integrações"
-              title="Integrações com as ferramentas que sua operação já usa."
-            />
-            <p className="mt-5 max-w-xl text-xl font-semibold leading-snug tracking-tight text-foreground md:text-2xl">Moldamos o processo para caber na sua operação.</p>
-            <div className="mt-5 max-w-xl space-y-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-              <p>Os produtos que construímos se conectam a CRM, meios de pagamento, nota fiscal, marketplaces, plataformas de anúncios, mensageria e modelos de IA.</p>
+        <div>
+          <div className="grid gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+            <SectionHeader id="integracoes-title" title="Integrações com as ferramentas que sua operação já usa." />
+            <div className="max-w-xl space-y-3 text-lg leading-relaxed text-muted-foreground">
+              <p className="font-semibold text-foreground">Moldamos o processo para caber na sua operação.</p>
               <p>Cada integração é listada na proposta, com o serviço externo envolvido e o custo, quando houver.</p>
             </div>
           </div>
 
-          <div className="w-full min-w-0 flex-1">
+          <div className="mt-12 w-full min-w-0">
             {!showAll ? (
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+              <div className="grid grid-cols-2 border-l border-t border-border sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
                 {featured.map((integration) => (
                   <div key={integration.name} className={tile}>
-                    <div className="flex h-10 items-center justify-center">
-                      <Logo item={integration} size={40} />
+                    <div className="flex h-12 items-center justify-center">
+                      <Logo item={integration} size={48} />
                     </div>
-                    <span className="text-center text-sm font-medium text-muted-foreground">{integration.name}</span>
+                    <span className="text-center text-base font-medium text-muted-foreground">{integration.name}</span>
                   </div>
                 ))}
 
@@ -222,10 +218,10 @@ export function BrandsSection() {
                   aria-expanded={false}
                   aria-controls="integracoes-todas"
                   onClick={() => setShowAll(true)}
-                  className={`${tile} cursor-pointer border-dashed transition-colors hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand`}
+                  className={`${tile} cursor-pointer transition-colors hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand`}
                 >
                   <Plus className="h-8 w-8 text-brand" strokeWidth={1.5} aria-hidden="true" />
-                  <span className="text-center text-sm font-medium text-foreground">
+                  <span className="text-center text-base font-medium text-foreground">
                     Ver todas
                     <span className="block text-xs font-normal text-muted-foreground">+{integrations.length - featured.length} integrações</span>
                   </span>
@@ -237,7 +233,7 @@ export function BrandsSection() {
                   {groups.map((group) => (
                     <div key={group}>
                       <h3 className="text-sm font-semibold text-foreground">{group}</h3>
-                      <ul className="mt-3 grid grid-cols-1 gap-x-8 border-t border-border sm:grid-cols-2">
+                      <ul className="mt-3 grid grid-cols-1 gap-x-8 border-t border-border sm:grid-cols-2 lg:grid-cols-4">
                         {integrations
                           .filter((i) => i.group === group)
                           .map((integration) => (
