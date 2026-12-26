@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Header } from '@/client/shared/ui/Header';
 import { projects } from '@/client/shared/data/projects';
 
-import { PortfolioCarousel } from '@/client/shared/ui/PortfolioCarousel';
+import { CasesList } from '@/client/shared/ui/CasesList';
 import { ApplicationsMethodStory } from '@/client/shared/ui/ApplicationsMethodStory';
 import { EcommerceSection } from '@/client/shared/ui/apps/EcommerceSection';
 import { BrandsSection } from '@/client/shared/ui/BrandsSection';
@@ -97,7 +97,7 @@ export function LandingPage() {
         <div className="mx-auto max-w-[1616px] px-6 md:px-12">
           <SectionHeader id="cases-title" eyebrow="Cases" title="Projetos em que" muted="já atuamos." />
           <div className="mt-10 md:mt-12">
-            <PortfolioCarousel projects={allProjects} />
+            <CasesList projects={allProjects} />
           </div>
         </div>
       </section>
