@@ -21,7 +21,25 @@ const APLICACAO: Record<string, (typeof SERVICES)[number]> = {
   outro: 'Outro projeto',
 };
 
-const SUITES: Record<string, string> = { recorte: 'Recorte', integrada: 'Integrada', completa: 'Completa' };
+// O valor enviado precisa bater com a lista aceita em validation.mjs; aqui muda só o que a pessoa lê.
+const SERVICE_LABELS: Record<string, string> = {
+  'CRM com IA': 'Site com CRM',
+  'Agentes de IA (mensagens e voz)': 'Atendente com IA no WhatsApp',
+  'E-commerce e Marketplace': 'Loja online',
+  'Automação fiscal': 'Nota fiscal automática',
+  'Evoluir um piloto': 'Melhorar um sistema que já tenho',
+};
+
+const SUITES: Record<string, string> = {
+  atendente: 'Atendente',
+  'site-crm': 'Site com CRM',
+  'sob-medida': 'Sob medida',
+  // Ofertas antigas: links já divulgados continuam funcionando.
+  recorte: 'Recorte',
+  integrada: 'Integrada',
+  completa: 'Completa',
+};
+const SELLS: Record<string, string> = { servico: 'Serviço', produto: 'Produto', ambos: 'Os dois' };
 const STAGES = ['Só a ideia', 'Tenho um piloto ou protótipo', 'Já opero e quero evoluir'] as const;
 const SIZES = ['Autônomo ou MEI', 'Até 10 pessoas', 'De 11 a 50 pessoas', 'Mais de 50 pessoas'] as const;
 
@@ -70,6 +88,8 @@ function ProjectForm() {
   const [whatsapp, setWhatsapp] = useState('');
   const [email, setEmail] = useState('');
   const [service, setService] = useState<string>(initialService);
+  const sellsKey = params.get('vende');
+  const [sells, setSells] = useState(sellsKey && Object.hasOwn(SELLS, sellsKey) ? SELLS[sellsKey] : '');
   const [stage, setStage] = useState('');
   const [message, setMessage] = useState('');
   const [size, setSize] = useState('');
@@ -107,7 +127,7 @@ function ProjectForm() {
 
   const submit = async () => {
     if (submitting) return;
-    if (!message.trim()) return setError('Conte em uma ou duas frases o que você quer construir ou melhorar.');
+    if (!message.trim()) return setError('Conte em uma ou duas frases o que mais atrapalha hoje.');
     setSubmitting(true);
     setError('');
     const body = {
@@ -119,7 +139,7 @@ function ProjectForm() {
       website: website.trim(),
       instagram: instagram.trim(),
       service,
-      message: `${suite ? `[Suíte: ${suite}] ` : ''}${stage ? `[Estágio: ${stage}] ` : ''}${message.trim()}`,
+      message: `${suite ? `[Interesse: ${suite}] ` : ''}${sells ? `[Vende: ${sells}] ` : ''}${stage ? `[Estágio: ${stage}] ` : ''}${message.trim()}`,
       attribution: readAttribution(),
     };
     try {
@@ -131,7 +151,7 @@ function ProjectForm() {
       });
       if (!response.ok) throw new Error('lead_failed');
       trackEvent('lead', { service, suite: suite || undefined });
-      setWhatsappUrl(buildWhatsAppUrl({ name: fullName.trim(), application: service, suite, stage, message: message.trim() }));
+      setWhatsappUrl(buildWhatsAppUrl({ name: fullName.trim(), application: SERVICE_LABELS[service] ?? service, suite, sells, stage, message: message.trim() }));
       setScreen(3);
     } catch {
       // Dados mudaram depois da falha? Nova chave, para não reaproveitar a resposta de outra tentativa.
@@ -164,7 +184,7 @@ function ProjectForm() {
       {screen === 3 ? (
         <div role="status">
           <h1 ref={heading} tabIndex={-1} className="text-3xl font-semibold tracking-tight text-foreground outline-none md:text-[2rem]">
-            Recebemos o seu projeto.
+            Recebemos seu pedido.
           </h1>
           <p className="mt-3 text-base leading-relaxed text-muted-foreground">
             {fullName.trim().split(' ')[0]}, a equipe responde pelo canal que você informou
@@ -181,7 +201,7 @@ function ProjectForm() {
             Conversar com a TZOLKIN no WhatsApp
           </a>
           <div className="mt-8 flex gap-3 border-t border-border pt-5 text-sm leading-relaxed text-muted-foreground">
-            <ShieldCheck size={18} className="mt-0.5 shrink-0 text-foreground/60" aria-hidden="true" />
+            <ShieldCheck size={18} className="mt-0.5 shrink-0 text-foreground/85" aria-hidden="true" />
             <p>
               Usamos seus dados só para responder sobre o projeto. Para falar sobre eles, escreva para{' '}
               <a href="mailto:contato@tzolkin.com.br" className="font-medium text-foreground underline underline-offset-2 hover:text-brand">contato@tzolkin.com.br</a>.
@@ -196,7 +216,7 @@ function ProjectForm() {
                 <h1 ref={heading} tabIndex={-1} className="text-3xl font-semibold tracking-tight text-foreground outline-none md:text-[2rem]">Vamos começar por você.</h1>
                 <p className="mt-2 text-base text-muted-foreground">É só para saber com quem a equipe vai falar.</p>
               </div>
-              {suite && <p className="text-sm font-medium text-brand">Suíte de interesse: {suite}</p>}
+              {suite && <p className="text-sm font-medium text-brand">Interesse: {suite}</p>}
               <div>
                 <label htmlFor="f-name" className={label}>Seu nome</label>
                 <input id="f-name" type="text" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} className={field} />
@@ -226,10 +246,18 @@ function ProjectForm() {
                 <p className="mt-2 text-base text-muted-foreground">Escolha a opção mais próxima. O escopo final a gente define em conversa.</p>
               </div>
               <fieldset>
-                <legend className={label}>Aplicação</legend>
+                <legend className={label}>O que você procura?</legend>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {SERVICES.map((s) => (
-                    <Choice key={s} name="service" checked={service === s} onSelect={() => setService(s)}>{s}</Choice>
+                    <Choice key={s} name="service" checked={service === s} onSelect={() => setService(s)}>{SERVICE_LABELS[s] ?? s}</Choice>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend className={label}>O que você vende? <span className={hint}>(opcional)</span></legend>
+                <div className="grid grid-cols-3 gap-2">
+                  {Object.values(SELLS).map((s) => (
+                    <Choice key={s} name="sells" checked={sells === s} onSelect={() => setSells(s)}>{s}</Choice>
                   ))}
                 </div>
               </fieldset>
@@ -251,7 +279,7 @@ function ProjectForm() {
                 <p className="mt-2 text-base text-muted-foreground">Quanto mais claro, mais certeira a primeira resposta.</p>
               </div>
               <div>
-                <label htmlFor="f-message" className={label}>O que você quer construir ou melhorar?</label>
+                <label htmlFor="f-message" className={label}>O que mais atrapalha suas vendas ou seu atendimento hoje?</label>
                 <textarea id="f-message" rows={4} maxLength={4000} value={message} onChange={(e) => setMessage(e.target.value)} className={`${field} resize-none leading-relaxed`} />
               </div>
               <fieldset>
@@ -288,7 +316,7 @@ function ProjectForm() {
               {screen === 2 ? (
                 <>
                   {submitting ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : null}
-                  {submitting ? 'Enviando...' : 'Enviar meu projeto'}
+                  {submitting ? 'Enviando...' : 'Enviar'}
                 </>
               ) : (
                 <>
@@ -328,7 +356,7 @@ export function ProjectConversionPage() {
       >
         <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/50 dark:from-black/60 dark:to-black/65" />
         <p className="absolute bottom-10 left-10 right-10 max-w-sm text-lg font-medium leading-snug text-white/95">
-          Conte o projeto. A equipe responde pelo canal que você escolher.
+          Conte como você vende. A equipe responde pelo canal que você escolher.
         </p>
       </aside>
 
