@@ -25,6 +25,22 @@
   --border-strong: #3f3f46;
   --hairline-light: rgba(255, 255, 255, 0.16);
 
+  /* Channels for translucent layers: rgb(var(--ink-rgb) / 0.05) */
+  --ink-rgb: 255 255 255;
+  --void-rgb: 0 0 0;
+  --glass-rgb: 8 9 10;
+
+  /* Quiet text and pill buttons */
+  --ink-soft: #f7f8f8;
+  --ink-quiet: #8a8f98;
+  --ink-faint: #62666d;
+  --ink-off: #5c5c66;
+  --ink-note: #7a7a85;
+  --pill: #e5e5e6;
+  --pill-ink: #08090a;
+  --pill-hover: #ffffff;
+  --solid-hover: #e4e4e7;
+
   /* Sharp Radii */
   --radius-none: 0px;
   --radius-sharp: 2px;
@@ -47,6 +63,40 @@
   --text-body: 1rem;
   --text-mono-sm: 0.8125rem;
   --text-mono-xs: 0.75rem;
+}
+
+/* Light theme: same names, inverted. Set by the site's theme button on <html>. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --surface-0: #ffffff;
+  --surface-1: #fafafa;
+  --surface-2: #f1f1f3;
+
+  --ink: #000000;
+  --ink-muted: #52525b;
+  --ink-subtle: #6b6b75;
+
+  --accent: #000000;
+  --accent-ink: #ffffff;
+
+  --border: #e2e2e6;
+  --border-strong: #b9b9c1;
+  --hairline-light: rgba(0, 0, 0, 0.16);
+
+  --ink-rgb: 0 0 0;
+  --void-rgb: 255 255 255;
+  --glass-rgb: 255 255 255;
+
+  --ink-soft: #0c0d0e;
+  --ink-quiet: #5b6069;
+  --ink-faint: #6a6e76;
+  --ink-off: #85858f;
+  --ink-note: #6b6b75;
+  --pill: #111113;
+  --pill-ink: #ffffff;
+  --pill-hover: #000000;
+  --solid-hover: #27272a;
 }
 
 @theme inline {

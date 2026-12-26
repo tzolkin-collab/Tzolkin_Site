@@ -420,7 +420,7 @@
   }
 
   .tz-step-next:hover:not(:disabled) {
-    background-color: #e4e4e7;
+    background-color: var(--solid-hover);
   }
 
   .tz-step-next:active:not(:disabled) {
@@ -678,6 +678,49 @@
     opacity: 0.62;
   }
 
+  :root[data-theme="light"] .tz-marks > img {
+    filter: grayscale(1) brightness(0.6);
+    opacity: 0.8;
+  }
+
+  /* Light / dark button: shows the theme it leads to. */
+  .tz-theme {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: 999px;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: color 150ms ease;
+  }
+
+  .tz-theme:hover {
+    color: var(--ink);
+  }
+
+  .tz-theme:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .tz-theme-moon,
+  :root[data-theme="light"] .tz-theme-sun {
+    display: none;
+  }
+
+  :root[data-theme="light"] .tz-theme-moon {
+    display: block;
+  }
+
+  @media (pointer: coarse) {
+    .tz-theme {
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+    }
+  }
+
   /* ---- Region menu (country + language) ---- */
   .tz-region {
     position: relative;
@@ -911,7 +954,7 @@ form[data-step="plan"] .tz-step-row {
 }
 
 .tz-store-go:hover:not(:disabled) {
-  background-color: #e4e4e7;
+  background-color: var(--solid-hover);
 }
 
 .tz-store-go:active:not(:disabled) {
@@ -946,9 +989,9 @@ form[data-step="plan"] .tz-step-row {
 .tz-laser-screen {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
   border-radius: 16px;
-  background-color: #08090a;
+  background-color: var(--surface-1);
   /* Built from the top down, starting when the light reaches it. */
   animation: tz-laser-build 900ms cubic-bezier(0.23, 1, 0.32, 1) 1000ms both;
 }
@@ -976,7 +1019,7 @@ form[data-step="plan"] .tz-step-row {
   inline-size: 0.5rem;
   block-size: 0.5rem;
   border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.16);
+  background-color: rgb(var(--ink-rgb) / 0.16);
 }
 
 .tz-laser-chrome b {
@@ -1046,7 +1089,7 @@ form[data-step="plan"] .tz-step-row {
 }
 
 .tz-laser-tabs button[aria-selected="true"] {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgb(var(--ink-rgb) / 0.08);
   color: var(--ink);
 }
 
@@ -1083,7 +1126,7 @@ form[data-step="plan"] .tz-step-row {
   inline-size: 5.5rem;
   block-size: 0.625rem;
   border-radius: 4px;
-  background-color: rgba(255, 255, 255, 0.07);
+  background-color: rgb(var(--ink-rgb) / 0.07);
 }
 
 .tz-store-fact[data-filled] dd,

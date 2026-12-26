@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import type { StartCopy } from "@/i18n/start";
 import type { StoreCheck } from "@/lib/store";
+import { useTheme } from "@/lib/use-theme";
 
 /** The beam is WebGL: its code is loaded only on the address step. */
 const LaserFlow = dynamic(() => import("@/components/effects/LaserFlow"), { ssr: false });
@@ -141,6 +142,7 @@ function Preview({ check, show, home, lang }: { check: StoreCheck | null; show: 
  * the screen opens on a preview of the store and then fills in one finding at a time.
  */
 export function StoreAddress({ copy, lang, url, state, onUrl, onAnalyze }: { copy: StartCopy["store"]; lang: string; url: string; state: StoreState; onUrl: (url: string) => void; onAnalyze: () => void }) {
+  const theme = useTheme();
   const screen = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const loading = state.status === "loading";
@@ -215,7 +217,7 @@ export function StoreAddress({ copy, lang, url, state, onUrl, onAnalyze }: { cop
       {active && (
         <div ref={stage} className="tz-laser">
           <div className="tz-laser-beam" aria-hidden="true">
-            <LaserFlow surfaceRef={screen} beamPosition={0.5} color="#8f9bff" intensity={1.05} flare={0.9} spread={1} spill={0.7} fog={0.12} dust={1} mouseInteraction={false} />
+            <LaserFlow surfaceRef={screen} beamPosition={0.5} color="#8f9bff" intensity={1.05} flare={0.9} spread={1} spill={0.7} fog={0.12} dust={1} mouseInteraction={false} theme={theme} />
           </div>
           <div ref={screen} className="tz-laser-screen" role="status" aria-busy={filled < STEPS}>
             <div className="tz-laser-chrome" aria-hidden="true">

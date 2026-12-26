@@ -71,15 +71,35 @@
     transform: translateZ(0);
   }
 
+  /* The scene and the logo film are grey on black: inverting them is the light version. The ring light
+     alone is blue there; the engine draws it in the inverse colour. */
+  :root[data-theme="light"] .tz-home .bg-canvas {
+    filter: invert(1);
+  }
+
+  :root[data-theme="light"] .tz-home .tz-logo-video {
+    filter: invert(1) contrast(1.12);
+  }
+
+  :root[data-theme="light"] .tz-home .intro-wordmark,
+  :root[data-theme="light"] .tz-home .nav-brand-media {
+    mix-blend-mode: multiply;
+  }
+
+  /* The moon's rim turns black here and runs behind the sentences: a veil keeps them readable. */
+  :root[data-theme="light"] .tz-home .section-manifesto {
+    background-image: linear-gradient(to bottom, transparent, rgb(var(--void-rgb) / 0.78) 70svh);
+  }
+
   .tz-home .bg-vignette {
     position: absolute;
     inset: 0;
     pointer-events: none;
     background: radial-gradient(
       ellipse 88% 82% at 50% 46%,
-      rgba(0, 0, 0, 0) 42%,
-      rgba(0, 0, 0, 0.56) 82%,
-      rgba(0, 0, 0, 0.94) 100%
+      rgb(var(--void-rgb) / 0) 42%,
+      rgb(var(--void-rgb) / 0.56) 82%,
+      rgb(var(--void-rgb) / 0.94) 100%
     );
   }
 
@@ -98,7 +118,17 @@
     overflow: hidden;
   }
 
+  /* The phone is an object in the scene: dark in both themes. */
   .tz-home .portal-phone-frame {
+    --ink: #ffffff;
+    --ink-muted: #a1a1aa;
+    --ink-subtle: #85858f;
+    --surface-0: #000000;
+    --surface-1: #09090b;
+    --surface-2: #111114;
+    --border: #1f1f23;
+    --border-strong: #3f3f46;
+    color: var(--ink);
     position: relative;
     height: min(82%, 660px);
     aspect-ratio: 9 / 19.2;
@@ -508,7 +538,7 @@
     display: none;
     width: 100%;
     height: 100%;
-    color: #fafaf7;
+    color: var(--ink);
   }
 
   .tz-home.is-intro-rising .hero-intro {
@@ -539,8 +569,8 @@
   }
 
   .tz-home .nav.is-scrolled {
-    background-color: rgba(8, 9, 10, 0.72);
-    border-block-end-color: rgba(255, 255, 255, 0.08);
+    background-color: rgb(var(--glass-rgb) / 0.72);
+    border-block-end-color: rgb(var(--ink-rgb) / 0.08);
     -webkit-backdrop-filter: blur(20px);
     backdrop-filter: blur(20px);
   }
@@ -603,7 +633,7 @@
     width: auto;
     flex-shrink: 0;
     display: block;
-    color: #fafaf7;
+    color: var(--ink);
   }
 
   .tz-home .nav-brand-media {
@@ -629,7 +659,7 @@
   .tz-home .lnk-btn {
     font-family: var(--font-body);
     font-size: 0.875rem;
-    color: #8a8f98;
+    color: var(--ink-quiet);
     cursor: pointer;
     transition:
       color 160ms var(--ease-out),
@@ -651,7 +681,7 @@
     content: "";
     inline-size: 1px;
     block-size: 1rem;
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: rgb(var(--ink-rgb) / 0.12);
   }
 
   .tz-home .nav-actions {
@@ -688,19 +718,19 @@
 
   .tz-home .btn,
   .tz-home .btn-nav {
-    background-color: #e5e5e6;
-    color: #08090a;
+    background-color: var(--pill);
+    color: var(--pill-ink);
     box-shadow:
       0 3px 2px rgba(0, 0, 0, 0.04),
       0 1px 1px rgba(0, 0, 0, 0.08);
   }
 
   .tz-home .btn2 {
-    background-color: rgba(255, 255, 255, 0.05);
-    color: #f7f8f8;
+    background-color: rgb(var(--ink-rgb) / 0.05);
+    color: var(--ink-soft);
     box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.06),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      inset 0 0 0 1px rgb(var(--ink-rgb) / 0.06),
+      inset 0 1px 0 rgb(var(--ink-rgb) / 0.05);
     -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
   }
@@ -723,7 +753,7 @@
   .tz-home .btn:disabled,
   .tz-home .btn-nav:disabled,
   .tz-home .btn2:disabled {
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: rgb(var(--ink-rgb) / 0.05);
     color: var(--ink-subtle);
     box-shadow: none;
     cursor: not-allowed;
@@ -790,7 +820,7 @@
     padding-block-start: calc(5.5rem + env(safe-area-inset-top));
     padding-block-end: max(var(--space-4), env(safe-area-inset-bottom));
     padding-inline: var(--space-3);
-    background-color: rgba(0, 0, 0, 0.92);
+    background-color: rgb(var(--void-rgb) / 0.92);
     -webkit-backdrop-filter: blur(24px);
     backdrop-filter: blur(24px);
     display: flex;
@@ -1011,7 +1041,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    text-shadow: 0 1px 18px rgba(0, 0, 0, 0.85);
+    text-shadow: 0 1px 18px rgb(var(--void-rgb) / 0.85);
     will-change: transform, opacity;
   }
 
@@ -1527,7 +1557,7 @@
     background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.72));
     font-family: var(--font-body);
     font-size: 0.875rem;
-    color: var(--ink);
+    color: #fff;
   }
 
   @media (max-width: 860px) {
@@ -1560,7 +1590,7 @@
   /* ---- Who it is for: four rows on hairlines, each a link into the request ---- */
   .tz-home .section-segments {
     position: relative;
-    background-color: rgba(0, 0, 0, 0.94);
+    background-color: rgb(var(--void-rgb) / 0.94);
     padding-block: var(--space-16) var(--space-8);
   }
 
@@ -1658,7 +1688,7 @@
   /* ---- Plans: one comparison table on hairlines; on phones the tabs pick one column ---- */
   .tz-home .section-plans {
     position: relative;
-    background-color: rgba(0, 0, 0, 0.94);
+    background-color: rgb(var(--void-rgb) / 0.94);
     padding-block: var(--space-12) var(--space-8);
   }
 
@@ -1688,8 +1718,8 @@
     gap: 0.125rem;
     padding: 0.1875rem;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.05);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    background: rgb(var(--ink-rgb) / 0.05);
+    box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.06);
   }
 
   .tz-home .mode-switch-btn {
@@ -1699,18 +1729,18 @@
     font-family: var(--font-sans);
     font-weight: 500;
     font-size: 0.8125rem;
-    color: #8a8f98;
+    color: var(--ink-quiet);
     transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
   }
 
   .tz-home .mode-switch-btn[aria-pressed="true"] {
-    background: #e5e5e6;
-    color: #08090a;
+    background: var(--pill);
+    color: var(--pill-ink);
   }
 
   @media (hover: hover) {
     .tz-home .mode-switch-btn[aria-pressed="false"]:hover {
-      color: #f7f8f8;
+      color: var(--ink-soft);
     }
   }
 
@@ -1852,7 +1882,7 @@
   }
 
   .tz-home .plans-table tbody td {
-    color: #5c5c66;
+    color: var(--ink-off);
   }
 
   .tz-home .plans-table tbody td[data-has],
@@ -1871,7 +1901,7 @@
   .tz-home .plan-row-note {
     display: block;
     font-size: 0.8125rem;
-    color: #7a7a85;
+    color: var(--ink-note);
   }
 
   .tz-home .plans-enterprise {
@@ -1907,8 +1937,8 @@
       margin-block-start: var(--space-4);
       padding: 0.25rem;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.05);
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      background: rgb(var(--ink-rgb) / 0.05);
+      box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.06);
     }
 
     .tz-home .plans-tab {
@@ -1918,13 +1948,13 @@
       font-family: var(--font-sans);
       font-weight: 500;
       font-size: 0.875rem;
-      color: #8a8f98;
+      color: var(--ink-quiet);
       transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
     }
 
     .tz-home .plans-tab[aria-pressed="true"] {
-      background: #e5e5e6;
-      color: #08090a;
+      background: var(--pill);
+      color: var(--pill-ink);
     }
 
     .tz-home .plans-table {
@@ -1991,7 +2021,7 @@
   /* ---- The page ends on the footer ---- */
   .tz-home .section-end {
     position: relative;
-    background-color: rgba(0, 0, 0, 0.94);
+    background-color: rgb(var(--void-rgb) / 0.94);
     padding-block-start: var(--space-8);
   }
 
@@ -2000,9 +2030,9 @@
     position: relative;
     background: linear-gradient(
       180deg,
-      rgba(0, 0, 0, 0.94) 0%,
-      rgba(0, 0, 0, 0.46) 38%,
-      rgba(0, 0, 0, 0.92) 100%
+      rgb(var(--void-rgb) / 0.94) 0%,
+      rgb(var(--void-rgb) / 0.46) 38%,
+      rgb(var(--void-rgb) / 0.92) 100%
     );
     padding-block-start: var(--space-16);
   }
@@ -2215,7 +2245,7 @@
     padding: 0.75rem 0.9rem;
     border: 1px solid var(--border);
     border-radius: var(--radius-sharp);
-    background-color: rgba(255, 255, 255, 0.025);
+    background-color: rgb(var(--ink-rgb) / 0.025);
     transition:
       transform 200ms var(--ease-out),
       border-color 200ms var(--ease-out),
@@ -2233,12 +2263,12 @@
 
   .tz-home .deliverable-plane[data-layer="2"] {
     transform: translate3d(0, 0, 32px);
-    border-color: rgba(255, 255, 255, 0.42);
+    border-color: rgb(var(--ink-rgb) / 0.42);
   }
 
   .tz-home .deliverable-plane[data-layer="3"] {
     transform: translate3d(0, 0, 44px);
-    border-color: rgba(255, 255, 255, 0.56);
+    border-color: rgb(var(--ink-rgb) / 0.56);
   }
 
   .tz-home .plane-label {
@@ -2262,12 +2292,12 @@
   .tz-home .plane-slot {
     block-size: 0.375rem;
     border-radius: 1px;
-    background-color: rgba(255, 255, 255, 0.24);
+    background-color: rgb(var(--ink-rgb) / 0.24);
   }
 
   .tz-home .deliverable-plane[data-layer="2"] .plane-slot,
   .tz-home .deliverable-plane[data-layer="3"] .plane-slot {
-    background-color: rgba(255, 255, 255, 0.72);
+    background-color: rgb(var(--ink-rgb) / 0.72);
   }
 
   .tz-home .foot-call {
@@ -2286,7 +2316,7 @@
     font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
     line-height: 1.05;
     letter-spacing: -0.02em;
-    color: #f7f8f8;
+    color: var(--ink-soft);
     text-wrap: balance;
   }
 
@@ -2294,7 +2324,7 @@
     font-family: var(--font-body);
     font-size: 1.0625rem;
     line-height: 1.5;
-    color: #8a8f98;
+    color: var(--ink-quiet);
     max-inline-size: 34rem;
     text-wrap: pretty;
   }
@@ -2308,7 +2338,7 @@
   }
 
   .tz-home .foot {
-    border-block-start: 1px solid rgba(255, 255, 255, 0.08);
+    border-block-start: 1px solid rgb(var(--ink-rgb) / 0.08);
   }
 
   .tz-home .foot-inner {
@@ -2334,7 +2364,7 @@
     font-family: var(--font-body);
     font-size: 0.875rem;
     line-height: 1.5;
-    color: #8a8f98;
+    color: var(--ink-quiet);
     max-inline-size: 18rem;
   }
 
@@ -2343,7 +2373,7 @@
     font-size: 0.875rem;
     font-weight: 500;
     letter-spacing: 0;
-    color: #f7f8f8;
+    color: var(--ink-soft);
     margin-block-end: 1rem;
   }
 
@@ -2362,7 +2392,7 @@
     font-family: var(--font-body);
     font-size: 0.875rem;
     line-height: 1.35;
-    color: #8a8f98;
+    color: var(--ink-quiet);
     transition: color 160ms var(--ease-out);
   }
 
@@ -2374,12 +2404,12 @@
     margin-block-start: var(--space-8);
     font-family: var(--font-body);
     font-size: 0.8125rem;
-    color: #62666d;
+    color: var(--ink-faint);
   }
 
   .tz-home .foot-base .lnk-btn {
     font-size: 0.8125rem;
-    color: #62666d;
+    color: var(--ink-faint);
   }
 
   @media (max-width: 860px) {
@@ -2399,25 +2429,25 @@
   @media (hover: hover) and (pointer: fine) {
     .tz-home .lnk:hover,
     .tz-home .lnk-btn:hover {
-      color: #f7f8f8;
+      color: var(--ink-soft);
     }
 
     .tz-home .nav-links .lnk:hover {
-      background-color: rgba(255, 255, 255, 0.05);
+      background-color: rgb(var(--ink-rgb) / 0.05);
     }
 
     .tz-home .btn:hover:not(:disabled),
     .tz-home .btn-nav:hover:not(:disabled) {
-      background-color: #ffffff;
+      background-color: var(--pill-hover);
     }
 
     .tz-home .btn2:hover:not(:disabled) {
-      background-color: rgba(255, 255, 255, 0.09);
+      background-color: rgb(var(--ink-rgb) / 0.09);
     }
 
     .tz-home .foot-col a:hover,
     .tz-home .foot-base .lnk-btn:hover {
-      color: #f7f8f8;
+      color: var(--ink-soft);
     }
 
     .tz-home .engage-tab:hover:not([aria-selected="true"]) {
@@ -2499,7 +2529,7 @@
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
       border: none;
-      border-inline-start: 1px solid rgba(255, 255, 255, 0.26);
+      border-inline-start: 1px solid rgb(var(--ink-rgb) / 0.26);
       pointer-events: none;
       will-change: transform;
     }

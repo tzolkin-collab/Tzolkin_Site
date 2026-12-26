@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { RegionMenu } from "@/components/layout/RegionMenu";
 import { LeadForm } from "@/components/lead/LeadForm";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
 import { base, type Locale } from "@/i18n/home";
 import { startCopy } from "@/i18n/start";
@@ -25,6 +26,7 @@ export function StartView({ locale, segment, plan }: { locale: Locale; segment?:
           <Link href={base[locale] || "/"} className="tz-step-quiet tz-focus-ring max-sm:hidden">
             {t.back}
           </Link>
+          <ThemeToggle locale={locale} />
           <RegionMenu locale={locale} path="/start" />
         </div>
       </header>

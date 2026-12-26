@@ -92,7 +92,7 @@ export default function DesignSystemPage() {
               href="/"
               className="tz-wordmark inline-flex items-center gap-2.5 text-sm text-[var(--ink)] tz-focus-ring"
             >
-              <TzolkinLogo className="h-4 w-auto shrink-0 text-[#FAFAF7]" />
+              <TzolkinLogo className="h-4 w-auto shrink-0 text-[var(--ink)]" />
               <span>TZOLKIN</span>
             </Link>
             <TelemetryTag tone="muted">SPEC // v1.0 LOCKED</TelemetryTag>
@@ -188,7 +188,7 @@ export default function DesignSystemPage() {
                     BRANDMARK · OUTFIT 200 · +0.42EM TRACKING
                   </p>
                   <div className="mt-3 flex items-center gap-3.5">
-                    <TzolkinLogo className="h-7 w-auto shrink-0 text-[#FAFAF7]" />
+                    <TzolkinLogo className="h-7 w-auto shrink-0 text-[var(--ink)]" />
                     <p className="tz-wordmark text-2xl sm:text-3xl">TZOLKIN</p>
                   </div>
                 </div>

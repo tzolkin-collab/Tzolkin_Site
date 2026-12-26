@@ -15,6 +15,7 @@ import {
   type TzolkinEngineController,
 } from "@/lib/tzolkin-engine";
 import { RegionMenu } from "@/components/layout/RegionMenu";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
 import { base, homeCopy, type Locale } from "@/i18n/home";
 import "@/app/tzolkin-home.css";
@@ -338,6 +339,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
           </nav>
 
           <div className="nav-actions">
+            <ThemeToggle locale={locale} />
             <RegionMenu locale={locale} />
             <a href={startHref} className="btn-nav tz-focus" data-cta="nav">
               {t.nav.cta}

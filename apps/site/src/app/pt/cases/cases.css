@@ -5,7 +5,7 @@
 .cs-brand { display: inline-flex; align-items: center; gap: 0.625rem; font-size: 0.875rem; }
 .cs-nav { display: flex; align-items: center; gap: 1.5rem; font-size: 0.9375rem; color: var(--ink-muted); }
 .cs-nav > a:not(.cs-btn) { padding-block: 0.625rem; }
-.cs-btn { display: inline-flex; align-items: center; justify-content: center; min-block-size: 2.75rem; padding-inline: 1.25rem; border-radius: 999px; background: #e5e5e6; color: #08090a; font-weight: 500; font-size: 1rem; line-height: 1.1; text-align: center; transition: background-color 160ms ease; }
+.cs-btn { display: inline-flex; align-items: center; justify-content: center; min-block-size: 2.75rem; padding-inline: 1.25rem; border-radius: 999px; background: var(--pill); color: var(--pill-ink); font-weight: 500; font-size: 1rem; line-height: 1.1; text-align: center; transition: background-color 160ms ease; }
 .cs-btn-sm { min-block-size: 2.5rem; padding-inline: 1rem; font-size: 0.9375rem; }
 .cs-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .cs-link { display: inline-block; padding-block: 0.5rem; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 0.35em; transition: text-decoration-color 160ms ease; }
@@ -20,6 +20,9 @@
 .cs-logos a { display: grid; gap: 0.75rem; font-family: var(--font-body); font-size: 1rem; color: var(--ink-muted); }
 .cs-logo { display: flex; align-items: center; block-size: 5rem; }
 .cs-logo img { max-inline-size: 100%; object-fit: contain; }
+/* The client logos are made for dark backgrounds; on white they print in one ink. */
+:root[data-theme="light"] .cs-logo img { filter: brightness(0); }
+:root[data-theme="light"] .cs-phones img { box-shadow: 0 0 0 1px var(--border); }
 
 .cs-open p, .cs-head p { font-family: var(--font-body); font-size: 1.1875rem; line-height: 1.55; color: var(--ink-muted); text-wrap: pretty; }
 
@@ -84,6 +87,7 @@
 .cs-foot ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 
 .cs-links { max-inline-size: 30rem; min-block-size: 100svh; margin-inline: auto; padding: 3.5rem 1.25rem 2rem; display: flex; flex-direction: column; }
+.cs-links-top { display: flex; align-items: center; justify-content: space-between; }
 .cs-links h1 { margin-block: 2.5rem 2rem; font-weight: 300; font-size: 1.875rem; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
 .cs-links-list { border-block-end: 1px solid var(--border); }
 .cs-links-list a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 5rem; padding-block: 0.875rem; border-block-start: 1px solid var(--border); }
@@ -93,7 +97,7 @@
 .cs-links-foot { margin-block-start: auto; padding-block-start: 2rem; display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
 
 @media (hover: hover) {
-  .cs-btn:hover { background: #fff; }
+  .cs-btn:hover { background: var(--pill-hover); }
   .cs-link:hover { text-decoration-color: currentColor; }
   .cs-nav > a:not(.cs-btn):hover { color: var(--ink); }
   .cs-links-list a:hover svg { color: var(--ink); }
@@ -115,5 +119,8 @@
   .cs-clips { grid-template-columns: 1fr 1fr; }
   .cs-slide p { padding: 1.125rem; }
   .cs-nav > a:not(.cs-btn) { display: none; }
+  .cs-bar { gap: 0.5rem; }
+  .cs-nav { gap: 0.25rem; }
+  .cs-btn-sm { padding-inline: 0.875rem; white-space: nowrap; }
   .cs-price .cs-btn { inline-size: 100%; }
 }

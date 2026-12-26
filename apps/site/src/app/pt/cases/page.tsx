@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import "./cases.css";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
 import { EMAIL_CONTACT, SOCIAL, whatsappLink } from "@/data/contact";
 import { OFFERS } from "@/data/offers";
@@ -65,6 +66,7 @@ export default function CasesPage() {
         <nav aria-label="Navegação principal" className="cs-nav">
           <a href="#trabalhos" className="tz-focus-ring">Trabalhos</a>
           <a href="#janeiro" className="tz-focus-ring">Preços</a>
+          <ThemeToggle locale="pt" />
           <Link href="/pt/start" className="cs-btn cs-btn-sm" data-cta="cases-nav">Fazer um pedido</Link>
         </nav>
       </header>

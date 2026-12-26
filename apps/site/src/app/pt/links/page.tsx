@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "../cases/cases.css";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
 import { EMAIL_CONTACT, SOCIAL, TECH_URL, whatsappLink } from "@/data/contact";
 
@@ -21,10 +22,13 @@ export default function LinksPage() {
   const whatsapp = whatsappLink("Oi! Vim pelas redes da Tzolkin.");
   return (
     <main className="cs cs-links">
-      <span className="tz-wordmark cs-brand">
-        <TzolkinLogo className="h-4 w-auto shrink-0" />
-        <span>TZOLKIN</span>
-      </span>
+      <div className="cs-links-top">
+        <span className="tz-wordmark cs-brand">
+          <TzolkinLogo className="h-4 w-auto shrink-0" />
+          <span>TZOLKIN</span>
+        </span>
+        <ThemeToggle locale="pt" />
+      </div>
       <h1>Criativos, atendimento e sistemas com IA para quem vende.</h1>
       <ul className="cs-links-list">
         {ITEMS.map((i) => (

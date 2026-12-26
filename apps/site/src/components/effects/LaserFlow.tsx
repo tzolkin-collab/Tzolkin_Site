@@ -383,6 +383,10 @@ void main() {
     float chroma = peak - low;
     vec3 hue = (emit - low) / max(chroma, 0.0001);
     float alpha = clamp(pow(chroma, 1.35) * 1.3, 0.0, 1.0) * 0.9;
+    // The core is pure white light, which a white page would show as a hole: paint it in the beam's colour.
+    float core = smoothstep(0.3, 0.9, low);
+    hue = mix(hue, BEAM / max(BEAM.r, max(BEAM.g, BEAM.b)) * 0.8, core);
+    alpha = max(alpha, core * 0.95);
     outColor = vec4((hue * 0.82 + 0.06) * alpha, alpha);
   } else {
     outColor = vec4(emit, peak);
