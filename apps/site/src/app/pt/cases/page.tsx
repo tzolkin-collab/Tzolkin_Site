@@ -43,13 +43,6 @@ function BrandDisc({ brand }: { brand: Brand }) {
   return <div className="cs-brand-item">{body}</div>;
 }
 
-/** The CRM screen redrawn with the example data of its training video, so it is sharp at any size. */
-const FUNNEL = [
-  { stage: "Qualificação", total: "R$ 50.500", deals: [["Implantação de IA Comercial", "Acme Corp", "R$ 28.500"], ["Mariana Costa", "Contato novo", "R$ 22.000"]] },
-  { stage: "Proposta", total: "R$ 16.000", deals: [["Diagnóstico de Eficiência", "Lopes Consultoria", "R$ 16.000"]] },
-  { stage: "Negociação", total: "R$ 61.500", deals: [["Treinamento AI Culture", "Grupo Vértice", "R$ 42.000"], ["Estruturação de Funil", "Clínica Bem Viver", "R$ 19.500"]] },
-];
-
 const CLIPS = ["Sérum pingando do conta-gotas", "Tênis de corrida espirrando água", "Café servido no copo", "Cápsula verde na água", "Lente de câmera", "Casa iluminada ao anoitecer"];
 
 export default function CasesPage() {
@@ -110,51 +103,6 @@ export default function CasesPage() {
               </li>
             ))}
           </Carousel>
-        </section>
-
-        <section className="cs-case" aria-labelledby="por-dentro">
-          <div className="cs-head">
-            <h2 id="por-dentro">Por dentro do que a gente entrega</h2>
-          </div>
-          <div className="cs-pair">
-            <div>
-              <h3>O contato sai do site e entra no funil</h3>
-              <p>No CRM da Kalidash, a equipe vê em que etapa cada oportunidade está e quanto ela vale.</p>
-            </div>
-            <figure>
-              <div className="cs-funnel">
-                {FUNNEL.map((f) => (
-                  <div key={f.stage}>
-                    <p className="cs-stage-name"><span>{f.stage}</span><span className="tz-tabular">{f.total}</span></p>
-                    <ul>
-                      {f.deals.map(([title, who, value]) => (
-                        <li key={title}><strong>{title}</strong><span>{who}</span><span className="tz-tabular">{value}</span></li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-              <figcaption>Tela do CRM redesenhada para leitura, com dados de exemplo.</figcaption>
-            </figure>
-          </div>
-          <div className="cs-sub">
-            <h3>A IA não muda o que foi aprovado</h3>
-            <p>Na ferramenta da Assinatura, cada palavra do slide é comparada com o texto aprovado antes de sair.</p>
-          </div>
-          <figure className="cs-check">
-            <div className="cs-check-body">
-              <div className="cs-approved">
-                <p>Texto aprovado</p>
-                <blockquote>Café de torra <mark>clara</mark>, embalado no dia do pedido.</blockquote>
-              </div>
-              <div className="cs-slide">
-                <p>Café de torra <mark>escura</mark>, embalado no dia do pedido.</p>
-                <Image src="/reels/hero/hero-photo-07.jpg" alt="" width={900} height={1600} sizes="(max-width: 900px) 40vw, 300px" />
-              </div>
-            </div>
-            <p className="cs-verdict"><strong>Uma palavra diferente.</strong> O slide não publica nem exporta até alguém corrigir.</p>
-            <figcaption>Demonstração do funcionamento, com marca fictícia.</figcaption>
-          </figure>
         </section>
 
         <section className="cs-bleed cs-case" aria-labelledby="case-pecas">
