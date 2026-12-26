@@ -40,7 +40,7 @@ export function Footer() {
       id="contact"
       className="bg-background text-foreground pt-24 pb-8 px-6 md:px-12 relative overflow-hidden transition-colors duration-300 border-t border-border"
     >
-      <div className="max-w-[1200px] mx-auto">
+      <div className="max-w-[1520px] mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 mb-10">
           {/* Brand & CTA Section */}
           <div className="md:col-span-6">

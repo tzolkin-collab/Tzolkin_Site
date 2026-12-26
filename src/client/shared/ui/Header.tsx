@@ -116,7 +116,7 @@ export function Header() {
           className="pointer-events-none absolute left-0 top-0 h-[0.8px] w-full origin-left bg-[#ff2a2a] shadow-[0_0_6px_1px_rgba(255,42,42,0.85),0_0_14px_2px_rgba(255,42,42,0.45)]"
           style={{ scaleX: scrollYProgress }}
         />
-        <div className="px-6 md:px-12 max-w-[1296px] mx-auto flex justify-between items-center gap-8">
+        <div className="px-6 md:px-12 max-w-[1616px] mx-auto flex justify-between items-center gap-8">
           {/* Logo — Futuristic Geometric Monolith */}
           <Link
             href="/"

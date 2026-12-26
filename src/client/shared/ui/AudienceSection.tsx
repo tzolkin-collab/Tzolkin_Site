@@ -33,7 +33,7 @@ const AUDIENCES = [
 export function AudienceSection() {
   return (
     <section id="para-quem" aria-labelledby="para-quem-title" className="bg-background pt-16 md:pt-24">
-      <div className="mx-auto max-w-[1296px] px-6 md:px-12">
+      <div className="mx-auto max-w-[1616px] px-6 md:px-12">
         <SectionHeader id="para-quem-title" title="Você vende serviço ou produto?" muted="Nos dois casos, a venda começa na conversa." />
         <div className="mt-10 grid gap-6 md:mt-12 md:grid-cols-2">
           {AUDIENCES.map((a) => (

@@ -39,7 +39,7 @@ const LINKS = [
 export function FounderSection() {
   return (
     <section id="about" aria-labelledby="about-title" className="bg-background py-16 text-foreground md:py-24">
-      <div className="mx-auto max-w-[1296px] px-6 md:px-12">
+      <div className="mx-auto max-w-[1616px] px-6 md:px-12">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}

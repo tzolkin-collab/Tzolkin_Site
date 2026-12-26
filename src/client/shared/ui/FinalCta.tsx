@@ -5,7 +5,7 @@ export function FinalCta() {
   return (
     <section aria-labelledby="final-cta-title" className="bg-background px-6 pb-20 pt-4 md:px-12 md:pb-28">
       <div
-        className="relative mx-auto max-w-[1200px] overflow-hidden rounded-3xl bg-neutral-950 px-8 py-16 text-neutral-50 md:px-16 md:py-24"
+        className="relative mx-auto max-w-[1520px] overflow-hidden rounded-3xl bg-neutral-950 px-8 py-16 text-neutral-50 md:px-16 md:py-24"
       >
         <div
           aria-hidden="true"

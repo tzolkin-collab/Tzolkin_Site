@@ -50,7 +50,7 @@ function Section({
 }) {
   return (
     <section aria-labelledby={id} className={`border-t border-border px-6 py-20 md:px-12 md:py-24 ${TONE[tone]}`}>
-      <div className="mx-auto max-w-[1200px]">
+      <div className="mx-auto max-w-[1520px]">
         <SectionHeader id={id} eyebrow={eyebrow} title={title} muted={muted} description={description} />
         <div className="mt-10 md:mt-12">{children}</div>
       </div>
@@ -87,7 +87,7 @@ export function CrmIaPage() {
       <Header />
       <main>
         <section className="relative overflow-hidden px-6 pb-20 pt-32 md:px-12 md:pb-24 md:pt-40">
-          <div className="relative mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-x-12 lg:gap-y-8">
+          <div className="relative mx-auto grid max-w-[1520px] gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-x-12 lg:gap-y-8">
             <div className="lg:col-span-2">
               <p className="mb-4 text-sm font-semibold tracking-wide text-brand">Site com CRM · para quem vende serviço</p>
               <h1 className="text-[2.25rem] font-semibold leading-[1.08] tracking-tight text-balance md:text-5xl lg:text-[3.3rem]">
@@ -209,7 +209,7 @@ export function CrmIaPage() {
         </Section>
 
         <section aria-labelledby="cta-final" className="border-t border-border bg-muted/50 px-6 py-20 md:px-12 md:py-24">
-          <div className="mx-auto max-w-[1200px]">
+          <div className="mx-auto max-w-[1520px]">
             <h2 id="cta-final" className="max-w-3xl text-3xl font-semibold leading-[1.1] tracking-tight text-balance md:text-5xl">
               Quantos orçamentos estão sem retorno hoje? <span className="text-muted-foreground">Vamos olhar juntos.</span>
             </h2>

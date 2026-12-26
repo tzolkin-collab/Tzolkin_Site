@@ -20,7 +20,7 @@ interface LogoMarqueeProps {
  */
 export function LogoMarquee({ items }: LogoMarqueeProps) {
   return (
-    <div className="mx-auto max-w-[1296px] px-6 py-10 md:px-12 md:py-12">
+    <div className="mx-auto max-w-[1616px] px-6 py-10 md:px-12 md:py-12">
       <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-8 sm:gap-x-10">
         {items.map((item) => (
           <li key={item.name} className="relative h-9 w-24 sm:w-28 md:h-11 md:w-32">

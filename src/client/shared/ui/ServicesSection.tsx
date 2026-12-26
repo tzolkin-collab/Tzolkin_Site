@@ -56,17 +56,17 @@ export function ServicesContent({ active, onSelect }: { active: number; onSelect
   return (
     <>
       {/* desktop: a demonstração dentro da laje (52% da tela, que é do palco) */}
-      <div className="absolute inset-y-0 right-0 hidden w-[52%] xl:block">
-        <div className="absolute inset-0 flex items-center pl-6 pr-[max(1.5rem,calc((100vw-1200px)/2))]" aria-live="polite">
-          <FitBox center className="!flex-none h-[min(700px,calc(100svh-120px))] w-full">
+      <div className="absolute inset-y-0 right-0 hidden w-[58%] xl:block">
+        <div className="absolute inset-0 flex items-center pl-6 pr-[max(1.5rem,calc((100vw-1520px)/2))]" aria-live="polite">
+          <FitBox center base={app.slug === 'agentes-ia' ? 1.12 : 1} className="!flex-none h-[min(700px,calc(100svh-120px))] w-full">
             <div key={app.slug} className="overflow-hidden rounded-lg">
               <Preview />
             </div>
           </FitBox>
         </div>
       </div>
-      <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1296px] flex-1 flex-col px-6 md:px-12 xl:grid xl:flex-none xl:grid-cols-12 xl:items-center xl:gap-0">
-          <div className="max-md:[&_h2]:text-[24px] max-md:[&_h2]:leading-[1.15] xl:col-span-6 xl:pr-16">
+      <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1616px] flex-1 flex-col px-6 md:px-12 xl:grid xl:flex-none xl:grid-cols-12 xl:items-center xl:gap-0">
+          <div className="max-md:[&_h2]:text-[24px] max-md:[&_h2]:leading-[1.15] xl:col-span-5 xl:pr-6 xl:max-2xl:[&_h2]:text-[40px] 2xl:pr-12">
             <SectionHeader id="aplicacoes-title" eyebrow="Aplicações" title="O que montamos para você vender e atender melhor" />
 
             {/* acordeão: a aplicação ativa abre sem empurrar a página */}

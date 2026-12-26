@@ -46,7 +46,7 @@ export function EcommerceSection() {
     >
       <div className="sticky top-0 flex h-[100lvh] flex-col overflow-hidden pb-[calc(100lvh-100svh+3rem)] pt-[72px] xl:justify-center xl:py-0">
         {/* cunha de cor no fundo da seção, encostada na borda de baixo, em qualquer tela */}
-        <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1296px] flex-1 flex-col px-6 md:px-12 xl:grid xl:flex-none xl:grid-cols-12 xl:items-center xl:gap-0">
+        <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1616px] flex-1 flex-col px-6 md:px-12 xl:grid xl:flex-none xl:grid-cols-12 xl:items-center xl:gap-0">
           <div className="xl:col-span-4 xl:pr-10">
             <h2 id="ecommerce-title" className="text-[1.65rem] font-semibold leading-[1.05] tracking-[-0.035em] md:text-4xl xl:text-5xl xl:leading-[1.03]">
               Sua loja online, do produto ao pedido.

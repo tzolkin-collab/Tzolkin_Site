@@ -52,7 +52,7 @@ export function LandingPage() {
       <section ref={heroRef} data-hero-pin className="relative h-[300svh] bg-background lg:h-[280vh]">
       <div className="sticky top-0 relative h-[100lvh] overflow-clip px-6 pt-24 md:px-12 md:pt-32 lg:flex lg:h-screen lg:items-center lg:pb-10 lg:pt-24">
         <HeroBackground />
-        <div className="relative mx-auto grid w-full max-w-[1200px] grid-cols-[minmax(0,1fr)] items-center gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
+        <div className="relative mx-auto grid w-full max-w-[1520px] grid-cols-[minmax(0,1fr)] items-center gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           <div id="hero-copy" className="origin-top will-change-[opacity,transform]">
             <p className="mb-6 inline-flex items-center py-1 text-xs font-medium text-muted-foreground">
               Atendimento, site e CRM para quem vende
@@ -94,7 +94,7 @@ export function LandingPage() {
 
       {/* Cases (inclui as parcerias) */}
       <section id="cases" aria-labelledby="cases-title" className="overflow-x-clip bg-background pb-16 pt-16 md:pb-20 md:pt-24">
-        <div className="mx-auto max-w-[1296px] px-6 md:px-12">
+        <div className="mx-auto max-w-[1616px] px-6 md:px-12">
           <SectionHeader id="cases-title" eyebrow="Cases" title="Projetos em que" muted="já atuamos." />
           <div className="mt-10 md:mt-12">
             <PortfolioCarousel projects={allProjects} />

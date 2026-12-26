@@ -13,7 +13,7 @@ const ctaBase =
 export function PricingSection() {
   return (
     <section id="como-contratar" aria-labelledby="como-contratar-title" className="bg-background py-16 md:py-24">
-      <div className="mx-auto max-w-[1296px] px-6 md:px-12">
+      <div className="mx-auto max-w-[1616px] px-6 md:px-12">
         <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
           <SectionHeader
             id="como-contratar-title"

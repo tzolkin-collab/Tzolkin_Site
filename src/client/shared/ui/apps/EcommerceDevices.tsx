@@ -304,7 +304,7 @@ export function DeviceStage({ mac, phone, label }: { mac: ReactNode; phone: Reac
   return (
     <div role="group" aria-label={label}>
       <div className="flex justify-center md:hidden">{phone}</div>
-      <div ref={ref} className="hidden min-h-0 w-full md:block" style={{ aspectRatio: `${STAGE_W} / ${STAGE_H}`, maxWidth: STAGE_W }}>
+      <div ref={ref} className="ml-auto hidden min-h-0 w-full md:block" style={{ aspectRatio: `${STAGE_W} / ${STAGE_H}`, maxWidth: STAGE_W }}>
         <div className="relative origin-top-left" style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}>
           <div className="absolute left-0 top-0">{mac}</div>
           <div className="absolute right-0 top-[70px]">{phone}</div>
