@@ -1,5 +1,6 @@
 import type { Entry } from "@/lib/lead";
 import type { Feature, Mode, PlanId } from "@/lib/plans";
+import type { ServiceId } from "./services";
 
 export type Locale = "en" | "pt";
 /** Where each language lives: English at the root, Portuguese under /pt. */
@@ -22,7 +23,7 @@ export interface HomeCopy {
   /** The videos by type. `id` is the file in public/cases (criativo-<id>). */
   pieces: { title: string; lead: string; items: { id: string; name: string; who: string }[]; all: string; play: string; pause: string };
   /** What the client stops doing, and what happens instead. Only what plans and /faq already promise. */
-  relief: { title: string; items: { before: string; now: string }[] };
+  relief: { title: string; items: { before: string; now: string; link?: { service: ServiceId; label: string } }[] };
   steps: { title: string; items: { name: string; body: string }[]; faq: string };
   /** Who the studio works for. Each row opens the request form already on that path. */
   segments: { title: string; lead: string; go: string; rows: Record<Entry, { name: string; line: string }> };
@@ -111,12 +112,12 @@ const en: HomeCopy = {
     all: "", play: "Play", pause: "Pause",
   },
   relief: {
-    title: "What you no longer have to do",
+    title: "What stops being your job",
     items: [
-      { before: "Book a filming day", now: "The video is made with AI and finished by our editors." },
-      { before: "Run the same ad all month", now: "On monthly plans, you get new videos every week." },
-      { before: "Pay for every change", now: "You tell us what to change and we adjust it for free." },
-      { before: "Open each network to check the numbers", now: "Instagram, Meta and Google show up together in one app." },
+      { before: "Filming", now: "We create professional clones, with different settings and outfits.", link: { service: "clone", label: "See how the clone works" } },
+      { before: "Keeping new ads coming", now: "We produce in volume for stores and offers that need paid traffic." },
+      { before: "Editing", now: "Sped up by AI and checked by a person. Changes are free.", link: { service: "edit", label: "See how editing works" } },
+      { before: "Opening one dashboard per network", now: "Meta, Instagram and TikTok are in a single app. It alerts you when something happens and can be connected to AI agents and other apps." },
     ],
   },
   steps: {
@@ -263,12 +264,12 @@ const pt: HomeCopy = {
     all: "Ver todos os vídeos", play: "Reproduzir", pause: "Pausar",
   },
   relief: {
-    title: "O que você não precisa mais fazer",
+    title: "O que deixa de ser trabalho seu",
     items: [
-      { before: "Marcar dia de gravação", now: "O vídeo é feito com IA e finalizado pelos nossos editores." },
-      { before: "Repetir o mesmo anúncio o mês inteiro", now: "Nos planos mensais, você recebe vídeos novos toda semana." },
-      { before: "Pagar por cada alteração", now: "Você diz o que mudar e a gente ajusta sem cobrar." },
-      { before: "Entrar em cada rede para ver os números", now: "Instagram, Meta e Google aparecem juntos em um app só." },
+      { before: "Gravação", now: "Criamos clones profissionais, com diferentes cenários e roupas.", link: { service: "clone", label: "Ver como funciona o clone" } },
+      { before: "Criar esteira de criativos", now: "Produzimos em volume para lojas e ofertas que precisam de tráfego pago." },
+      { before: "Edição", now: "Acelerada por IA e verificada por uma pessoa. As alterações são grátis.", link: { service: "edit", label: "Ver como funciona a edição" } },
+      { before: "Abrir um painel para cada rede", now: "Meta, Instagram e TikTok ficam em um app só. Ele avisa quando algo acontece e pode ser integrado a agentes de IA e a outros aplicativos." },
     ],
   },
   steps: {

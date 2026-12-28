@@ -50,6 +50,7 @@ export function HomeStory({ locale }: { locale: Locale }) {
             <li key={r.before}>
               <h3>{r.before}</h3>
               <p>{r.now}</p>
+              {r.link && <a href={`${base[locale]}/services#${r.link.service}`} className="st-more tz-focus-ring" data-cta={`relief-${r.link.service}`}>{r.link.label}</a>}
             </li>
           ))}
         </ul>
