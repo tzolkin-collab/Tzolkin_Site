@@ -190,6 +190,7 @@ export function mountTzolkinEngine(
     heroCurrent: 0,
     heroRaw: 0,
     tunnelTarget: 0,
+    theatreLeave: 0,
     tunnelCurrent: 0,
     manifestoTarget: 0,
     manifestoCurrent: 0,
@@ -565,6 +566,8 @@ export function mountTzolkinEngine(
       const rect = tunnelSection.getBoundingClientRect();
       const travel = Math.max(1, rect.height - window.innerHeight);
       state.tunnelTarget = clamp01(-rect.top / travel);
+      // 0 while the phone section is pinned, 1 once it has scrolled a whole screen up.
+      state.theatreLeave = clamp01(1 - rect.bottom / Math.max(1, window.innerHeight));
     }
     if (manifestoSection) {
       const rect = manifestoSection.getBoundingClientRect();
@@ -783,11 +786,10 @@ export function mountTzolkinEngine(
 
     const panRaw = smoothstep(0.74, 0.96, portalProgress);
     const theatreEase = state.reducedMotion ? panRaw : easeBezierSmooth(panRaw);
-    const theatreExit = easeBezierSmooth(clamp01((tunnelP - 0.88) / 0.11));
+    const theatreExit = smoothstep(0.45, 0.95, state.theatreLeave);
     const camZoom = 1.0;
     const halfAspect = (window.innerWidth / cssMinDim) * 0.5;
-    // When the phone leaves, the camera comes back to the centre: the water and the light fill the screen again
-    // instead of going dark, and the next section rises over them.
+    // The phone scrolls away with its section, so the next one is already rising below it.
     const panX = (halfAspect + ringRadiusP * 0.28) * theatreEase * (1 - theatreExit);
 
     if (!portalPhoneStage || !portalPhoneFrame) {
@@ -836,7 +838,7 @@ export function mountTzolkinEngine(
     }
     portalPhoneStage.style.opacity = phoneOp.toFixed(3);
 
-    const textScrollP = clamp01((tunnelP - 0.14) / 0.72);
+    const textScrollP = clamp01((tunnelP - 0.14) / 0.8);
 
     if (state.phoneScrollSyncMobile !== isMobile) {
       state.phoneScrollSyncMobile = isMobile;
@@ -989,8 +991,8 @@ export function mountTzolkinEngine(
     const offsetY = isMobile
       ? -rigY * cssMinDim * (1 - theatreEase) +
         12 * theatreEase -
-        theatreExit * 28
-      : -rigY * cssMinDim * (1 - theatreEase) - theatreExit * 36;
+        state.theatreLeave * vh
+      : -rigY * cssMinDim * (1 - theatreEase) - state.theatreLeave * vh;
     const curScale = baseScale + (theatreScale - baseScale) * theatreEase;
 
     portalPhoneFrame.style.transform = `translate3d(${offsetX.toFixed(1)}px, ${offsetY.toFixed(1)}px, 0) scale(${curScale.toFixed(4)})`;
@@ -1021,10 +1023,9 @@ export function mountTzolkinEngine(
         : easeBezierOut(clamp01((theatreEase - 0.32) / 0.64));
       const panelOp = isPhoneStageActive ? panelEnter * (1 - theatreExit) : 0;
       const panelX = state.reducedMotion ? 0 : (1 - panelEnter) * 48;
-      const panelY = state.reducedMotion ? 0 : -theatreExit * 28;
       theatrePanel.style.visibility = panelOp <= 0.004 ? "hidden" : "visible";
       theatrePanel.style.opacity = panelOp.toFixed(3);
-      theatrePanel.style.transform = `translate3d(${panelX.toFixed(1)}px, ${panelY.toFixed(1)}px, 0)`;
+      theatrePanel.style.transform = `translate3d(${panelX.toFixed(1)}px, 0, 0)`;
     }
 
     return { rigY, camZoom, panX };
@@ -2238,7 +2239,7 @@ export function mountTzolkinEngine(
     const isPortalActive = heroPortalBgOp >= engageBgOp;
     const isPhoneStageActive =
       state.heroCurrent > 0.45 &&
-      state.tunnelCurrent < 0.98 &&
+      state.theatreLeave < 1 &&
       state.manifestoCurrent < 0.12;
     const { rigY, camZoom, panX } = updatePortalPhone(
       portalProgress,
@@ -2246,7 +2247,7 @@ export function mountTzolkinEngine(
       isPhoneStageActive,
       dt
     );
-    const phoneExit = easeBezierSmooth(clamp01((state.tunnelCurrent - 0.88) / 0.11));
+    const phoneExit = smoothstep(0.45, 0.95, state.theatreLeave);
     if (bgEngine && combinedBgOp > 0.005) {
       if (isPortalActive) {
         bgEngine.onRender(

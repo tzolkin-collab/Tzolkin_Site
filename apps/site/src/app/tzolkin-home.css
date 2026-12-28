@@ -1469,6 +1469,8 @@
     position: relative;
     z-index: 4;
     min-block-size: 260svh;
+    /* Closer to the phone section: these lines enter while the phone is still leaving. */
+    margin-block-start: -14svh;
     background: transparent;
   }
 
