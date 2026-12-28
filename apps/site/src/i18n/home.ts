@@ -14,7 +14,7 @@ export interface HomeCopy {
   hero: { kicker: string; title: string; lead: string; cta: string; feed: string; title2: string; lead2: string };
   aria: { theatre: string; thesis: string };
   /** One entry per reel in HERO_PHONE_REELS, same order. */
-  reels: { caption: string }[];
+  reels: { caption: string; src?: string; poster?: string }[];
   manifesto: string[];
   /** Captions of the three stills under the first sentence. */
   proofLabels: string[];
@@ -73,13 +73,13 @@ const en: HomeCopy = {
   },
   aria: { theatre: "Examples of our work", thesis: "How we work" },
   reels: [
-    { caption: "Product photo for a skincare store." },
-    { caption: "Product photo for a running shoe launch." },
-    { caption: "Short action video to open an ad." },
+    { caption: "The building goes up floor by floor." },
+    { caption: "The salesperson shows the rings up close." },
+    { caption: "Why a brand needs a content strategy.", src: "/cases/criativo-marca.mp4", poster: "/cases/criativo-marca.webp" }, // the burger video has Portuguese text
     { caption: "An agent presents a new development." },
-    { caption: "Product video with studio lighting." },
-    { caption: "An AI scene no camera could film." },
-    { caption: "Drink photo for a café or restaurant." },
+    { caption: "Toothpaste, in the morning routine." },
+    { caption: "A cartoon made with AI." },
+    { caption: "A character created with AI tells the story." },
   ],
   manifesto: [
     "We make a video of your property, a creative for your store, or a campaign for your restaurant.", // YOUTUBE: a video for your YouTube channel
@@ -225,13 +225,13 @@ const pt: HomeCopy = {
   },
   aria: { theatre: "Exemplos do que a gente faz", thesis: "Como a gente trabalha" },
   reels: [
-    { caption: "Foto de produto para loja de skincare." },
-    { caption: "Foto de produto para lançamento de tênis." },
-    { caption: "Vídeo curto de ação para abrir o anúncio." },
+    { caption: "O prédio sobe andar por andar." },
+    { caption: "A vendedora mostra os anéis de perto." },
+    { caption: "Hambúrguer do bairro que ninguém conhece ainda." },
     { caption: "Corretora apresenta um lançamento." },
-    { caption: "Vídeo de produto com luz de estúdio." },
-    { caption: "Cena feita com IA que câmera nenhuma filmaria." },
-    { caption: "Foto de bebida para café ou restaurante." },
+    { caption: "O creme dental entra na rotina." },
+    { caption: "Desenho animado feito com IA." },
+    { caption: "Personagem criado com IA conta a história." },
   ],
   manifesto: [
     "Fazemos um vídeo do seu imóvel, um criativo para a sua loja ou uma campanha para o seu restaurante.", // YOUTUBE: um vídeo para o seu canal no YouTube

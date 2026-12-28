@@ -119,26 +119,16 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                   data-reel-index={idx}
                   className={`ig-slide ${idx === 0 ? "is-active" : "is-queued"}`}
                 >
-                  {reel.mediaType === "image" ? (
-                    <img
-                      className="ig-video ig-photo"
-                      src={reel.src}
-                      alt={reel.title}
-                      loading="eager"
-                      decoding="async"
-                    />
-                  ) : (
-                    <video
-                      className="ig-video"
-                      src={reel.src}
-                      poster={reel.poster}
-                      muted
-                      loop
-                      playsInline
-                      preload="auto"
-                      disablePictureInPicture
-                    />
-                  )}
+                  <video
+                    className="ig-video"
+                    src={reel.src}
+                    poster={reel.poster}
+                    muted
+                    loop
+                    playsInline
+                    preload={idx === 0 ? "auto" : "none"}
+                    disablePictureInPicture
+                  />
                   <div className="ig-slide-ui">
                     <div className="ig-rail">
                       <div className="ig-rail-action">
@@ -471,8 +461,8 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                       aria-hidden={idx === 0 ? "false" : "true"}
                     >
                       {/* One promise per reel: the phone plays the work, the text says how we work. */}
-                      <h2 className="theatre-title">{t.perks.slides[idx]?.title ?? reel.title}</h2>
-                      <p className="t1 theatre-desc">{t.perks.slides[idx]?.body ?? reel.description}</p>
+                      <h2 className="theatre-title">{t.perks.slides[idx]?.title}</h2>
+                      <p className="t1 theatre-desc">{t.perks.slides[idx]?.body}</p>
                     </article>
                   ))}
                 </div>

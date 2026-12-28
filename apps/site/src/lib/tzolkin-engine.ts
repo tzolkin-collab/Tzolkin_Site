@@ -37,8 +37,6 @@ export interface TzolkinEngineController {
   destroy: () => void;
 }
 
-const HERO_REEL_INTERVAL_MS = 2000;
-const HERO_REEL_PREROLL_MS = 120;
 const HERO_REEL_SWAP_RESET_MS = 460;
 
 const CONFIG = {
@@ -203,11 +201,8 @@ export function mountTzolkinEngine(
     rigTiltCurrentY: -5,
     portalVisible: false,
     heroReelIndex: 0,
-    heroReelElapsedMs: 0,
-    heroReelPrerolled: false,
     heroReelSwapTimer: 0,
     theatreTextIndex: 0,
-    phoneScrollSyncMobile: false,
     targetY: window.scrollY || 0,
     smoothY: window.scrollY || 0,
     lastProgrammaticY: window.scrollY || 0,
@@ -692,23 +687,16 @@ export function mountTzolkinEngine(
     }
   }
 
-  function resetPortalSlides(activeIdx: number): void {
-    for (let i = 0; i < portalIgSlides.length; i += 1) {
-      const slide = portalIgSlides[i];
-      if (!slide) {
-        continue;
-      }
-      if (i === activeIdx) {
-        slide.classList.remove("is-queued", "is-exiting");
-        slide.classList.add("is-active");
-      } else {
-        slide.classList.remove("is-active", "is-exiting");
-        slide.classList.add("is-queued");
+  /** Loads the video on screen and the next one, so the swap never shows an empty phone. */
+  function warmPortalVideos(activeIdx: number): void {
+    for (const vid of portalIgVideos.slice(activeIdx, activeIdx + 2)) {
+      if (vid && vid.preload !== "auto") {
+        vid.preload = "auto";
       }
     }
   }
 
-  function syncMobilePortalSlides(activeIdx: number): void {
+  function syncPortalSlides(activeIdx: number): void {
     for (let i = 0; i < portalIgSlides.length; i += 1) {
       const slide = portalIgSlides[i];
       if (!slide) {
@@ -818,16 +806,10 @@ export function mountTzolkinEngine(
       }
       window.clearTimeout(state.heroReelSwapTimer);
       state.heroReelSwapTimer = 0;
-      state.heroReelElapsedMs = 0;
-      state.heroReelPrerolled = false;
       if (portalIgProgress) {
         portalIgProgress.style.transform = "scaleX(0)";
       }
-      if (isMobile) {
-        syncMobilePortalSlides(state.heroReelIndex);
-      } else {
-        resetPortalSlides(state.heroReelIndex);
-      }
+      syncPortalSlides(state.heroReelIndex);
       pauseAllPortalVideos();
       return { rigY, camZoom, panX };
     }
@@ -840,114 +822,33 @@ export function mountTzolkinEngine(
 
     const textScrollP = clamp01((tunnelP - 0.14) / 0.8);
 
-    if (state.phoneScrollSyncMobile !== isMobile) {
-      state.phoneScrollSyncMobile = isMobile;
-      window.clearTimeout(state.heroReelSwapTimer);
-      state.heroReelSwapTimer = 0;
-      state.heroReelElapsedMs = 0;
-      state.heroReelPrerolled = false;
-      if (isMobile) {
-        syncMobilePortalSlides(state.heroReelIndex);
-      } else {
-        resetPortalSlides(state.heroReelIndex);
-      }
-    }
-
-    if (isMobile) {
-      if (portalIgSlides.length > 0) {
-        const nextPhoneIdx = clamp(
-          Math.round(textScrollP * (portalIgSlides.length - 1)),
-          0,
-          portalIgSlides.length - 1
-        );
-        if (portalIgProgress) {
-          portalIgProgress.style.transform = `scaleX(${textScrollP.toFixed(4)})`;
-        }
-        if (nextPhoneIdx !== state.heroReelIndex) {
-          state.heroReelIndex = nextPhoneIdx;
-          syncMobilePortalSlides(nextPhoneIdx);
-          const incomingVideo = portalIgVideos[nextPhoneIdx];
-          if (
-            incomingVideo &&
-            !state.reducedMotion &&
-            incomingVideo.paused
-          ) {
-            incomingVideo.play().catch(() => {});
-          }
-          window.clearTimeout(state.heroReelSwapTimer);
-          state.heroReelSwapTimer = window.setTimeout(() => {
-            state.heroReelSwapTimer = 0;
-            for (let i = 0; i < portalIgVideos.length; i += 1) {
-              if (i === state.heroReelIndex) {
-                continue;
-              }
-              const vid = portalIgVideos[i];
-              if (vid && !vid.paused) {
-                vid.pause();
-              }
-            }
-          }, HERO_REEL_SWAP_RESET_MS);
-        }
-      }
-    } else if (!state.reducedMotion && portalIgSlides.length > 1) {
-      state.heroReelElapsedMs += dt * 1000;
+    /* The scroll moves the phone: one video per text, forwards and backwards. */
+    if (portalIgSlides.length > 0) {
+      const nextPhoneIdx = clamp(
+        Math.round(textScrollP * (portalIgSlides.length - 1)),
+        0,
+        portalIgSlides.length - 1
+      );
       if (portalIgProgress) {
-        portalIgProgress.style.transform = `scaleX(${clamp01(state.heroReelElapsedMs / HERO_REEL_INTERVAL_MS).toFixed(4)})`;
+        portalIgProgress.style.transform = `scaleX(${textScrollP.toFixed(4)})`;
       }
-      if (
-        !state.heroReelPrerolled &&
-        state.heroReelElapsedMs >= HERO_REEL_INTERVAL_MS - HERO_REEL_PREROLL_MS
-      ) {
-        state.heroReelPrerolled = true;
-        const nextIdx = (state.heroReelIndex + 1) % portalIgSlides.length;
-        const nextVid = portalIgVideos[nextIdx];
-        if (nextVid) {
-          if (nextVid.readyState >= 1 && nextVid.currentTime > 0.05) {
-            try {
-              nextVid.currentTime = 0;
-            } catch {
-              /* Ignore seek error before metadata ready */
-            }
-          }
-          nextVid.play().catch(() => {});
-        }
-      }
-      if (state.heroReelElapsedMs >= HERO_REEL_INTERVAL_MS) {
-        state.heroReelElapsedMs = 0;
-        state.heroReelPrerolled = false;
-        const prevIdx = state.heroReelIndex;
-        const nextIdx = (prevIdx + 1) % portalIgSlides.length;
-        const outgoingSlide = portalIgSlides[prevIdx];
-        const incomingSlide = portalIgSlides[nextIdx];
-        const outgoingVideo = portalIgVideos[prevIdx];
-        const incomingVideo = portalIgVideos[nextIdx];
-
-        if (incomingVideo && incomingVideo.paused) {
+      warmPortalVideos(nextPhoneIdx);
+      if (nextPhoneIdx !== state.heroReelIndex) {
+        state.heroReelIndex = nextPhoneIdx;
+        syncPortalSlides(nextPhoneIdx);
+        const incomingVideo = portalIgVideos[nextPhoneIdx];
+        if (incomingVideo && !state.reducedMotion && incomingVideo.paused) {
           incomingVideo.play().catch(() => {});
         }
-
-        outgoingSlide?.classList.remove("is-active", "is-queued");
-        outgoingSlide?.classList.add("is-exiting");
-        incomingSlide?.classList.remove("is-queued", "is-exiting");
-        incomingSlide?.classList.add("is-active");
-
-        state.heroReelIndex = nextIdx;
-
         window.clearTimeout(state.heroReelSwapTimer);
         state.heroReelSwapTimer = window.setTimeout(() => {
           state.heroReelSwapTimer = 0;
-          outgoingSlide?.classList.remove("is-exiting", "is-active");
-          outgoingSlide?.classList.add("is-queued");
-          if (outgoingVideo && state.heroReelIndex !== prevIdx) {
-            outgoingVideo.pause();
-            if (outgoingVideo.readyState >= 1) {
-              try {
-                outgoingVideo.currentTime = 0;
-              } catch {
-                /* Ignore seek error before metadata ready */
-              }
+          portalIgVideos.forEach((vid, i) => {
+            if (vid && i !== state.heroReelIndex && !vid.paused) {
+              vid.pause();
+              vid.currentTime = 0;
             }
-          }
+          });
         }, HERO_REEL_SWAP_RESET_MS);
       }
     }
@@ -2279,7 +2180,6 @@ export function mountTzolkinEngine(
     if (document.hidden) {
       window.clearTimeout(state.heroReelSwapTimer);
       state.heroReelSwapTimer = 0;
-      state.heroReelPrerolled = false;
       pauseAllPortalVideos();
       if (state.rafId) {
         window.cancelAnimationFrame(state.rafId);

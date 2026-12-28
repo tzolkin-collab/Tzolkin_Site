@@ -263,7 +263,7 @@
 
   .tz-home .ig-slide.is-queued {
     transform: translate3d(0, 100%, 0);
-    transition: none;
+    transition: transform 420ms var(--ease-ios);
     z-index: 1;
   }
 
@@ -301,6 +301,12 @@
       rgba(255, 255, 255, 0.16) 76%,
       rgba(255, 255, 255, 0) 88%
     );
+  }
+
+  /* Some videos have a white background: the shadow keeps the white icons readable. */
+  .tz-home .ig-icon,
+  .tz-home .ig-reels-label {
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.7));
   }
 
   .tz-home .ig-slide-ui {
@@ -2613,10 +2619,6 @@
 
     .tz-home .phone-screen {
       border-radius: 31px;
-    }
-
-    .tz-home .ig-slide.is-queued {
-      transition: transform 420ms var(--ease-ios);
     }
 
     .tz-home .theatre-sticky {
