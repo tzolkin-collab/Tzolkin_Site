@@ -52,13 +52,22 @@
 .cs-tech { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 
 .cs-works, .cs-reels { margin-block-start: 3rem; }
-.cs-works .cr-track { gap: 1.25rem; }
+.cs-works .cr-track { align-items: flex-start; gap: 1.25rem; }
 .cs-works .cr-track > li { inline-size: min(78rem, 100% - var(--cs-pad) * 2); }
-.cs-work { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; padding: clamp(1.5rem, 4vw, 3.5rem); border-radius: 12px; }
+.cs-work { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; padding: clamp(1.5rem, 4vw, 3.5rem); border-radius: 12px; }
 .cs-work h3 { font-weight: 300; font-size: clamp(1.75rem, 2.6vw, 2.375rem); line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
 .cs-work-text { font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.5; }
 .cs-work-text h3 { font-family: var(--font-sans); }
 .cs-work-text > p { margin-block: 1rem 1.5rem; text-wrap: pretty; }
+.cs-work-text details { interpolate-size: allow-keywords; border-block: 1px solid color-mix(in srgb, currentColor 28%, transparent); }
+.cs-work-text summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 3.25rem; font-family: var(--font-sans); cursor: pointer; list-style: none; }
+.cs-work-text summary::-webkit-details-marker { display: none; }
+.cs-work-text summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.cs-work-text summary svg { flex: none; transition: transform 200ms ease; }
+.cs-work-text details[open] summary svg { transform: rotate(180deg); }
+.cs-work-text details::details-content { block-size: 0; overflow: hidden; transition: block-size 240ms ease, content-visibility 240ms allow-discrete; }
+.cs-work-text details[open]::details-content { block-size: auto; }
+@media (prefers-reduced-motion: reduce) { .cs-work-text summary svg, .cs-work-text details::details-content { transition: none; } }
 .cs-work-text li { padding-block: 0.5rem; border-block-start: 1px solid color-mix(in srgb, currentColor 28%, transparent); }
 .cs-work-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-block-start: 1.75rem; font-family: var(--font-sans); }
 .cs-work .cs-link { font-size: 1rem; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
@@ -144,7 +153,9 @@
   .cs-links-list a:hover svg { color: var(--ink); }
 }
 @media (max-width: 56rem) {
-  .cs-work { grid-template-columns: minmax(0, 1fr); align-content: space-between; }
+  .cs-work { grid-template-columns: minmax(0, 1fr); }
+  /* Room for the longest description, so the closed cards line up. */
+  .cs-work-text > p { min-block-size: 3lh; }
   .cs-work-text { order: 2; }
   .cs-devices { align-self: center; }
   .cs-head, .cs-open { grid-template-columns: minmax(0, 1fr); }
@@ -159,10 +170,16 @@
   .cs-fan { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); }
   .cs-nav > a:not(.cs-btn), .cs-nav > .tz-services { display: none; }
   .cs-bar { gap: 0.5rem; }
+  .cs-work h3 { font-size: 1.375rem; }
   .cs-nav { gap: 0.25rem; }
   .cs-btn-sm { padding-inline: 0.875rem; white-space: nowrap; }
   .cs-price .cs-btn { inline-size: 100%; }
 }
+@media (max-width: 28rem) { .cs-work-text > p { min-block-size: 4lh; } }
+/* Narrow two-column cards wrap differently: one floor keeps the closed ones level. */
+@media (min-width: 56.0625rem) and (max-width: 80rem) { .cs-work { min-block-size: 28rem; } }
+/* The narrowest phones: the mark alone, so the button stays inside the screen. */
+@media (max-width: 22.5rem) { .cs-brand span { display: none; } .cs-brand { min-block-size: 2.75rem; } .cs-work h3 { min-block-size: 2lh; } .cs-work-text > p { min-block-size: 5lh; } }
 
 /* The plans page: header and footer on the table's column; on phones the mark alone leaves room for the region menu. */
 .cs-plans { --cs-pad: 1.5rem; }

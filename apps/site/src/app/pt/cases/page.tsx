@@ -120,10 +120,19 @@ export default function CasesPage() {
                 <div className="cs-work-text">
                   <h3>{c.name}</h3>
                   <p>{c.about}</p>
-                  {c.delivered.length > 0 && <ul>{c.delivered.map((d) => <li key={d}>{d}</li>)}</ul>}
+                  {/* Closed, every card has the same height. An open one grows alone and only pushes down what comes after it. */}
+                  {c.delivered.length > 0 && (
+                    <details>
+                      <summary>
+                        O que fizemos
+                        <svg width="16" height="16" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" stroke="currentColor" strokeWidth="0.9" /></svg>
+                      </summary>
+                      <ul>{c.delivered.map((d) => <li key={d}>{d}</li>)}</ul>
+                    </details>
+                  )}
                   <div className="cs-work-links">
                     <a href={TECH_ASK} className="cs-btn" style={{ background: c.ink, color: c.tone }} data-cta={`case-ask-${c.id}`}>Quero algo parecido</a>
-                    {c.href && <a className="cs-link tz-focus-ring" href={c.href} target="_blank" rel="noreferrer" data-cta={`case-${c.id}`}>Abrir {c.address}</a>}
+                    {c.href && <a className="cs-link tz-focus-ring" href={c.href} target="_blank" rel="noreferrer" data-cta={`case-${c.id}`} aria-label={`Abrir o site: ${c.name}`}>Abrir o site</a>}
                   </div>
                 </div>
                 <div className="cs-devices">
