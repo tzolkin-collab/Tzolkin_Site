@@ -65,15 +65,15 @@ export const servicesCopy: Record<Locale, ServicesCopy> = {
     nav: "Serviços",
     title: "Qual vídeo resolve o seu caso?",
     lead: "São cinco serviços, e dá para combinar mais de um. Comece pela frase que parece com a sua.",
-    homeTitle: "Qual vídeo resolve o seu caso?",
-    homeLink: "Entender cada serviço",
+    homeTitle: "Como você quer o seu vídeo?",
+    homeLink: "Ver como cada um funciona",
     labels: { send: "Você manda", make: "A gente faz", get: "Você recebe" },
     ask: "Pedir este serviço",
     clonePrice: `A criação do clone custa ${money(CLONE_SETUP_BR, "BR")}, uma vez só. Depois, cada vídeo de até ${CLONE_SECONDS} segundos conta como um vídeo do seu plano.`,
     items: {
       clone: {
         name: "Clone da pessoa",
-        want: "Quero aparecer, mas não quero gravar toda semana",
+        want: "Quero aparecer sem gravar toda semana",
         title: "Você grava uma vez. Depois, só aprova o roteiro.",
         body: "Criamos uma versão sua em vídeo, com o seu rosto, o seu jeito e a sua voz. Serve para quem é o rosto do negócio: corretor, médico, dono de loja, consultor.",
         send: "Fotos, um vídeo seu falando e a sua autorização.",
@@ -82,7 +82,7 @@ export const servicesCopy: Record<Locale, ServicesCopy> = {
       },
       voice: {
         name: "Clone da voz",
-        want: "Quero a minha voz, sem aparecer",
+        want: "Quero só a minha voz no vídeo",
         title: "A sua voz em todo anúncio, sem estúdio.",
         body: "Você grava uma vez e a gente usa a sua voz para narrar vídeos de produto, de imóvel ou animações. Mudou o preço ou a data? A narração muda sem você gravar de novo.",
         send: "Um áudio seu, falando em um lugar silencioso, e a sua autorização.",
@@ -91,7 +91,7 @@ export const servicesCopy: Record<Locale, ServicesCopy> = {
       },
       ai: {
         name: "Criativo feito com IA",
-        want: "Não quero aparecer nem gravar nada",
+        want: "Quero o anúncio pronto, sem gravar nada",
         title: "O vídeo inteiro criado com IA.",
         body: "Pessoa, cenário, produto e movimento são criados do zero. É o caminho para imóvel que ainda está na planta, para produto e para loja que precisa de volume.",
         send: "Fotos do produto ou do imóvel e o link do seu site ou perfil.",
@@ -100,7 +100,7 @@ export const servicesCopy: Record<Locale, ServicesCopy> = {
       },
       motion: {
         name: "Motion design",
-        want: "Tenho uma mensagem que precisa ser entendida rápido",
+        want: "Quero explicar a minha oferta em segundos",
         title: "Letras, desenhos e formas que explicam por você.",
         body: "Funciona quando a ideia vale mais que o rosto: uma oferta, um número, um serviço difícil de mostrar. Seguimos as cores e a letra da sua marca.",
         send: "A mensagem, o seu logo e as suas cores.",
@@ -109,7 +109,7 @@ export const servicesCopy: Record<Locale, ServicesCopy> = {
       },
       edit: {
         name: "Edição de vídeo",
-        want: "Já gravei, só falta ficar bom",
+        want: "Já gravei, falta editar",
         title: "Você gravou. A gente transforma em anúncio.",
         body: "Tiramos o que sobra, juntamos os melhores trechos e colocamos legenda, trilha e ritmo. Vale para gravação de celular, de evento e de reunião.",
         send: "As gravações como estão, sem cortar nada.",
@@ -154,15 +154,15 @@ export const servicesCopy: Record<Locale, ServicesCopy> = {
     nav: "Services",
     title: "Which video fits your case?",
     lead: "There are five services, and you can combine them. Start with the sentence that sounds like you.",
-    homeTitle: "Which video fits your case?",
-    homeLink: "Understand each service",
+    homeTitle: "How do you want your video?",
+    homeLink: "See how each one works",
     labels: { send: "You send", make: "We make", get: "You get" },
     ask: "Ask for this service",
     clonePrice: `Creating the clone is a one-time fee, quoted before we start. After that, each video of up to ${CLONE_SECONDS} seconds counts as one video of your plan.`,
     items: {
       clone: {
         name: "A clone of you",
-        want: "I want to appear, but not to film every week",
+        want: "I want to appear without filming every week",
         title: "You record once. After that, you only approve the script.",
         body: "We create a version of you on video, with your face, your manner and your voice. It is for people who are the face of the business: agents, doctors, shop owners, consultants.",
         send: "Photos, a video of you talking and your permission.",
@@ -171,7 +171,7 @@ export const servicesCopy: Record<Locale, ServicesCopy> = {
       },
       voice: {
         name: "A clone of your voice",
-        want: "I want my voice, without appearing",
+        want: "I want only my voice in the video",
         title: "Your voice in every ad, with no studio.",
         body: "You record once and we use your voice to narrate product videos, property videos or animations. New price or date? The narration changes without a new recording.",
         send: "A recording of you talking somewhere quiet, and your permission.",
@@ -180,7 +180,7 @@ export const servicesCopy: Record<Locale, ServicesCopy> = {
       },
       ai: {
         name: "AI-made creative",
-        want: "I don't want to appear or film anything",
+        want: "I want a finished ad without filming anything",
         title: "The whole video, created with AI.",
         body: "People, places, product and movement are created from scratch. It suits property that isn't built yet, products, and stores that need volume.",
         send: "Photos of the product or property and the link to your site or profile.",
@@ -189,7 +189,7 @@ export const servicesCopy: Record<Locale, ServicesCopy> = {
       },
       motion: {
         name: "Motion design",
-        want: "I have a message people must get quickly",
+        want: "I want to explain my offer in seconds",
         title: "Type, drawings and shapes that explain it for you.",
         body: "It works when the idea matters more than a face: an offer, a number, a service that is hard to show. We follow your brand's colors and type.",
         send: "The message, your logo and your colors.",
@@ -198,7 +198,7 @@ export const servicesCopy: Record<Locale, ServicesCopy> = {
       },
       edit: {
         name: "Video editing",
-        want: "I already filmed it, it just needs to look good",
+        want: "I already filmed it, it just needs editing",
         title: "You filmed it. We turn it into an ad.",
         body: "We take out what is extra, join the best parts and add captions, music and pace. It works for phone, event and meeting recordings.",
         send: "The recordings as they are, uncut.",
