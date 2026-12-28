@@ -603,7 +603,7 @@
     background: none;
     font-family: var(--font-body);
     font-size: 0.9375rem;
-    color: var(--ink);
+    color: var(--brand);
     text-decoration: underline;
     text-underline-offset: 3px;
     cursor: pointer;
@@ -1316,16 +1316,15 @@ form[data-step="plan"] .tz-step-row {
   background: none;
   font-family: var(--font-body);
   font-size: 0.9375rem;
-  color: var(--ink-muted);
+  color: var(--brand);
   text-decoration: underline;
-  text-decoration-color: var(--border-strong);
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
   text-underline-offset: 0.25em;
   cursor: pointer;
   transition: color 150ms ease;
 }
 
 .tz-sample-skip:hover {
-  color: var(--ink);
   text-decoration-color: currentColor;
 }
 
@@ -1380,8 +1379,10 @@ form[data-step="plan"] .tz-step-row {
 
 /* The brand's blue: the tone of the ring on the home page (#afbbd9), taken down in the light theme so text and buttons stay readable.
    It fills the main buttons and marks service names, steps and progress. Large areas only use the soft one. */
-:root { --brand: #afbbd9; --brand-soft: #11172a; --brand-ink: #0a0f1d; --pill: var(--brand); --pill-ink: var(--brand-ink); --pill-hover: #c8d1e7; }
-:root[data-theme="light"] { --brand: #35519a; --brand-soft: #edf1fa; --brand-ink: #ffffff; --pill: var(--brand); --pill-ink: var(--brand-ink); --pill-hover: #263f80; }
+:root { --brand: #afbbd9; --brand-soft: #11172a; --brand-ink: #0a0f1d; --pill: var(--brand); --pill-ink: var(--brand-ink); --pill-hover: #c8d1e7; --logo-a: #ffffff; --logo-b: #6688dc; }
+:root[data-theme="light"] { --brand: #35519a; --brand-soft: #edf1fa; --brand-ink: #ffffff; --pill: var(--brand); --pill-ink: var(--brand-ink); --pill-hover: #263f80; --logo-a: #2b4a9b; --logo-b: #a9bff2; }
+
+html { scrollbar-color: var(--brand) var(--surface-0); }
 
 /* "Services" in the header. */
 .tz-services { position: relative; }
