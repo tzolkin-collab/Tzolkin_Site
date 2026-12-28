@@ -86,7 +86,7 @@
     mix-blend-mode: multiply;
   }
 
-  /* The logo film is white on black: a gradient multiplied over it colours only the mark. In the light theme the film is inverted, so
+  /* The logo film is white on black: a disc of gradient multiplied over its full disc colours it and leaves the ring plain. In the light theme the film is inverted, so
      the gradient is screened instead. The plain background keeps the box invisible until the film has a frame. */
   .tz-home .intro-logo-slot,
   .tz-home .nav-brand-media {
@@ -97,9 +97,15 @@
   .tz-home .nav-brand-media::after {
     content: "";
     position: absolute;
-    inset: 0;
+    /* Where the full disc sits in the film, after its 1.38 zoom. */
+    inset-block-start: 50%;
+    left: 62.8%;
+    width: 64%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
     pointer-events: none;
-    background: linear-gradient(125deg, var(--logo-a) 38%, var(--logo-b) 80%);
+    background: linear-gradient(135deg, var(--logo-a) 14%, var(--logo-b) 86%);
     mix-blend-mode: multiply;
   }
 
@@ -666,6 +672,9 @@
     overflow: hidden;
     mix-blend-mode: screen;
     display: block;
+    /* The fixed bar is its own layer, so the film's plain background cannot blend with the water: keep only the ring and the disc. */
+    -webkit-mask-image: radial-gradient(circle at 36.8% 50%, #000 0.5em, transparent 0.52em), radial-gradient(circle at 62.8% 50%, #000 0.47em, transparent 0.49em);
+    mask-image: radial-gradient(circle at 36.8% 50%, #000 0.5em, transparent 0.52em), radial-gradient(circle at 62.8% 50%, #000 0.47em, transparent 0.49em);
   }
 
   .tz-home .nav-links {

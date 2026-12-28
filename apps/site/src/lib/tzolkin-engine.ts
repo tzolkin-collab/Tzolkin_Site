@@ -334,13 +334,15 @@ export function mountTzolkinEngine(
     ctx.roundRect(0, 0, size, size, radius);
     ctx.clip();
     ctx.drawImage(video, 0, 0, size, size);
-    // Same gradient as src/app/icon.svg, at twice its size: multiplied, it colours only the white mark.
-    const shine = ctx.createLinearGradient(19.4, 19.6, 52, 42);
+    // Same gradient as src/app/icon.svg, at twice its size, over the full disc only: the ring stays white.
+    const shine = ctx.createLinearGradient(27.8, 22.2, 48, 41.8);
     shine.addColorStop(0, "#ffffff");
     shine.addColorStop(1, "#6688dc");
     ctx.globalCompositeOperation = "multiply";
     ctx.fillStyle = shine;
-    ctx.fillRect(0, 0, size, size);
+    ctx.beginPath();
+    ctx.arc(37.95, 32, 14.4, 0, Math.PI * 2);
+    ctx.fill();
     // The film has transparent corners: keep them that way.
     ctx.globalCompositeOperation = "destination-in";
     ctx.drawImage(video, 0, 0, size, size);
