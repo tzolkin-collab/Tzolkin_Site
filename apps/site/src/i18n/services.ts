@@ -1,3 +1,4 @@
+import { CLONE_SECONDS, CLONE_SETUP_BR, money } from "@/lib/plans";
 import type { Locale } from "./home";
 
 export const SERVICES = ["clone", "voice", "ai", "motion", "edit"] as const;
@@ -25,6 +26,8 @@ export interface ServicesCopy {
   homeLink: string;
   labels: { send: string; make: string; get: string };
   ask: string;
+  /** What creating the clone costs, next to its button. */
+  clonePrice: string;
   items: Record<ServiceId, Service>;
   onboarding: {
     step: (n: number, total: number) => string;
@@ -54,7 +57,7 @@ export interface ServicesCopy {
 
 /**
  * The five services Gustavo listed on 28 Dec 2026.
- * 🟡 The material we ask for cloning (photos, minutes of speech) is a proposal; there is no price here on purpose, since it is still under review.
+ * 🟡 The material we ask for cloning (photos, minutes of speech) is a proposal. Only the clone of a person has a price, and only in reais (src/lib/plans.ts); the voice alone and editing are quoted.
  */
 export const servicesCopy: Record<Locale, ServicesCopy> = {
   pt: {
@@ -66,6 +69,7 @@ export const servicesCopy: Record<Locale, ServicesCopy> = {
     homeLink: "Entender cada serviço",
     labels: { send: "Você manda", make: "A gente faz", get: "Você recebe" },
     ask: "Pedir este serviço",
+    clonePrice: `A criação do clone custa ${money(CLONE_SETUP_BR, "BR")}, uma vez só. Depois, cada vídeo de até ${CLONE_SECONDS} segundos conta como um vídeo do seu plano.`,
     items: {
       clone: {
         name: "Clone da pessoa",
@@ -143,7 +147,7 @@ export const servicesCopy: Record<Locale, ServicesCopy> = {
     ],
     timeline: { raw: "O que você gravou", cut: "O que vai ao ar", captions: "Legenda", captionWords: ["Olha esse", "detalhe:", "ele vai", "com", "tudo"], sound: "Trilha", alt: "Quadros de uma gravação, com os trechos cortados apagados e os escolhidos juntos embaixo" },
     noteLabel: "Serviço", play: "Reproduzir", pause: "Pausar",
-    end: { title: "Ainda em dúvida?", body: "Conte o que você vende e a gente indica o serviço. O preço chega por e-mail, antes de começar. Clone e edição têm orçamento próprio, porque dependem do material.", plans: "Ver os planos de vídeo" },
+    end: { title: "Ainda em dúvida?", body: "Conte o que você vende e a gente indica o serviço. O preço chega por e-mail, antes de começar. A edição e o clone só da voz têm orçamento próprio, porque dependem do material.", plans: "Ver os planos de vídeo" },
   },
   en: {
     meta: { title: "Services — TZOLKIN", description: "A clone of you, a clone of your voice, AI-made creatives, motion design and video editing: what you send, what we do and what you get." },
@@ -154,6 +158,7 @@ export const servicesCopy: Record<Locale, ServicesCopy> = {
     homeLink: "Understand each service",
     labels: { send: "You send", make: "We make", get: "You get" },
     ask: "Ask for this service",
+    clonePrice: `Creating the clone is a one-time fee, quoted before we start. After that, each video of up to ${CLONE_SECONDS} seconds counts as one video of your plan.`,
     items: {
       clone: {
         name: "A clone of you",
@@ -231,6 +236,6 @@ export const servicesCopy: Record<Locale, ServicesCopy> = {
     ],
     timeline: { raw: "What you filmed", cut: "What goes live", captions: "Captions", captionWords: ["Look at", "this ring:", "it goes", "with", "anything"], sound: "Music", alt: "Frames of a recording, with the parts cut faded out and the chosen ones joined below" },
     noteLabel: "Service", play: "Play", pause: "Pause",
-    end: { title: "Still not sure?", body: "Tell us what you sell and we'll point to the right service. The price comes by e-mail before we start. Cloning and editing are quoted on their own, because they depend on your material.", plans: "See the video plans" },
+    end: { title: "Still not sure?", body: "Tell us what you sell and we'll point to the right service. The price comes by e-mail before we start. Editing and cloning only your voice are quoted on their own, because they depend on your material.", plans: "See the video plans" },
   },
 };

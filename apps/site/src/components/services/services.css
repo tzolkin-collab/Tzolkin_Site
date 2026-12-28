@@ -24,6 +24,7 @@
 .sv-head .sv-service { grid-column: 1 / -1; }
 .sv-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem 3rem; align-items: end; margin-block-start: clamp(2.5rem, 5vw, 4rem); }
 .sv-foot .sv-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin: 0; }
+.sv-price { grid-column: 1 / -1; max-inline-size: 46rem; font-family: var(--font-sans); font-weight: 300; font-size: var(--text-h3); line-height: 1.35; text-wrap: pretty; }
 .sv-foot .sv-facts > div { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 0.25rem; padding-block-end: 0; }
 
 .sv-split, .sv-stack { padding-block-start: clamp(5rem, 10vw, 9rem); }

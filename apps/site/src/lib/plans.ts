@@ -32,6 +32,13 @@ export type PlanId = (typeof PLANS)[number] | "creator";
  */
 export const MIN_MONTHS: Record<PlanId, number> = { free: 0, starter: 0, pro: 3, master: 3, creator: 3 };
 
+/**
+ * Creating the clone of a person (image and voice): charged once, in reais. After that, each video of up to CLONE_SECONDS counts as one video
+ * of the plan (approved by Gustavo, 28 Dec 2026). No dollar price yet, and none for the voice alone or for editing: those are quoted.
+ */
+export const CLONE_SETUP_BR = 500;
+export const CLONE_SECONDS = 30;
+
 /** Every answer the request form accepts for the plan question. */
 export const PLAN_CHOICES = [...PLANS, "creator", "enterprise", "unsure"] as const;
 export type PlanChoice = (typeof PLAN_CHOICES)[number];

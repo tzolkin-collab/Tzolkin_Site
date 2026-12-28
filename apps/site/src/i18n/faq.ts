@@ -1,5 +1,5 @@
 import { TECH_INFO, TECH_URL } from "@/data/contact";
-import { EXTRA_BAND, EXTRA_PERCENT, EXTRA_PERCENT_MAX, MIN_MONTHS } from "@/lib/plans";
+import { CLONE_SECONDS, CLONE_SETUP_BR, money, EXTRA_BAND, EXTRA_PERCENT, EXTRA_PERCENT_MAX, MIN_MONTHS } from "@/lib/plans";
 import type { Locale } from "./home";
 
 interface Question {
@@ -43,6 +43,7 @@ export const faqCopy: Record<Locale, FaqCopy> = {
           { q: "Posso testar antes de assinar?", a: "Sim. Você recebe um exemplo grátis feito para o seu negócio e só depois decide.", link: { href: "/pt/start", label: "Pedir um exemplo grátis" } },
           { q: "Existe tempo mínimo?", a: `O Starter pode ser cancelado quando você quiser. Pro e Master têm mínimo de ${MIN_MONTHS.pro} meses. O Free não tem mensalidade.` },
           { q: "E se eu precisar de mais vídeos no mês?", a: `No Starter, no Pro e no Master, os ${EXTRA_BAND} primeiros vídeos extras custam o mesmo que os do plano. Depois, cada ${EXTRA_BAND} seguintes saem com mais ${EXTRA_PERCENT}% de desconto, até ${EXTRA_PERCENT_MAX}%.`, link: { href: "/pt/plans", label: "Ver os planos" } },
+          { q: "Quanto custa criar o meu clone?", a: `${money(CLONE_SETUP_BR, "BR")}, uma vez só, com a sua imagem e a sua voz. Depois, cada vídeo de até ${CLONE_SECONDS} segundos conta como um vídeo do seu plano.`, link: { href: "/pt/services#clone", label: "Ver o passo a passo" } },
           { q: "Gestão de redes sociais e de anúncios está incluída?", a: "Não. As duas são contratadas à parte, se você quiser." },
         ],
       },
@@ -81,6 +82,7 @@ export const faqCopy: Record<Locale, FaqCopy> = {
           { q: "Can I try it before I subscribe?", a: "Yes. You get a free sample made for your business and decide after that.", link: { href: "/start", label: "Ask for a free sample" } },
           { q: "Is there a minimum term?", a: `You can cancel Starter whenever you want. Pro and Master have a ${MIN_MONTHS.pro}-month minimum. Free has no monthly fee.` },
           { q: "What if I need more videos in a month?", a: `On Starter, Pro and Master, the first ${EXTRA_BAND} extra videos cost the same as the ones in the plan. After that, each next ${EXTRA_BAND} cost ${EXTRA_PERCENT}% less, up to ${EXTRA_PERCENT_MAX}%.`, link: { href: "/plans", label: "See the plans" } },
+          { q: "What does creating my clone cost?", a: `It is a one-time fee, quoted before we start, and it covers your image and your voice. After that, each video of up to ${CLONE_SECONDS} seconds counts as one video of your plan.`, link: { href: "/services#clone", label: "See the steps" } },
           { q: "Is social media or ad management included?", a: "No. Both are hired separately, if you want them." },
         ],
       },

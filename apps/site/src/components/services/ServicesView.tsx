@@ -48,7 +48,7 @@ export function ServicesView({ locale }: { locale: Locale }) {
           <div className="cs-column">
             <div className="sv-head">{head("clone")}</div>
             <CloneOnboarding locale={locale} />
-            <div className="sv-foot">{facts("clone")}{ask("clone")}</div>
+            <div className="sv-foot">{facts("clone")}{ask("clone")}<p className="sv-price">{t.clonePrice}</p></div>
           </div>
         </div>
 
