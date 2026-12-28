@@ -42,7 +42,7 @@ export function PlansTable({ locale, mode, onMode }: { locale: Locale; mode: Mod
             </h1>
             <p className="t1">{t.mode[mode].lead}</p>
           </div>
-          <ModeSwitch mode={mode} onChange={onMode} locale={locale} />
+          {MODES.length > 1 && <ModeSwitch mode={mode} onChange={onMode} locale={locale} />}
         </div>
 
         <div className="plans-tabs" role="group" aria-label={t.mode[mode].title}>

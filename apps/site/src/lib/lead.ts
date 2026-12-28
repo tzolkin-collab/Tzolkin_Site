@@ -12,9 +12,11 @@ import { PLAN, PLAN_CHOICES, PLAN_NAME, PRICE, money, type PlanChoice, type Plan
 
 export const SEGMENTS = ["online", "realestate", "youtube", "local"] as const;
 export type Segment = (typeof SEGMENTS)[number];
+/** The kinds of business the site offers today. The endpoint still accepts all SEGMENTS, for requests already open in a tab. */
+export const OPEN_SEGMENTS: readonly Segment[] = ["online", "realestate", /* YOUTUBE: "youtube", */ "local"];
 /** What a visitor can pick: the kinds of business the request form covers, plus systems (AI, CRM, apps), which have a site of their own. */
-export const ENTRIES = [...SEGMENTS, "system"] as const;
-export type Entry = (typeof ENTRIES)[number];
+export type Entry = Segment | "system";
+export const ENTRIES: readonly Entry[] = [...OPEN_SEGMENTS, "system"];
 export const entryHref = (id: Entry, base: string) => (id === "system" ? TECH_INFO : `${base}/start?for=${id}`);
 
 export interface Question {

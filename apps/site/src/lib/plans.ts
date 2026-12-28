@@ -1,7 +1,7 @@
 /**
  * The plans, as Gustavo defined them (Excalidraw and chat, Dec 2026).
  * There are two audiences, each with its own table: businesses (Free, Starter, Pro, Master)
- * and creators (Free, Creator). The header switch on the home page picks which one shows.
+ * and creators (Free, Creator). The switch on the plans page picks which one shows, when both are on (see MODES).
  * Prices are per video and differ by region: dollars on the English site, reais on /pt
  * (the reais prices are Gustavo's own numbers, not a conversion). The monthly total is videos × price.
  * A video beyond the plan's monthly volume starts at `extra` and gets cheaper the more are ordered.
@@ -13,8 +13,12 @@
  * Words shown to people live in src/i18n (home.ts and start.ts).
  */
 
-export const MODES = ["business", "creator"] as const;
-export type Mode = (typeof MODES)[number];
+/**
+ * YOUTUBE: off since 28 Dec 2026, businesses first (Gustavo). Everything about YouTube channels is kept and commented out.
+ * To bring it back, search for "YOUTUBE" in src and undo each comment.
+ */
+export type Mode = "business" | "creator";
+export const MODES: readonly Mode[] = ["business" /* YOUTUBE: , "creator" */];
 
 /** The business plans, in order. */
 export const PLANS = ["free", "starter", "pro", "master"] as const;
