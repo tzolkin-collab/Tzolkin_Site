@@ -5,8 +5,10 @@
 | kalidash-inicio, *-site, *-celular, oce-loja* | Capturas dos sites públicos em 2026-12-25 |
 | kalidash-materiais | Vídeo explicativo do painel (dados fictícios; e-mail da conta cortado) |
 | kalidash-evento-celular, diagnostico-* | Portfólio tzolkin-sites (set/2026); as páginas saíram do ar depois |
-| logo-* | Arquivos dos sites dos próprios clientes; Kalidash e NovoDash em branco |
+| logo-* | Arquivos dos sites dos próprios clientes; NovoDash em branco |
 | marca-* | Logos em cores para fundo branco, do site de tecnologia (feat/sites-tzolkin-cloud, public/) |
+| marca-kalidash, marca-novodash-2026 | Logos atuais: projeto do site da Kalidash (public/brand/logo.svg) e topo de novodash.com (2026-12-28) |
+| marca-kidstok-2026 | Letreiro do logo atual em kidstok.com.br, recortado da versão de Natal, sem a coruja de Papai Noel (2026-12-28) |
 | marca-embale, marca-hotel-metropole, marca-haylander-martins, marca-rei-da-fruta, marca-motel-queen, marca-mega-concursos, marca-zander, marca-butikim-da-kelly | Logos do site antigo da Tzolkin (public/logo-*.png), recortados e reduzidos a 480 px |
 | app-crm, kalidash-crm | CRM da Kalidash rodando local com os dados de demonstração do próprio projeto; e-mail da conta trocado por "Equipe" (2026-12-26) |
 | app-designer, designer-computador | Designer rodando local contra um servidor vazio, com quatro projetos inventados; nenhum dado real (2026-12-26) |

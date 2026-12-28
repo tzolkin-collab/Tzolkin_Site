@@ -12,7 +12,6 @@
 .br-disc[data-white="dark"] { background: #15151a; }
 .br-disc > span { position: relative; }
 .br-disc img { object-fit: contain; }
-.br-disc[data-white="print"] img { filter: brightness(0); }
 @media (hover: hover) { a.br-item:hover .br-disc { border-color: var(--ink); } }
 @media (prefers-reduced-motion: reduce) {
   .br { overflow-x: auto; }

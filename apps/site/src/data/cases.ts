@@ -9,8 +9,8 @@ export interface Brand {
   logo: string;
   /** Width ÷ height of the logo file, so every logo gets the same visual weight in its circle. */
   aspect: number;
-  /** A white logo: "print" turns it black, "dark" gives it a dark circle and keeps its colors. */
-  white?: "print" | "dark";
+  /** A white logo: gets a dark circle and keeps its colors. */
+  white?: "dark";
   case?: CaseId;
   href?: string;
 }
@@ -18,11 +18,11 @@ export interface Brand {
 export type CaseId = "kalidash" | "powerhouse" | "novodash" | "assinatura" | "haylander";
 
 export const BRANDS: Brand[] = [
-  { name: "Kalidash", line: { pt: "Consultoria de IA", en: "AI consultancy" }, logo: "/cases/logo-kalidash.svg", aspect: 174 / 27, white: "print", case: "kalidash", href: "https://www.kalidash.com" },
+  { name: "Kalidash", line: { pt: "Consultoria de IA", en: "AI consultancy" }, logo: "/cases/marca-kalidash.svg", aspect: 173 / 26.5, case: "kalidash", href: "https://www.kalidash.com" },
   { name: "Powerhouse Brasil", line: { pt: "Equipe de ciclismo", en: "Cycling team" }, logo: "/cases/marca-powerhouse.webp", aspect: 480 / 278, case: "powerhouse", href: "https://www.powerhousebrasil.com.br" },
   { name: "Embale+", line: { pt: "Embalagens", en: "Packaging" }, logo: "/cases/marca-embale.webp", aspect: 480 / 132 },
-  { name: "NovoDash", line: { pt: "Marketing para academias", en: "Marketing for gyms" }, logo: "/cases/marca-novodash.svg", aspect: 2124 / 348, case: "novodash", href: "https://novodash.com" },
-  { name: "Kid Stok", line: { pt: "Moda infantil", en: "Children's fashion" }, logo: "/cases/marca-kidstok.webp", aspect: 480 / 385, href: "https://kidstok.com.br/" },
+  { name: "NovoDash", line: { pt: "Marketing para academias", en: "Marketing for gyms" }, logo: "/cases/marca-novodash-2026.svg", aspect: 5777 / 1210, case: "novodash", href: "https://novodash.com" },
+  { name: "Kidstok", line: { pt: "Moda infantil", en: "Children's fashion" }, logo: "/cases/marca-kidstok-2026.webp", aspect: 480 / 133, href: "https://kidstok.com.br/" },
   { name: "Hotel Metrópole", line: { pt: "Hotel", en: "Hotel" }, logo: "/cases/marca-hotel-metropole.webp", aspect: 480 / 275, white: "dark" },
   { name: "Assinatura", line: { pt: "Marca própria", en: "Private label" }, logo: "/cases/marca-assinatura.webp", aspect: 240 / 244, case: "assinatura", href: "https://assinaturamarcapropria.com.br" },
   { name: "Instituto Cultural Vale", line: { pt: "Cultura", en: "Culture" }, logo: "/cases/marca-instituto-vale.webp", aspect: 480 / 167 },
