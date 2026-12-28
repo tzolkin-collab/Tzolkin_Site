@@ -38,7 +38,7 @@ function Mark({ on }: { on: boolean }) {
 /** "Do you already have a store?" Either answer moves on; yes leads to the address step. */
 export function StoreQuestion({ copy, option, value, onPick }: { copy: StartCopy["store"]; option: Record<string, string>; value: string | undefined; onPick: (value: "yes" | "no") => void }) {
   return (
-    <ul role="radiogroup" aria-labelledby="step-title">
+    <ul role="radiogroup" aria-labelledby="step-title" className="tz-step-list">
       {(["yes", "no"] as const).map((id, i) => (
         <li key={id}>
           <button type="button" role="radio" aria-checked={value === id} className="tz-step-row" data-choice="" data-step-focus={i === 0 ? "" : undefined} onClick={() => onPick(id)}>

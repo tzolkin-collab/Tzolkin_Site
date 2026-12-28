@@ -19,7 +19,7 @@ export interface StartCopy {
   sending: string;
   optional: string;
   privacy: string;
-  segment: { title: string; hint: string; option: Record<Entry, { title: string; sub: string }> };
+  segment: { title: string; hint: string; /** The way out to the technology site, under the choices. */ system: string; option: Record<Entry, { title: string; sub: string }> };
   /** Keyed by question id. */
   questions: Record<string, QuestionCopy>;
   brand: Record<Segment, { title: string; hint: string; brand: string; website: string; websitePlaceholder: string }>;
@@ -94,7 +94,8 @@ const en: StartCopy = {
   privacy: "No payment now. We use these answers only to reply to you about this request.",
   segment: {
     title: "What do you do?",
-    hint: "The next questions change with your answer.",
+    hint: "The next questions depend on your answer.",
+    system: "Need AI, a CRM or an app? See our technology projects",
     option: {
       online: { title: "I sell online", sub: "Ads and creatives for a store or an offer" },
       realestate: { title: "I sell real estate", sub: "Developments, homes and rentals" },
@@ -227,7 +228,7 @@ const en: StartCopy = {
     short: { store: "Store", storeUrl: "Address", spend: "Ad spend", platforms: "Platforms", sells: "Sells", listings: "Properties a month", kind: "Type", promote: "Shows" },
     edit: (label) => `Change: ${label}`,
     notes: ["No payment now.", "The sample is free.", "We reply by e-mail with the scope and the price.", "You approve before anything starts."],
-    keys: "Number keys choose an answer. Enter continues.",
+    keys: "You can also answer with the number keys.",
   },
   didYouMean: (email) => `Did you mean ${email}?`,
   sent: {
@@ -261,8 +262,9 @@ const pt: StartCopy = {
   optional: "opcional",
   privacy: "Sem pagamento agora. Usamos estas respostas só para responder a este pedido.",
   segment: {
-    title: "Você faz o quê?",
-    hint: "As próximas perguntas mudam conforme a sua resposta.",
+    title: "O que você faz?",
+    hint: "As próximas perguntas dependem da sua resposta.",
+    system: "Precisa de IA, CRM ou aplicativo? Veja os projetos de tecnologia",
     option: {
       online: { title: "Vendo na internet", sub: "Anúncios e criativos para loja ou oferta" },
       realestate: { title: "Vendo imóveis", sub: "Lançamentos, imóveis prontos e locação" },
@@ -284,14 +286,14 @@ const pt: StartCopy = {
     },
     spend: {
       title: "Quanto você investe em anúncios por mês?",
-      hint: "Uma faixa basta. Ela indica quantas variações fazem sentido para a sua conta.",
+      hint: "Pode ser aproximado. Assim sabemos quantos vídeos sugerir.",
       option: { s1: "Até R$ 10 mil", s2: "R$ 10–50 mil", s3: "R$ 50–200 mil", s4: "Acima de R$ 200 mil" },
     },
-    platforms: { title: "Onde os anúncios rodam?", hint: "Marque todas que usar.", option: { meta: "Meta", tiktok: "TikTok", google: "Google / YouTube", other: "Outra" } },
-    sells: { title: "O que você vende?", hint: "Marque todos que valerem.", option: { launches: "Lançamentos", ready: "Imóveis prontos", rentals: "Locação" } },
+    platforms: { title: "Onde você anuncia?", hint: "Pode marcar mais de uma opção.", option: { meta: "Meta", tiktok: "TikTok", google: "Google / YouTube", other: "Outra" } },
+    sells: { title: "O que você vende?", hint: "Pode marcar mais de uma opção.", option: { launches: "Lançamentos", ready: "Imóveis prontos", rentals: "Locação" } },
     listings: {
       title: "Quantos imóveis você anuncia por mês?",
-      hint: "Uma faixa basta. Ela define quantos vídeos e imagens planejamos.",
+      hint: "Pode ser aproximado. Assim sabemos quantos vídeos e imagens planejar.",
       option: { l1: "De 1 a 5", l2: "De 6 a 20", l3: "Mais de 20" },
     },
     kind: {
@@ -301,15 +303,15 @@ const pt: StartCopy = {
     },
     promote: {
       title: "O que você quer mostrar?",
-      hint: "Marque todos que valerem.",
+      hint: "Pode marcar mais de uma opção.",
       option: { products: "Os produtos", place: "O espaço", offers: "Ofertas e promoções", brand: "A marca" },
     },
   },
   brand: {
-    online: { title: "Para qual marca é o pedido?", hint: "O link ajuda a ver o produto antes de responder.", brand: "Marca ou empresa", website: "Link da loja ou do produto", websitePlaceholder: "suamarca.com.br" },
-    realestate: { title: "Para qual empresa é o pedido?", hint: "O link ajuda a ver os imóveis antes de responder.", brand: "Imobiliária, incorporadora ou seu nome", website: "Site ou link dos imóveis", websitePlaceholder: "suaimobiliaria.com.br" },
+    online: { title: "Para qual marca é o pedido?", hint: "Com o link, a gente conhece o produto antes de responder.", brand: "Marca ou empresa", website: "Link da loja ou do produto", websitePlaceholder: "suamarca.com.br" },
+    realestate: { title: "Para qual empresa é o pedido?", hint: "Com o link, a gente conhece os seus imóveis antes de responder.", brand: "Imobiliária, incorporadora ou seu nome", website: "Site ou link dos imóveis", websitePlaceholder: "suaimobiliaria.com.br" },
     youtube: { title: "Para qual canal é o pedido?", hint: "Com o link, assistimos a alguns vídeos antes de responder.", brand: "Nome do canal", website: "Link do canal", websitePlaceholder: "youtube.com/@seucanal" },
-    local: { title: "Para qual negócio é o pedido?", hint: "Um site ou perfil ajuda a ver o lugar antes de responder.", brand: "Nome do negócio", website: "Site ou Instagram", websitePlaceholder: "instagram.com/seunegocio" },
+    local: { title: "Para qual negócio é o pedido?", hint: "Com o site ou o perfil, a gente conhece o seu negócio antes de responder.", brand: "Nome do negócio", website: "Site ou Instagram", websitePlaceholder: "instagram.com/seunegocio" },
   },
   contact: {
     title: "Para onde enviamos o escopo e o preço?",
@@ -395,7 +397,7 @@ const pt: StartCopy = {
     short: { store: "Loja", storeUrl: "Endereço", spend: "Investimento", platforms: "Plataformas", sells: "Vende", listings: "Imóveis por mês", kind: "Tipo", promote: "Mostra" },
     edit: (label) => `Alterar: ${label}`,
     notes: ["Sem pagamento agora.", "O exemplo é de graça.", "Respondemos por e-mail com o escopo e o preço.", "Você aprova antes de qualquer coisa começar."],
-    keys: "As teclas de número escolhem a resposta. Enter continua.",
+    keys: "Você também pode responder com as teclas de número.",
   },
   didYouMean: (email) => `Você quis dizer ${email}?`,
   sent: {

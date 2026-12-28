@@ -8,7 +8,6 @@ import type { StoreCheck } from "@/lib/store";
 import { CONTACT, EMAIL, FLOW, leadMailto, parseLead, SAMPLES, OPEN_SEGMENTS, type Answers, type Question, type Sample, type Segment } from "@/lib/lead";
 import { TECH_INFO } from "@/data/contact";
 import { readCountry, readSource, track } from "@/lib/track";
-import { SegmentMarks } from "./SegmentMarks";
 import { StoreAddress, StoreQuestion, type StoreState } from "./StoreQuestion";
 
 const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL;
@@ -46,6 +45,17 @@ function Radio({ on }: { on: boolean }) {
   return (
     <span className="tz-step-radio" data-on={on || undefined} aria-hidden="true">
       <span />
+    </span>
+  );
+}
+
+/** The square mark of a question that takes more than one answer. */
+function Tick({ on }: { on: boolean }) {
+  return (
+    <span className="tz-step-radio tz-step-tick" data-on={on || undefined} aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+        <path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
     </span>
   );
 }
@@ -281,6 +291,9 @@ export function LeadForm({ initialSegment = null, initialPlan = null, initialNot
   const better = fixEmail(email);
   const last = step === TOTAL - 1;
   const sending = state.kind === "sending";
+  // A single choice moves on by itself: Continue only shows when the visitor comes back to an answered one.
+  const single = step === 0 || question?.pick === "one" || question?.pick === "store";
+  const showNext = !single || (step === 0 ? segment !== null : (answers[question?.id ?? ""]?.length ?? 0) > 0);
   const optional = <span className="tz-step-optional"> · {t.optional}</span>;
   let title: string;
   let hint: string;
@@ -290,7 +303,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, initialNot
     ({ title, hint } = t.segment);
     body = (
       <>
-      <ul role="radiogroup" aria-labelledby="step-title">
+      <ul role="radiogroup" aria-labelledby="step-title" className="tz-step-list">
         {OPEN_SEGMENTS.map((id, i) => (
           <li key={id}>
             <button type="button" role="radio" aria-checked={segment === id} className="tz-step-row" data-choice="" data-step-focus={i === 0 ? "" : undefined} onClick={() => choose(id)}>
@@ -299,18 +312,13 @@ export function LeadForm({ initialSegment = null, initialPlan = null, initialNot
                 <span className="tz-step-row-title">{t.segment.option[id].title}</span>
                 <span className="tz-step-row-sub">{t.segment.option[id].sub}</span>
               </span>
-              <SegmentMarks segment={id} />
             </button>
           </li>
         ))}
       </ul>
       {/* Not an answer: systems are explained and sold on their own site. */}
-      <a href={TECH_INFO} className="tz-step-row" data-cta="start-system">
-        <span className="min-w-0 flex-1">
-          <span className="tz-step-row-title">{t.segment.option.system.title}</span>
-          <span className="tz-step-row-sub">{t.segment.option.system.sub}</span>
-        </span>
-        <SegmentMarks segment="system" />
+      <a href={TECH_INFO} className="tz-step-aside" data-cta="start-system">
+        {t.segment.system}
       </a>
       </>
     );
@@ -342,7 +350,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, initialNot
           onAnalyze={() => void analyze()}
         />
       ) : question.pick === "one" ? (
-        <ul role="radiogroup" aria-labelledby="step-title">
+        <ul role="radiogroup" aria-labelledby="step-title" className="tz-step-list">
           {question.options.map((id, i) => (
             <li key={id}>
               <button type="button" role="radio" aria-checked={picked[0] === id} className="tz-step-row" data-choice="" data-step-focus={i === 0 ? "" : undefined} onClick={() => { setAnswers((a) => ({ ...a, [question.id]: [id] })); go(step + 1); }}>
@@ -353,16 +361,19 @@ export function LeadForm({ initialSegment = null, initialPlan = null, initialNot
           ))}
         </ul>
       ) : (
-        <div role="group" aria-labelledby="step-title" className="flex flex-wrap gap-2.5">
+        <ul role="group" aria-labelledby="step-title" className="tz-step-list">
           {question.options.map((id, i) => {
             const on = picked.includes(id);
             return (
-              <button key={id} type="button" aria-pressed={on} className="tz-step-pill" data-choice="" data-step-focus={i === 0 ? "" : undefined} onClick={() => { setError(null); setAnswers((a) => ({ ...a, [question.id]: on ? picked.filter((x) => x !== id) : [...picked, id] })); }}>
-                {copy.option[id]}
-              </button>
+              <li key={id}>
+                <button type="button" role="checkbox" aria-checked={on} className="tz-step-row" data-choice="" data-step-focus={i === 0 ? "" : undefined} onClick={() => { setError(null); setAnswers((a) => ({ ...a, [question.id]: on ? picked.filter((x) => x !== id) : [...picked, id] })); }}>
+                  <Tick on={on} />
+                  <span className="tz-step-row-title">{copy.option[id]}</span>
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
       );
   } else if (step === brandStep) {
     const copy = t.brand[segment ?? "online"];
@@ -460,7 +471,6 @@ export function LeadForm({ initialSegment = null, initialPlan = null, initialNot
       rows={rows}
       current={step}
       reached={reached}
-      segment={segment}
       onJump={go}
     />
   );
@@ -504,9 +514,11 @@ export function LeadForm({ initialSegment = null, initialPlan = null, initialNot
         ) : (
           <span />
         )}
-        <button type="submit" className="tz-step-next" disabled={sending}>
-          {last ? (sending ? t.sending : t.send) : t.next}
-        </button>
+        {showNext && (
+          <button type="submit" className="tz-step-next" disabled={sending}>
+            {last ? (sending ? t.sending : t.send) : t.next}
+          </button>
+        )}
       </div>
       {last ? <p className="tz-step-privacy">{t.privacy}</p> : step < brandStep && <p className="tz-step-keys">{t.summary.keys}</p>}
     </form>
@@ -589,7 +601,7 @@ interface SummaryRow {
 }
 
 /** What has been answered so far, as label and value on hairlines. An answered row jumps back to its question. */
-function Summary({ copy, rows, current, reached, segment, onJump }: { copy: StartCopy["summary"]; rows: SummaryRow[]; current: number; reached: number; segment: Segment | null; onJump: (step: number) => void }) {
+function Summary({ copy, rows, current, reached, onJump }: { copy: StartCopy["summary"]; rows: SummaryRow[]; current: number; reached: number; onJump: (step: number) => void }) {
   return (
     <div className="tz-co-summary">
       <dl>
@@ -599,7 +611,6 @@ function Summary({ copy, rows, current, reached, segment, onJump }: { copy: Star
             <>
               <dt>{row.label}</dt>
               <dd data-empty={row.value ? undefined : ""}>
-                {row.step === 0 && segment && <SegmentMarks segment={segment} />}
                 <span>{row.value || "—"}</span>
               </dd>
             </>
