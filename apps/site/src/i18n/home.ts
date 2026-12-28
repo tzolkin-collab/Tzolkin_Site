@@ -90,7 +90,7 @@ const en: HomeCopy = {
   perks: {
     slides: [
       { title: "Try it without paying anything", body: "Fill in the form, talk to our team and place your first request. If you don't like it, you don't pay." },
-      { title: "As many changes as you want", body: "On any plan, if we get something wrong, you tell us what to do, at no extra cost." },
+      { title: "As many changes as you want", body: "On any plan, you tell us what to change in the video and we adjust it at no extra cost." },
       { title: "See the result inside your app", body: "You also get an app that connects your accounts and shows your numbers in one place." },
       { title: "Only when you need it", body: "Order without a monthly plan and pay per piece. The more you order, the less each one costs." },
       { title: "Plans that fit your budget", body: "The more videos a month, the less each one costs. Social media and paid traffic management are hired separately, if you want them." },
@@ -117,7 +117,7 @@ const en: HomeCopy = {
       { before: "Filming", now: "We create professional clones, with different settings and outfits.", link: { service: "clone", label: "See how the clone works" } },
       { before: "Keeping new ads coming", now: "We produce in volume for stores and offers that need paid traffic." },
       { before: "Editing", now: "Sped up by AI and checked by a person. Changes are free.", link: { service: "edit", label: "See how editing works" } },
-      { before: "Opening one dashboard per network", now: "Meta, Instagram and TikTok are in a single app. It alerts you when something happens and can be connected to AI agents and other apps." },
+      { before: "Opening one dashboard per network", now: "Meta, Instagram and Google are in a single app. TikTok, alerts and connections to AI agents and other apps are on the way." },
     ],
   },
   steps: {
@@ -242,7 +242,7 @@ const pt: HomeCopy = {
   perks: {
     slides: [
       { title: "Teste sem pagar nada", body: "Preencha o formulário, converse com a nossa equipe e faça o seu primeiro pedido. Se não gostar, não precisa pagar." },
-      { title: "Você tem quantas alterações quiser", body: "Em qualquer plano, se errarmos algo, você diz o que fazer, sem custo adicional." },
+      { title: "Você tem quantas alterações quiser", body: "Em qualquer plano, você diz o que mudar no vídeo e a gente ajusta sem custo adicional." },
       { title: "Veja o resultado no seu app", body: "Você também recebe um aplicativo que conecta as suas contas e mostra os números em um lugar só." },
       { title: "Só quando precisar", body: "Peça sem mensalidade e pague por peça. Quanto mais você pede, menos custa cada uma." },
       { title: "Planos que cabem no bolso", body: "Quanto mais vídeos no mês, menos custa cada um. A gestão de redes sociais e de tráfego pago é contratada à parte, se você quiser." },
@@ -269,7 +269,7 @@ const pt: HomeCopy = {
       { before: "Gravação", now: "Criamos clones profissionais, com diferentes cenários e roupas.", link: { service: "clone", label: "Ver como funciona o clone" } },
       { before: "Criar esteira de criativos", now: "Produzimos em volume para lojas e ofertas que precisam de tráfego pago." },
       { before: "Edição", now: "Acelerada por IA e verificada por uma pessoa. As alterações são grátis.", link: { service: "edit", label: "Ver como funciona a edição" } },
-      { before: "Abrir um painel para cada rede", now: "Meta, Instagram e TikTok ficam em um app só. Ele avisa quando algo acontece e pode ser integrado a agentes de IA e a outros aplicativos." },
+      { before: "Abrir um painel para cada rede", now: "Meta, Instagram e Google ficam em um app só. TikTok, avisos e integração com agentes de IA e outros aplicativos estão a caminho." },
     ],
   },
   steps: {

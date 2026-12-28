@@ -31,7 +31,7 @@ export const faqCopy: Record<Locale, FaqCopy> = {
         items: [
           { q: "Quando recebo os meus vídeos?", a: "Nos planos mensais, as entregas saem toda semana. No Pro e no Master, também no fim de semana. No pedido avulso, a data é combinada antes de começar." },
           { q: "Em quanto tempo uma alteração fica pronta?", a: "No Master, em até 25 horas úteis. Os outros planos também têm alterações, mas sem esse prazo garantido." },
-          { q: "E se vocês errarem alguma coisa?", a: "Você diz o que precisa mudar e a gente corrige sem custo adicional, em qualquer plano." },
+          { q: "As alterações são grátis mesmo?", a: "Sim, em qualquer plano e sem limite de vezes, no vídeo que você já aprovou no roteiro. Se a ideia mudar e o roteiro for outro, conta como um vídeo novo." },
           { q: "O que preciso enviar para começar?", a: "O link da sua loja, do seu site ou do seu perfil e algumas respostas curtas no formulário. Respondemos por e-mail com o escopo e o preço, e a produção começa quando você aprova." },
           { q: "Preciso gravar alguma coisa?", a: "Só se você quiser aparecer no vídeo ou usar a sua voz. Aí você grava uma vez, no celular, e a gente cria o seu clone. Nos outros vídeos, você não grava nada.", link: { href: "/pt/services#clone", label: "Ver como funciona a clonagem" } },
         ],
@@ -70,7 +70,7 @@ export const faqCopy: Record<Locale, FaqCopy> = {
         items: [
           { q: "When do I get my videos?", a: "On monthly plans, deliveries go out every week. On Pro and Master, on weekends too. For single orders, we agree on the date before we start." },
           { q: "How long does a change take?", a: "On Master, up to 25 business hours. The other plans include changes too, without that guaranteed time." },
-          { q: "What if you get something wrong?", a: "You tell us what to change and we fix it at no extra cost, on any plan." },
+          { q: "Are changes really free?", a: "Yes, on any plan and as many times as you need, for a video whose script you approved. If the idea changes and it needs another script, it counts as a new video." },
           { q: "What do I need to send to start?", a: "The link to your store, site or profile and a few short answers in the form. We reply by e-mail with the scope and the price, and production starts when you approve." },
           { q: "Do I need to film anything?", a: "Only if you want to appear in the video or use your voice. You record once, on your phone, and we create your clone. For every other video, you film nothing.", link: { href: "/services#clone", label: "See how cloning works" } },
         ],
