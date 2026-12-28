@@ -19,3 +19,8 @@ export function TzolkinLogo({ className, ...props }: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+/** The name beside the mark, with KIN in the brand's gradient (.tz-kin in globals.css). */
+export function TzolkinName() {
+  return <>TZOL<span className="tz-kin">KIN</span></>;
+}

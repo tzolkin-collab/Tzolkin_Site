@@ -9,7 +9,7 @@ import { Mac } from "@/components/cases/Devices";
 import { ReelPhone } from "@/components/cases/ReelPhone";
 import { ServicesMenu } from "@/components/layout/ServicesMenu";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
+import { TzolkinLogo, TzolkinName } from "@/components/ui/TzolkinLogo";
 import { CASES } from "@/data/cases";
 import { EMAIL_CONTACT, SOCIAL, TECH_ASK, TECH_URL, whatsappLink } from "@/data/contact";
 import { OFFERS } from "@/data/offers";
@@ -46,7 +46,7 @@ export default function CasesPage() {
       <header className="cs-bar">
         <Link href="/pt" className="tz-wordmark tz-focus-ring cs-brand">
           <TzolkinLogo className="h-4 w-auto shrink-0" />
-          <span>TZOLKIN</span>
+          <span><TzolkinName /></span>
         </Link>
         <nav aria-label="Navegação principal" className="cs-nav">
           <a href="#marketing" className="tz-focus-ring">Marketing</a>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { RegionMenu } from "@/components/layout/RegionMenu";
 import { LeadForm } from "@/components/lead/LeadForm";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
+import { TzolkinLogo, TzolkinName } from "@/components/ui/TzolkinLogo";
 import { base, type Locale } from "@/i18n/home";
 import { SERVICES, servicesCopy, type ServiceId } from "@/i18n/services";
 import { startCopy } from "@/i18n/start";
@@ -24,7 +24,7 @@ export function StartView({ locale, segment, plan, service }: { locale: Locale; 
       <header className="mx-auto flex w-full max-w-[1200px] items-center justify-between px-5 py-5 lg:px-10">
         <Link href={base[locale] || "/"} className="tz-wordmark tz-focus-ring inline-flex items-center gap-2.5 text-sm text-[var(--ink)]">
           <TzolkinLogo className="h-4 w-auto shrink-0" />
-          <span>TZOLKIN</span>
+          <span><TzolkinName /></span>
         </Link>
         <div className="flex items-center gap-4">
           <Link href={base[locale] || "/"} className="tz-step-quiet tz-focus-ring max-sm:hidden">

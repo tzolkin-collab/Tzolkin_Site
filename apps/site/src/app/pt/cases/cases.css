@@ -8,7 +8,7 @@
 .cs-btn { display: inline-flex; align-items: center; justify-content: center; min-block-size: 2.75rem; padding-inline: 1.25rem; border-radius: 999px; background: var(--pill); color: var(--pill-ink); font-weight: 500; font-size: 1rem; line-height: 1.1; text-align: center; transition: background-color 160ms ease; }
 .cs-btn-sm { min-block-size: 2.5rem; padding-inline: 1rem; font-size: 0.9375rem; }
 .cs-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.cs-link { display: inline-block; padding-block: 0.5rem; color: var(--brand); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 0.35em; transition: text-decoration-color 160ms ease; }
+.cs-link { display: inline-block; padding-block: 0.5rem; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 0.35em; transition: text-decoration-color 160ms ease; }
 
 .cs-open { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem; align-items: center; padding-block: clamp(1.5rem, 3vw, 2.5rem) 2rem; }
 .cs-open h1 { max-inline-size: 11ch; font-weight: 300; font-size: var(--text-display); line-height: 1.06; letter-spacing: -0.02em; text-wrap: balance; }
@@ -61,7 +61,7 @@
 .cs-work-text > p { margin-block: 1rem 1.5rem; text-wrap: pretty; }
 .cs-work-text li { padding-block: 0.5rem; border-block-start: 1px solid color-mix(in srgb, currentColor 28%, transparent); }
 .cs-work-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-block-start: 1.75rem; font-family: var(--font-sans); }
-.cs-work .cs-link { font-size: 1rem; color: inherit; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
+.cs-work .cs-link { font-size: 1rem; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
 .cs-work .cs-btn:focus-visible { outline-color: currentColor; }
 .cs-devices { display: grid; grid-template-columns: minmax(0, 70fr) minmax(0, 30fr); align-items: center; }
 
@@ -138,7 +138,7 @@
 @media (hover: hover) {
   .cs-btn:hover { background: var(--pill-hover); }
   .cs-link:hover { text-decoration-color: currentColor; }
-  .cs-nav > a:not(.cs-btn):hover { color: var(--brand); }
+  .cs-nav > a:not(.cs-btn):hover { color: var(--ink); }
   .cr-arrows button:not(:disabled):hover { border-color: var(--ink); }
   .cs-work .cs-btn:hover { opacity: 0.88; }
   .cs-links-list a:hover svg { color: var(--ink); }

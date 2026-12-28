@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "../cases/cases.css";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
+import { TzolkinLogo, TzolkinName } from "@/components/ui/TzolkinLogo";
 import { EMAIL_CONTACT, SOCIAL, TECH_INFO, whatsappLink } from "@/data/contact";
 
 /** The link for every bio: tzolkin.cloud/pt/links?de=instagram. The origin follows the visit into the request. */
@@ -25,7 +25,7 @@ export default function LinksPage() {
       <div className="cs-links-top">
         <span className="tz-wordmark cs-brand">
           <TzolkinLogo className="h-4 w-auto shrink-0" />
-          <span>TZOLKIN</span>
+          <span><TzolkinName /></span>
         </span>
         <ThemeToggle locale="pt" />
       </div>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ServicesMenu } from "@/components/layout/ServicesMenu";
 import { RegionMenu } from "@/components/layout/RegionMenu";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
+import { TzolkinLogo, TzolkinName } from "@/components/ui/TzolkinLogo";
 import { base, homeCopy, type Locale } from "@/i18n/home";
 
 /** The header of the services, plans and questions pages. `path` is the page without the region prefix. */
@@ -12,7 +12,7 @@ export function PageBar({ locale, path, startHref }: { locale: Locale; path: "/s
     <header className="cs-bar">
       <Link href={base[locale] || "/"} className="tz-wordmark tz-focus-ring cs-brand" aria-label="TZOLKIN">
         <TzolkinLogo className="h-4 w-auto shrink-0" />
-        <span>TZOLKIN</span>
+        <span><TzolkinName /></span>
       </Link>
       <nav aria-label={t.nav.primary} className="cs-nav">
         <ServicesMenu locale={locale} />

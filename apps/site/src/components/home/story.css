@@ -6,7 +6,7 @@
 .st p { font-family: var(--font-body); font-size: var(--text-body-lg); line-height: 1.55; color: var(--ink-muted); text-wrap: pretty; }
 .st ul, .st ol { margin: 0; padding: 0; list-style: none; }
 .st-head p { margin-block-start: 1rem; max-inline-size: 52ch; }
-.st-link { display: inline-block; margin-block-start: 2.5rem; font-family: var(--font-body); font-size: var(--text-body-lg); color: var(--brand); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1px; }
+.st-link { display: inline-block; margin-block-start: 2.5rem; font-family: var(--font-body); font-size: var(--text-body-lg); color: var(--ink); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1px; }
 
 .st .sv-index { margin-block-start: 3rem; }
 .st-pieces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(0.75rem, 1.6vw, 1.5rem); margin-block-start: 3rem !important; }

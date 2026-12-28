@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
-import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
+import { TzolkinLogo, TzolkinName } from "@/components/ui/TzolkinLogo";
 
 const navItems = [
   { label: "Lab", href: "#lab" },
@@ -34,7 +34,7 @@ export function SiteHeader() {
             />
             <TzolkinLogo className="hidden h-4 w-auto shrink-0 text-[#FAFAF7] motion-reduce:block" />
           </span>
-          <span>TZOLKIN</span>
+          <span><TzolkinName /></span>
         </Link>
 
         <nav

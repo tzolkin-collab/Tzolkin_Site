@@ -603,7 +603,7 @@
     background: none;
     font-family: var(--font-body);
     font-size: 0.9375rem;
-    color: var(--brand);
+    color: var(--ink);
     text-decoration: underline;
     text-underline-offset: 3px;
     cursor: pointer;
@@ -1316,15 +1316,16 @@ form[data-step="plan"] .tz-step-row {
   background: none;
   font-family: var(--font-body);
   font-size: 0.9375rem;
-  color: var(--brand);
+  color: var(--ink-muted);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-decoration-color: var(--border-strong);
   text-underline-offset: 0.25em;
   cursor: pointer;
   transition: color 150ms ease;
 }
 
 .tz-sample-skip:hover {
+  color: var(--ink);
   text-decoration-color: currentColor;
 }
 
@@ -1379,8 +1380,12 @@ form[data-step="plan"] .tz-step-row {
 
 /* The brand's blue: the tone of the ring on the home page (#afbbd9), taken down in the light theme so text and buttons stay readable.
    It fills the main buttons and marks service names, steps and progress. Large areas only use the soft one. */
-:root { --brand: #afbbd9; --brand-soft: #11172a; --brand-ink: #0a0f1d; --pill: var(--brand); --pill-ink: var(--brand-ink); --pill-hover: #c8d1e7; --logo-a: #ffffff; --logo-b: #6688dc; }
-:root[data-theme="light"] { --brand: #35519a; --brand-soft: #edf1fa; --brand-ink: #ffffff; --pill: var(--brand); --pill-ink: var(--brand-ink); --pill-hover: #263f80; --logo-a: #2b4a9b; --logo-b: #a9bff2; }
+:root { --brand: #afbbd9; --brand-soft: #11172a; --brand-ink: #0a0f1d; --pill: var(--brand); --pill-ink: var(--brand-ink); --pill-hover: #c8d1e7; --logo-a: #ffffff; --logo-b: #6688dc; --kin-a: #cfdcff; --kin-b: #6688dc; }
+:root[data-theme="light"] { --brand: #35519a; --brand-soft: #edf1fa; --brand-ink: #ffffff; --pill: var(--brand); --pill-ink: var(--brand-ink); --pill-hover: #263f80; --logo-a: #2b4a9b; --logo-b: #a9bff2; --kin-a: #2b4a9b; --kin-b: #7f9bea; }
+
+/* The KIN of the name is the only part of it in blue. The end stop leaves out the spacing after the last letter. */
+.tz-kin { color: var(--kin-a); background: linear-gradient(90deg, var(--kin-a), var(--kin-b) 88%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+@media (forced-colors: active) { .tz-kin { background: none; -webkit-text-fill-color: currentColor; } }
 
 html { scrollbar-color: var(--brand) var(--surface-0); }
 

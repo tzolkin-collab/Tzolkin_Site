@@ -1920,9 +1920,9 @@
     inline-size: fit-content;
     padding-block: 0.25rem;
     font-size: 0.875rem;
-    color: var(--brand);
+    color: var(--ink);
     text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-decoration-color: var(--border-strong);
     text-underline-offset: 0.3em;
   }
 
@@ -2475,7 +2475,7 @@
 
     .tz-home .foot-col a:hover,
     .tz-home .foot-base .lnk-btn:hover {
-      color: var(--brand);
+      color: var(--ink-soft);
     }
 
     .tz-home .engage-tab:hover:not([aria-selected="true"]) {

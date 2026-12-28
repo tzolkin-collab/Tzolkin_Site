@@ -17,7 +17,7 @@ import {
 import { ServicesMenu } from "@/components/layout/ServicesMenu";
 import { RegionMenu } from "@/components/layout/RegionMenu";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
+import { TzolkinLogo, TzolkinName } from "@/components/ui/TzolkinLogo";
 import { base, homeCopy, type Locale } from "@/i18n/home";
 import { servicesCopy } from "@/i18n/services";
 import "@/app/tzolkin-home.css";
@@ -254,7 +254,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
             />
             <TzolkinLogo className="tz-logo-fallback" />
           </span>
-          <span className="intro-wordmark-text">TZOLKIN</span>
+          <span className="intro-wordmark-text"><TzolkinName /></span>
         </span>
       </div>
 
@@ -278,7 +278,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
               />
               <TzolkinLogo className="tz-logo-fallback" />
             </span>
-            <span className="nav-brand-text">TZOLKIN</span>
+            <span className="nav-brand-text"><TzolkinName /></span>
           </a>
 
           <nav aria-label={t.nav.primary} className="nav-menu-desktop">
@@ -582,7 +582,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
               <div className="foot-about">
                 <span className="nav-brand">
                   <TzolkinLogo className="nav-brand-mark" />
-                  <span>TZOLKIN</span>
+                  <span><TzolkinName /></span>
                 </span>
                 <p>{t.hero.lead}</p>
               </div>
