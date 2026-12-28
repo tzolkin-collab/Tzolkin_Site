@@ -140,29 +140,25 @@ export default function CasesPage() {
             <h2 id="ofertas">Para começar em janeiro</h2>
             <p>Vídeos e fotos você pede aqui. IA, CRM e sistemas têm um site só para eles.</p>
           </div>
-          {/* Closed, every offer has the same height. Each one opens on its own and only pushes down what comes after it. */}
-          <div className="cs-offers">
+          <ul className="cs-offers">
             {OFFERS.map((o) => (
-              <details key={o.id}>
-                <summary>
+              <li key={o.id}>
+                <div>
                   <h3>{o.name}</h3>
-                  <svg width="16" height="16" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" stroke="currentColor" strokeWidth="0.9" /></svg>
-                </summary>
-                <div className="cs-offer">
                   <p>{o.outcome}</p>
-                  <ul>
-                    {o.includes.map((i) => <li key={i}>{i}</li>)}
-                  </ul>
-                  <div className="cs-price">
-                    {o.price && <p className="tz-tabular">{o.price}</p>}
-                    {o.priceNote && <p>{o.priceNote}</p>}
-                    {o.deadline && <p>{o.deadline}</p>}
-                    <Link href={o.href} className="cs-btn" data-cta={`offer-${o.id}`}>{o.cta}</Link>
-                  </div>
                 </div>
-              </details>
+                <ul>
+                  {o.includes.map((i) => <li key={i}>{i}</li>)}
+                </ul>
+                <div className="cs-price">
+                  {o.price && <p className="tz-tabular">{o.price}</p>}
+                  {o.priceNote && <p>{o.priceNote}</p>}
+                  {o.deadline && <p>{o.deadline}</p>}
+                  <Link href={o.href} className="cs-btn" data-cta={`offer-${o.id}`}>{o.cta}</Link>
+                </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       </main>
 

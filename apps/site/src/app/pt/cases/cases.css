@@ -115,17 +115,8 @@
 @media (prefers-reduced-motion: reduce) { .ap-app, .ap-app[data-open], .ap-notice, .ap-notice[data-on], .ap-icon { transition: none; } }
 
 .cs-offers { margin-block-start: 3rem; border-block-end: 1px solid var(--border); font-family: var(--font-body); font-size: 1.0625rem; color: var(--ink-muted); }
-.cs-offers details { interpolate-size: allow-keywords; border-block-start: 1px solid var(--border); }
-.cs-offers summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-block-size: 6rem; padding-block: 1rem; cursor: pointer; list-style: none; }
-.cs-offers summary::-webkit-details-marker { display: none; }
-.cs-offers summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.cs-offers summary svg { flex: none; transition: transform 200ms ease; }
-.cs-offers details[open] summary svg { transform: rotate(180deg); }
-.cs-offers details::details-content { block-size: 0; overflow: hidden; transition: block-size 240ms ease, content-visibility 240ms allow-discrete; }
-.cs-offers details[open]::details-content { block-size: auto; }
-.cs-offer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr); gap: 1.5rem 3rem; padding-block: 0.25rem 2.25rem; }
-.cs-offers h3 { font-family: var(--font-sans); font-weight: 400; font-size: 1.5rem; line-height: 1.25; color: var(--ink); text-wrap: balance; }
-@media (prefers-reduced-motion: reduce) { .cs-offers summary svg, .cs-offers details::details-content { transition: none; } }
+.cs-offers > li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr); gap: 1.5rem 3rem; padding-block: 2.25rem; border-block-start: 1px solid var(--border); }
+.cs-offers h3 { font-family: var(--font-sans); font-weight: 400; font-size: 1.5rem; line-height: 1.25; color: var(--ink); margin-block-end: 0.5rem; }
 .cs-offers ul li + li { margin-block-start: 0.5rem; }
 .cs-price > p:first-child { font-family: var(--font-sans); font-weight: 300; font-size: 1.75rem; line-height: 1.2; color: var(--ink); }
 .cs-price .cs-btn { margin-block-start: 1.25rem; font-family: var(--font-sans); }
@@ -157,7 +148,7 @@
   .cs-work-text { order: 2; }
   .cs-devices { align-self: center; }
   .cs-head, .cs-open { grid-template-columns: minmax(0, 1fr); }
-  .cs-offer { grid-template-columns: minmax(0, 1fr); }
+  .cs-offers > li { grid-template-columns: minmax(0, 1fr); }
   .cs-suites { grid-template-columns: minmax(0, 1fr); }
   .cs-suites > li:first-child, .cs-suites > li + li { padding-inline: 0; }
   .cs-suites > li + li { border-inline-start: 0; border-block-start: 1px solid var(--border); }
