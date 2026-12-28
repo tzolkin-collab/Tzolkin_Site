@@ -14,20 +14,22 @@ import {
   mountTzolkinEngine,
   type TzolkinEngineController,
 } from "@/lib/tzolkin-engine";
+import { ServicesMenu } from "@/components/layout/ServicesMenu";
 import { RegionMenu } from "@/components/layout/RegionMenu";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
 import { base, homeCopy, type Locale } from "@/i18n/home";
+import { servicesCopy } from "@/i18n/services";
 import "@/app/tzolkin-home.css";
 
 /**
  * One example for each sentence of the second section, same order as `manifesto`, shown one at a time:
- * what we make (property, store, channel), one finished piece, and then who we work with (`BrandWall`).
- * Stills come from the reels already on the page, plus two stock photos (public/examples/SOURCE.md),
+ * what we make (property, store, restaurant), one finished piece, and then who we work with (`BrandWall`).
+ * Stills come from the reels already on the page, plus one stock photo (public/examples/SOURCE.md),
  * until the real examples are chosen.
  */
 const PROOF_EXAMPLES: readonly (readonly string[])[] = [
-  ["/reels/hero/hero-04.webp", "/reels/hero/hero-photo-01.jpg", "/examples/youtube.jpg"],
+  ["/reels/hero/hero-04.webp", "/reels/hero/hero-photo-01.jpg", "/reels/hero/hero-photo-07.jpg" /* YOUTUBE: "/examples/youtube.jpg" */],
   ["/examples/editor.jpg"],
 ];
 
@@ -39,6 +41,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const startHref = `${base[locale]}/start`;
   const plansHref = `${base[locale]}/plans`;
+  const servicesHref = `${base[locale]}/services`;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -281,13 +284,11 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
           <nav aria-label={t.nav.primary} className="nav-menu-desktop">
             <ul className="nav-links">
               <li>
-                <a className="lnk tz-focus" href="#how">
-                  {t.nav.work}
-                </a>
+                <ServicesMenu locale={locale} className="lnk" />
               </li>
               <li>
-                <a className="lnk tz-focus" href="#thesis">
-                  {t.nav.thesis}
+                <a className="lnk tz-focus" href="#how">
+                  {t.nav.work}
                 </a>
               </li>
               <li>
@@ -357,11 +358,11 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
             </a>
             <a
               className="drawer-lnk tz-focus"
-              href="#thesis"
+              href={servicesHref}
               tabIndex={menuOpen ? undefined : -1}
               onClick={closeDrawer}
             >
-              {t.nav.thesis}
+              {servicesCopy[locale].nav}
             </a>
             <a
               className="drawer-lnk tz-focus"
@@ -589,7 +590,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
                 <h3>{t.footer.site}</h3>
                 <ul>
                   <li><a className="tz-focus" href="#how">{t.nav.work}</a></li>
-                  <li><a className="tz-focus" href="#thesis">{t.nav.thesis}</a></li>
+                  <li><a className="tz-focus" href={servicesHref} data-cta="footer-services">{servicesCopy[locale].nav}</a></li>
                   <li><a className="tz-focus" href="#segments">{t.nav.engage}</a></li>
                   <li><a className="tz-focus" href={plansHref}>{t.nav.plans}</a></li>
                   <li><a className="tz-focus" href={`${base[locale]}/faq`} data-cta="footer-faq">{t.nav.faq}</a></li>

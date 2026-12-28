@@ -7,9 +7,9 @@ import { startCopy } from "@/i18n/start";
 
 export const metadata: Metadata = { ...startCopy.pt.meta, alternates: alternates("pt", "/start") };
 
-export default async function StartPage({ searchParams }: { searchParams: Promise<{ for?: string; plan?: string }> }) {
-  const { for: segment, plan } = await searchParams;
+export default async function StartPage({ searchParams }: { searchParams: Promise<{ for?: string; plan?: string; service?: string }> }) {
+  const { for: segment, plan, service } = await searchParams;
   // Links already shared for systems keep working.
   if (segment === "system") redirect(TECH_INFO);
-  return <StartView locale="pt" segment={segment} plan={plan} />;
+  return <StartView locale="pt" segment={segment} plan={plan} service={service} />;
 }

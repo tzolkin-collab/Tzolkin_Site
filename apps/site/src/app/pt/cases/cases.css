@@ -157,7 +157,7 @@
   .cs-devices { grid-template-columns: 13.5rem; justify-content: center; }
   .cs-devices .dv-mac { display: none; }
   .cs-fan { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); }
-  .cs-nav > a:not(.cs-btn) { display: none; }
+  .cs-nav > a:not(.cs-btn), .cs-nav > .tz-services { display: none; }
   .cs-bar { gap: 0.5rem; }
   .cs-nav { gap: 0.25rem; }
   .cs-btn-sm { padding-inline: 0.875rem; white-space: nowrap; }

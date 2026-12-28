@@ -5,7 +5,7 @@ import { base, type Locale } from "@/i18n/home";
 import { startCopy, type StartCopy } from "@/i18n/start";
 import { CREATOR_PLANS, PLAN_NAME, PLANS, type PlanChoice, type Region } from "@/lib/plans";
 import type { StoreCheck } from "@/lib/store";
-import { CONTACT, EMAIL, FLOW, leadMailto, parseLead, SAMPLES, SEGMENTS, type Answers, type Question, type Sample, type Segment } from "@/lib/lead";
+import { CONTACT, EMAIL, FLOW, leadMailto, parseLead, SAMPLES, OPEN_SEGMENTS, type Answers, type Question, type Sample, type Segment } from "@/lib/lead";
 import { TECH_INFO } from "@/data/contact";
 import { readCountry, readSource, track } from "@/lib/track";
 import { SegmentMarks } from "./SegmentMarks";
@@ -54,7 +54,7 @@ function Radio({ on }: { on: boolean }) {
  * One question per screen. The first answer (the kind of business) decides the next two.
  * Choices advance on their own; typed answers and multiple choices wait for Continue.
  */
-export function LeadForm({ initialSegment = null, initialPlan = null, locale = "en" }: { initialSegment?: Segment | null; initialPlan?: PlanChoice | null; locale?: Locale }) {
+export function LeadForm({ initialSegment = null, initialPlan = null, initialNote = "", locale = "en" }: { initialSegment?: Segment | null; initialPlan?: PlanChoice | null; initialNote?: string; locale?: Locale }) {
   const t = startCopy[locale];
   const region: Region = locale === "pt" ? "BR" : "US";
   const [segment, setSegment] = useState<Segment | null>(initialSegment);
@@ -68,7 +68,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
   const [sampleAbout, setSampleAbout] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(initialNote);
   const [fax, setFax] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [state, setState] = useState<State>({ kind: "form" });
@@ -85,7 +85,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
   useEffect(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(STORE) ?? "null") as { segment?: Segment; step?: number; reached?: number; answers?: Answers; brand?: string; website?: string; sample?: Sample; sampleAbout?: string; email?: string; phone?: string; note?: string } | null;
-      if (saved?.segment && SEGMENTS.includes(saved.segment) && (!initialSegment || initialSegment === saved.segment)) {
+      if (saved?.segment && OPEN_SEGMENTS.includes(saved.segment) && (!initialSegment || initialSegment === saved.segment)) {
         setSegment(saved.segment);
         setAnswers(saved.answers ?? {});
         setBrand(saved.brand ?? "");
@@ -94,7 +94,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
         setSampleAbout(saved.sampleAbout ?? "");
         setEmail(saved.email ?? "");
         setPhone(saved.phone ?? "");
-        setNote(saved.note ?? "");
+        setNote(initialNote || saved.note || "");
         const end = total(saved.segment, saved.answers ?? {}) - 1;
         setStep(Math.min(saved.step ?? 0, end));
         setReached(Math.min(saved.reached ?? 0, end));
@@ -103,7 +103,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
       // Unreadable or blocked storage: start from the first question.
     }
     setReady(true);
-  }, [initialSegment]);
+  }, [initialSegment, initialNote]);
 
   useEffect(() => {
     if (!ready) return;
@@ -291,7 +291,7 @@ export function LeadForm({ initialSegment = null, initialPlan = null, locale = "
     body = (
       <>
       <ul role="radiogroup" aria-labelledby="step-title">
-        {SEGMENTS.map((id, i) => (
+        {OPEN_SEGMENTS.map((id, i) => (
           <li key={id}>
             <button type="button" role="radio" aria-checked={segment === id} className="tz-step-row" data-choice="" data-step-focus={i === 0 ? "" : undefined} onClick={() => choose(id)}>
               <Radio on={segment === id} />

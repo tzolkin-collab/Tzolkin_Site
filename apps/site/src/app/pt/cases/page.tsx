@@ -7,6 +7,7 @@ import { BrandRow } from "@/components/brands/BrandRow";
 import { Carousel } from "@/components/cases/Carousel";
 import { Mac } from "@/components/cases/Devices";
 import { ReelPhone } from "@/components/cases/ReelPhone";
+import { ServicesMenu } from "@/components/layout/ServicesMenu";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { TzolkinLogo } from "@/components/ui/TzolkinLogo";
 import { CASES } from "@/data/cases";
@@ -51,6 +52,7 @@ export default function CasesPage() {
           <a href="#marketing" className="tz-focus-ring">Marketing</a>
           <a href="#tecnologia" className="tz-focus-ring">Tecnologia</a>
           <a href="#janeiro" className="tz-focus-ring">Preços</a>
+          <ServicesMenu locale="pt" />
           <Link href="/pt/faq" className="tz-focus-ring">Dúvidas</Link>
           <ThemeToggle locale="pt" />
           <Link href="/pt/start" className="cs-btn cs-btn-sm" data-cta="cases-nav">Fazer um pedido</Link>
@@ -82,6 +84,7 @@ export default function CasesPage() {
               <p>Vídeos, fotos e animações para anúncio, todo mês. É o que você contrata neste site.</p>
               <div>
                 <a href="#marketing" className="cs-btn">Ver as peças</a>
+                <Link href="/pt/services" className="cs-link tz-focus-ring" data-cta="suite-services">Como funciona cada serviço</Link>
                 <Link href="/pt/plans" className="cs-link tz-focus-ring" data-cta="suite-plans">Ver os planos</Link>
               </div>
             </li>

@@ -169,7 +169,7 @@
   .tz-step-bar > span {
     display: block;
     block-size: 100%;
-    background-color: var(--ink);
+    background-color: var(--brand);
     transform-origin: left center;
     transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
   }
@@ -415,12 +415,12 @@
   .tz-step-next {
     padding-inline: 1.75rem;
     border: 0;
-    background-color: var(--ink);
-    color: var(--surface-0);
+    background-color: var(--pill);
+    color: var(--pill-ink);
   }
 
   .tz-step-next:hover:not(:disabled) {
-    background-color: var(--solid-hover);
+    background-color: var(--pill-hover);
   }
 
   .tz-step-next:active:not(:disabled) {
@@ -1377,3 +1377,19 @@ form[data-step="plan"] .tz-step-row {
     animation: none;
   }
 }
+
+/* The brand's blue: the tone of the ring on the home page (#afbbd9), taken down in the light theme so text and buttons stay readable.
+   It fills the main buttons and marks service names, steps and progress. Large areas only use the soft one. */
+:root { --brand: #afbbd9; --brand-soft: #11172a; --brand-ink: #0a0f1d; --pill: var(--brand); --pill-ink: var(--brand-ink); --pill-hover: #c8d1e7; }
+:root[data-theme="light"] { --brand: #35519a; --brand-soft: #edf1fa; --brand-ink: #ffffff; --pill: var(--brand); --pill-ink: var(--brand-ink); --pill-hover: #263f80; }
+
+/* "Services" in the header. */
+.tz-services { position: relative; }
+.tz-services > button { display: inline-flex; align-items: center; gap: 0.375rem; cursor: pointer; }
+.tz-services > button svg { transition: transform 150ms ease; }
+.tz-services > button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.tz-services > ul { position: absolute; inset-block-start: calc(100% + 0.625rem); inset-inline-start: -0.5rem; z-index: 60; inline-size: 23rem; margin: 0; padding: 0.5rem; list-style: none; border: 1px solid var(--border); border-radius: 0.75rem; background: var(--surface-0); box-shadow: 0 1rem 2.5rem -1rem rgb(0 0 0 / 0.28); }
+.tz-services > ul[hidden] { display: none; }
+.tz-services li a { display: block; padding: 0.625rem 0.75rem; border-radius: 0.5rem; font-family: var(--font-sans); font-size: 1rem; line-height: 1.3; color: var(--ink); text-shadow: none; }
+.tz-services li span { display: block; margin-block-start: 0.125rem; font-family: var(--font-body); font-size: 0.9375rem; color: var(--ink-muted); }
+@media (hover: hover) { .tz-services li a:hover { background: var(--brand-soft); } }

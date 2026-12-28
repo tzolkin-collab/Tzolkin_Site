@@ -8,6 +8,7 @@
 .st-head p { margin-block-start: 1rem; max-inline-size: 52ch; }
 .st-link { display: inline-block; margin-block-start: 2.5rem; font-family: var(--font-body); font-size: var(--text-body-lg); color: var(--ink); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1px; }
 
+.st .sv-index { margin-block-start: 3rem; }
 .st-pieces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(0.75rem, 1.6vw, 1.5rem); margin-block-start: 3rem !important; }
 .st-video { position: relative; display: block; inline-size: 100%; aspect-ratio: 9 / 16; overflow: hidden; border: 1px solid var(--border); border-radius: 0.75rem; background: var(--surface-1); cursor: pointer; }
 .st-video video { inline-size: 100%; block-size: 100%; object-fit: cover; }
@@ -18,11 +19,11 @@
 /* What the client no longer does, crossed out, with what happens instead next to it. */
 .st-relief { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); gap: 3rem clamp(2rem, 6vw, 6rem); }
 .st-relief li + li { margin-block-start: clamp(1.75rem, 3vw, 2.5rem); }
-.st-relief h3 { font-size: clamp(1.375rem, 1rem + 1.4vw, 2.125rem); line-height: 1.2; letter-spacing: -0.01em; color: var(--ink-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.st-relief h3 { font-size: clamp(1.375rem, 1rem + 1.4vw, 2.125rem); line-height: 1.2; letter-spacing: -0.01em; color: var(--ink-muted); text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--brand); }
 .st-relief p { margin-block-start: 0.5rem; color: var(--ink); }
 
 .st-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem clamp(1.5rem, 4vw, 4rem); margin-block-start: 3rem !important; }
-.st-steps li { border-block-start: 1px solid var(--ink); padding-block-start: 1.25rem; }
+.st-steps li { border-block-start: 2px solid var(--brand); padding-block-start: 1.25rem; }
 .st-steps p { margin-block-start: 0.75rem; max-inline-size: 38ch; }
 
 @media (max-width: 860px) {

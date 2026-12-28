@@ -2,7 +2,9 @@
 
 import "./story.css";
 import { usePlayInView } from "@/components/cases/usePlayInView";
+import { ServiceIndex } from "@/components/services/ServiceIndex";
 import { base, homeCopy, type Locale } from "@/i18n/home";
+import { servicesCopy } from "@/i18n/services";
 
 function Piece({ id, name, who, play, pause }: { id: string; name: string; who: string; play: string; pause: string }) {
   const { video, playing, toggle, onPlay, onPause } = usePlayInView();
@@ -18,11 +20,17 @@ function Piece({ id, name, who, play, pause }: { id: string; name: string; who: 
   );
 }
 
-/** Between the manifesto and the form: the videos by type, what stops being the client's work, and the three steps. */
+/** Between the manifesto and the form: the five services, some of our videos, what stops being the client's work, and the three steps. */
 export function HomeStory({ locale }: { locale: Locale }) {
   const { pieces, relief, steps } = homeCopy[locale];
   return (
     <div className="st">
+      <section id="services" aria-labelledby="services-title">
+        <h2 id="services-title">{servicesCopy[locale].homeTitle}</h2>
+        <ServiceIndex locale={locale} />
+        <a href={`${base[locale]}/services`} className="st-link tz-focus-ring" data-cta="services-all">{servicesCopy[locale].homeLink}</a>
+      </section>
+
       <section id="pieces" aria-labelledby="pieces-title">
         <div className="st-head">
           <h2 id="pieces-title">{pieces.title}</h2>

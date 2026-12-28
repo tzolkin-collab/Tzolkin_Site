@@ -57,7 +57,7 @@ export interface HomeCopy {
 const en: HomeCopy = {
   meta: {
     title: "TZOLKIN — The best way to create in 2027",
-    description: "An AI agency for digital marketing and content: a video of your property, a creative for your store, a video for your YouTube channel.",
+    description: "An AI agency for digital marketing and content: a video of your property, a creative for your store, a campaign for your restaurant.", // YOUTUBE: a video for your YouTube channel
   },
   nav: { show: "Show", work: "How it works", thesis: "What we do", engage: "Who it is for", plans: "Plans", faq: "Questions", cta: "Start a request", openMenu: "Open menu", closeMenu: "Close menu", primary: "Primary navigation", mobile: "Mobile navigation" },
   phone: { sponsored: "Sponsored", learnMore: "Learn More" },
@@ -67,7 +67,7 @@ const en: HomeCopy = {
     lead: "An artificial intelligence agency for digital marketing and content.",
     cta: "Start a request",
     feed: "See the work",
-    title2: "Your property, your store, your YouTube channel.",
+    title2: "Your property, your store, your restaurant.", // YOUTUBE: your YouTube channel
     lead2: "We make the content. You look after the business.",
   },
   aria: { theatre: "Examples of our work", thesis: "How we work" },
@@ -81,11 +81,11 @@ const en: HomeCopy = {
     { caption: "Drink photo for a café or restaurant." },
   ],
   manifesto: [
-    "We make a video of your property, a creative for your store, or a video for your YouTube channel.",
+    "We make a video of your property, a creative for your store, or a campaign for your restaurant.", // YOUTUBE: a video for your YouTube channel
     "A team of editors takes care of your content.",
     "AI speeds up the process, so you can scale without worrying.",
   ],
-  proofLabels: ["Property", "Store", "YouTube"],
+  proofLabels: ["Property", "Store", "Restaurant" /* YOUTUBE: "YouTube" */],
   perks: {
     slides: [
       { title: "Try it without paying anything", body: "Fill in the form, talk to our team and place your first request. If you don't like it, you don't pay." },
@@ -99,8 +99,8 @@ const en: HomeCopy = {
   },
 
   pieces: {
-    title: "Pick the type of video",
-    lead: "All of them were made by us. They are vertical, the size of Reels, TikTok and Shorts.",
+    title: "A few of our videos",
+    lead: "All of them were made by us. They are vertical, the size of Reels, Stories and TikTok.",
     items: [
       { id: "predio", name: "Building that assembles itself", who: "For new developments" },
       { id: "joias", name: "Salesperson in the store", who: "For shops" },
@@ -209,7 +209,7 @@ const en: HomeCopy = {
 const pt: HomeCopy = {
   meta: {
     title: "TZOLKIN — A melhor forma de criar em 2027",
-    description: "Agência de inteligência artificial para marketing digital e conteúdo: vídeo do seu imóvel, criativo para a sua loja, vídeo para o seu canal no YouTube.",
+    description: "Agência de inteligência artificial para marketing digital e conteúdo: vídeo do seu imóvel, criativo para a sua loja, campanha para o seu restaurante.", // YOUTUBE: vídeo para o seu canal no YouTube
   },
   nav: { show: "Início", work: "Como funciona", thesis: "O que fazemos", engage: "Para quem é", plans: "Planos", faq: "Dúvidas", cta: "Fazer um pedido", openMenu: "Abrir menu", closeMenu: "Fechar menu", primary: "Navegação principal", mobile: "Navegação no celular" },
   phone: { sponsored: "Patrocinado", learnMore: "Saiba mais" },
@@ -219,7 +219,7 @@ const pt: HomeCopy = {
     lead: "Agência de inteligência artificial para marketing digital e conteúdo.",
     cta: "Fazer um pedido",
     feed: "Ver os trabalhos",
-    title2: "O seu imóvel, a sua loja, o seu canal no YouTube.",
+    title2: "O seu imóvel, a sua loja, o seu restaurante.", // YOUTUBE: o seu canal no YouTube
     lead2: "A gente cria o conteúdo. Você cuida do negócio.",
   },
   aria: { theatre: "Exemplos do que a gente faz", thesis: "Como a gente trabalha" },
@@ -233,11 +233,11 @@ const pt: HomeCopy = {
     { caption: "Foto de bebida para café ou restaurante." },
   ],
   manifesto: [
-    "Fazemos um vídeo do seu imóvel, um criativo para a sua loja ou um vídeo para o seu canal no YouTube.",
+    "Fazemos um vídeo do seu imóvel, um criativo para a sua loja ou uma campanha para o seu restaurante.", // YOUTUBE: um vídeo para o seu canal no YouTube
     "Uma equipe de editores cuida dos seus conteúdos.",
     "A IA acelera o processo e permite que você escale sem preocupações.",
   ],
-  proofLabels: ["Imóvel", "Loja", "YouTube"],
+  proofLabels: ["Imóvel", "Loja", "Restaurante" /* YOUTUBE: "YouTube" */],
   perks: {
     slides: [
       { title: "Teste sem pagar nada", body: "Preencha o formulário, converse com a nossa equipe e faça o seu primeiro pedido. Se não gostar, não precisa pagar." },
@@ -251,8 +251,8 @@ const pt: HomeCopy = {
   },
 
   pieces: {
-    title: "Escolha o tipo de vídeo",
-    lead: "Todos foram feitos por nós. São verticais, no tamanho de Reels, TikTok e Shorts.",
+    title: "Alguns dos nossos vídeos",
+    lead: "Todos foram feitos por nós. São verticais, no tamanho de Reels, Stories e TikTok.",
     items: [
       { id: "predio", name: "Prédio que se monta", who: "Para lançamento de imóvel" },
       { id: "joias", name: "Vendedora na loja", who: "Para loja física" },
