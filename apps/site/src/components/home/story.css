@@ -1,0 +1,32 @@
+/* The plain part of the home page, between the manifesto and "What do you do?". */
+.st { position: relative; background: rgb(var(--void-rgb)); }
+.st > section { max-inline-size: 85rem; margin-inline: auto; padding: clamp(4.5rem, 9vw, 8rem) 1.5rem 0; scroll-margin-block-start: 2rem; }
+.st h2 { max-inline-size: 18ch; font-family: var(--font-sans); font-weight: 300; font-size: var(--text-h2); line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance; color: var(--ink); }
+.st h3 { font-family: var(--font-sans); font-weight: 300; font-size: var(--text-h3); line-height: 1.25; color: var(--ink); }
+.st p { font-family: var(--font-body); font-size: var(--text-body-lg); line-height: 1.55; color: var(--ink-muted); text-wrap: pretty; }
+.st ul, .st ol { margin: 0; padding: 0; list-style: none; }
+.st-head p { margin-block-start: 1rem; max-inline-size: 52ch; }
+.st-link { display: inline-block; margin-block-start: 2.5rem; font-family: var(--font-body); font-size: var(--text-body-lg); color: var(--ink); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1px; }
+
+.st-pieces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(0.75rem, 1.6vw, 1.5rem); margin-block-start: 3rem !important; }
+.st-video { position: relative; display: block; inline-size: 100%; aspect-ratio: 9 / 16; overflow: hidden; border: 1px solid var(--border); border-radius: 0.75rem; background: var(--surface-1); cursor: pointer; }
+.st-video video { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.st-video svg { position: absolute; inset: 0; margin: auto; inline-size: 3rem; opacity: 0.92; }
+.st-pieces h3 { margin-block-start: 1rem; font-size: 1.125rem; font-weight: 400; }
+.st-pieces p { margin-block-start: 0.125rem; font-size: 1rem; }
+
+/* What the client no longer does, crossed out, with what happens instead next to it. */
+.st-relief { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); gap: 3rem clamp(2rem, 6vw, 6rem); }
+.st-relief li + li { margin-block-start: clamp(1.75rem, 3vw, 2.5rem); }
+.st-relief h3 { font-size: clamp(1.375rem, 1rem + 1.4vw, 2.125rem); line-height: 1.2; letter-spacing: -0.01em; color: var(--ink-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.st-relief p { margin-block-start: 0.5rem; color: var(--ink); }
+
+.st-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem clamp(1.5rem, 4vw, 4rem); margin-block-start: 3rem !important; }
+.st-steps li { border-block-start: 1px solid var(--ink); padding-block-start: 1.25rem; }
+.st-steps p { margin-block-start: 0.75rem; max-inline-size: 38ch; }
+
+@media (max-width: 860px) {
+  .st-pieces { display: flex; margin-inline: -1.5rem !important; padding-inline: 1.5rem !important; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1.5rem; scrollbar-width: none; }
+  .st-pieces > li { flex: 0 0 min(62vw, 15rem); scroll-snap-align: start; }
+  .st-relief, .st-steps { grid-template-columns: minmax(0, 1fr); }
+}

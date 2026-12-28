@@ -19,6 +19,11 @@ export interface HomeCopy {
   proofLabels: string[];
   /** The text beside the phone: one promise per reel in HERO_PHONE_REELS, same order. */
   perks: { slides: { title: string; body: string }[] };
+  /** The videos by type. `id` is the file in public/cases (criativo-<id>). */
+  pieces: { title: string; lead: string; items: { id: string; name: string; who: string }[]; all: string; play: string; pause: string };
+  /** What the client stops doing, and what happens instead. Only what plans and /faq already promise. */
+  relief: { title: string; items: { before: string; now: string }[] };
+  steps: { title: string; items: { name: string; body: string }[]; faq: string };
   /** Who the studio works for. Each row opens the request form already on that path. */
   segments: { title: string; lead: string; go: string; rows: Record<Entry, { name: string; line: string }> };
   plans: {
@@ -93,6 +98,36 @@ const en: HomeCopy = {
     ],
   },
 
+  pieces: {
+    title: "Pick the type of video",
+    lead: "All of them were made by us. They are vertical, the size of Reels, TikTok and Shorts.",
+    items: [
+      { id: "predio", name: "Building that assembles itself", who: "For new developments" },
+      { id: "joias", name: "Salesperson in the store", who: "For shops" },
+      { id: "creme-dental", name: "Product in the routine", who: "For brands that sell online" },
+      { id: "bateria", name: "Explained with drawings", who: "For services people don't know well" },
+      { id: "marca", name: "Type in motion", who: "For a single strong message" },
+    ],
+    all: "", play: "Play", pause: "Pause",
+  },
+  relief: {
+    title: "What stops being your job",
+    items: [
+      { before: "Booking a filming day", now: "We make the videos with AI, and our editors finish each one." },
+      { before: "Running the same ad until nobody clicks", now: "On monthly plans, new pieces arrive every week." },
+      { before: "Paying again for every change", now: "You tell us what to change and we fix it at no extra cost." },
+      { before: "Opening one dashboard per network", now: "Your accounts and your numbers are in a single app." },
+    ],
+  },
+  steps: {
+    title: "From the request to the finished video",
+    items: [
+      { name: "You send", body: "The link to your store, site or profile, and a few short answers in the form." },
+      { name: "We make", body: "We reply with the scope and the price. Production starts when you approve." },
+      { name: "You get", body: "First, a free sample. If you subscribe, new videos every week, ready to post." },
+    ],
+    faq: "Questions about delivery",
+  },
   segments: {
     title: "What do you do?",
     lead: "Pick yours and the request already starts with the right questions.",
@@ -215,6 +250,36 @@ const pt: HomeCopy = {
     ],
   },
 
+  pieces: {
+    title: "Escolha o tipo de vídeo",
+    lead: "Todos foram feitos por nós. São verticais, no tamanho de Reels, TikTok e Shorts.",
+    items: [
+      { id: "predio", name: "Prédio que se monta", who: "Para lançamento de imóvel" },
+      { id: "joias", name: "Vendedora na loja", who: "Para loja física" },
+      { id: "creme-dental", name: "Produto na rotina", who: "Para marca que vende na internet" },
+      { id: "bateria", name: "Explicação desenhada", who: "Para serviço que pouca gente entende" },
+      { id: "lota-sabado", name: "Letras em movimento", who: "Para restaurante e comércio" },
+    ],
+    all: "Ver todas as peças", play: "Reproduzir", pause: "Pausar",
+  },
+  relief: {
+    title: "O que deixa de ser trabalho seu",
+    items: [
+      { before: "Marcar diária de gravação", now: "A gente faz os vídeos com IA, e os nossos editores finalizam cada um." },
+      { before: "Rodar o mesmo anúncio até ninguém clicar", now: "Nos planos mensais, chega peça nova toda semana." },
+      { before: "Pagar de novo por cada alteração", now: "Você diz o que mudar e a gente corrige sem custo adicional." },
+      { before: "Abrir um painel para cada rede", now: "As suas contas e os seus números ficam em um app só." },
+    ],
+  },
+  steps: {
+    title: "Do pedido ao vídeo pronto",
+    items: [
+      { name: "Você manda", body: "O link da sua loja, do seu site ou do seu perfil e algumas respostas curtas no formulário." },
+      { name: "A gente faz", body: "Respondemos com o escopo e o preço. A produção começa quando você aprova." },
+      { name: "Você recebe", body: "Primeiro, um exemplo grátis. Se assinar, vídeos novos toda semana, prontos para postar." },
+    ],
+    faq: "Dúvidas sobre a entrega",
+  },
   segments: {
     title: "Você faz o quê?",
     lead: "Escolha o seu caso e o pedido já começa pelas perguntas certas.",

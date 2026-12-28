@@ -1,6 +1,7 @@
 "use client";
 
 import { BrandNames, BrandWall } from "@/components/brands/BrandRow";
+import { HomeStory } from "@/components/home/HomeStory";
 import { SegmentMarks } from "@/components/lead/SegmentMarks";
 import { EMAIL_CONTACT, SOCIAL } from "@/data/contact";
 import { ENTRIES, entryHref } from "@/lib/lead";
@@ -280,7 +281,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
           <nav aria-label={t.nav.primary} className="nav-menu-desktop">
             <ul className="nav-links">
               <li>
-                <a className="lnk tz-focus" href="#tunnel">
+                <a className="lnk tz-focus" href="#how">
                   {t.nav.work}
                 </a>
               </li>
@@ -348,7 +349,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
             </a>
             <a
               className="drawer-lnk tz-focus"
-              href="#tunnel"
+              href="#how"
               tabIndex={menuOpen ? undefined : -1}
               onClick={closeDrawer}
             >
@@ -528,6 +529,8 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
           </div>
         </section>
 
+        <HomeStory locale={locale} />
+
         {/* FOLD 3.5: Who it is for. Each row opens the request on its own path. */}
         <section className="section-segments" id="segments" aria-labelledby="segments-title">
           <div className="segments-shell">
@@ -585,7 +588,7 @@ export function TzolkinHome({ locale = "en" }: { locale?: Locale }) {
               <nav className="foot-col" aria-label={t.footer.site}>
                 <h3>{t.footer.site}</h3>
                 <ul>
-                  <li><a className="tz-focus" href="#tunnel">{t.nav.work}</a></li>
+                  <li><a className="tz-focus" href="#how">{t.nav.work}</a></li>
                   <li><a className="tz-focus" href="#thesis">{t.nav.thesis}</a></li>
                   <li><a className="tz-focus" href="#segments">{t.nav.engage}</a></li>
                   <li><a className="tz-focus" href={plansHref}>{t.nav.plans}</a></li>
