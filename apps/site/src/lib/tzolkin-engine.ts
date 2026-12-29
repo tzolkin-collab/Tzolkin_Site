@@ -1524,6 +1524,9 @@ export function mountTzolkinEngine(
         }
 
         float lum = 0.0;
+        float moonBody = 0.0;
+        float moonLit = 0.0;
+        float moonEdge = 0.0;
         float ringShare = 0.0;
 
         if (seaLightWeight > 0.001) {
@@ -1672,6 +1675,11 @@ export function mountTzolkinEngine(
               0.14 * exp(-max(0.0, radius - dist) * 28.0)
             );
 
+            /* Light theme: how much of the pixel is Moon body, how lit it is, and how much is its rim */
+            moonBody = insideSphere * aboveFloor * eclipse;
+            moonLit = smoothstep(0.74, 1.0, dist / radius);
+            moonEdge = eclipse * max(aboveFloor * exp(-max(0.0, dist - radius) * 9.0), belowFloor * exp(-floorDist * 1.6));
+
             /* Solid obsidian Moon stays 100% opaque while sliding off the left edge */
             lum *= 1.0 - insideSphere * riseEase * aboveFloor;
             lum += eclipse * (
@@ -1761,7 +1769,14 @@ export function mountTzolkinEngine(
 
         /* Light theme: CSS inverts this canvas, so the ring is lit in the inverse of its pale blue (#afbbd9). */
         vec3 ringTint = mix(vec3(1.0), vec3(0.315, 0.267, 0.15), ringShare * u_light);
-        gl_FragColor = vec4(lum * ringTint, 1.0);
+        vec3 color = lum * ringTint;
+
+        /* Light theme: the Moon is blue. Colours are written inverted, like the ring. */
+        vec3 moonInk = 1.0 - mix(vec3(0.80, 0.86, 0.98), vec3(0.45, 0.57, 0.86), moonLit);
+        vec3 rimInk = 1.0 - vec3(0.24, 0.35, 0.66);
+        color = mix(color, lum * rimInk, moonEdge * (1.0 - ringShare) * u_light);
+        color = mix(color, moonInk + grain * 0.02, moonBody * u_light);
+        gl_FragColor = vec4(color, 1.0);
       }
     `;
 
